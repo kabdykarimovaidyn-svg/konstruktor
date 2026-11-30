@@ -1,7 +1,7 @@
 /* Self-contained HTML for the offline simulator. Values are fictional. */
 (function(root){
 'use strict';
-function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""}={}){
+function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address="",rules={}}={}){
  const account='90000001';
  const client='ИП УЧЕБНЫЙ КЛИЕНТ';
  const user='DEMO_OPERATOR';
@@ -252,6 +252,16 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   ['street',Boolean,'Укажите улицу.'],
   ['house',value=>/^\d{1,4}$/.test(value)&&Number(value)>0,'Введите номер дома от 1 до 9999.']
  ];
+ const expected={date:'10.12.2026',time:'До обеда',visit:'Требуется',reason:'Клиентский заказ',contact:'1-й Руководитель',...rules};
+ const dateKey=text=>{
+  const parts=/^(\d{2})\.(\d{2})\.(\d{2}|\d{4})$/.exec(text.trim());
+  if(!parts)return '';
+  const [,day,month,shortYear]=parts,year=shortYear.length===2?'20'+shortYear:shortYear;
+  const date=new Date(Date.UTC(Number(year),Number(month)-1,Number(day)));
+  return date.getUTCFullYear()===Number(year)&&date.getUTCMonth()+1===Number(month)&&date.getUTCDate()===Number(day)?year+month+day:'';
+ };
+ const matches=(key,actual,normalize=value=>value.trim().toLowerCase())=>
+  typeof expected[key]!=='string'||!expected[key].trim()||normalize(actual)===normalize(expected[key]);
  const showError=(message,dialog)=>{
   const feedback=dialog?.querySelector('[data-feedback]');
   if(feedback)feedback.textContent=learn?message:'Неверное действие. Попробуйте ещё раз.';
@@ -375,6 +385,9 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   if('addressConfirm' in data){
    const missing=addressFields.find(([name,valid])=>!valid(value(name)));
    if(missing){showError(missing[2],dialog);return;}
+   if(!matches('street',value('street'))||!matches('house',value('house'),Number)){
+    showError('Проверьте улицу и номер дома по заданию.',dialog);return;
+   }
    dialog.querySelector('[data-feedback]').textContent='';
    const flat=Number(value('flat'))>0?'кв. '+value('flat'):'кв. /';
    field('connection').value=`Город г.Семей Улица ${value('street')} дом ${value('house')}/ ${flat}`;
@@ -434,13 +447,14 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    dialog.close();return;
   }
   if('process' in data){
+   const contactRole=contactRows.find(([, ,key])=>key===contactType)?.[0]||'';
    const checks=[
-    [/^10\.12\.(?:20)?26$/.test(value('date').trim()),'Укажите дату инсталляции 10.12.2026.'],
-    [value('time')==='До обеда','Выберите время «До обеда».'],
-    [value('visit')==='Требуется','Укажите, что выезд инсталлятора требуется.'],
-    [value('reason')==='Клиентский заказ','Выберите причину «Клиентский заказ».'],
-    [value('dealer'),'Выберите любого дилера из учебного списка.'],
-    [contactType.startsWith('director-'),'Выберите контакт «1-й Руководитель».']
+    [dateKey(value('date'))&&matches('date',value('date'),dateKey),'Укажите корректную дату инсталляции по заданию.'],
+    [value('time')&&matches('time',value('time')),'Проверьте время инсталляции.'],
+    [value('visit')&&matches('visit',value('visit')),'Укажите, требуется ли выезд инсталлятора, по заданию.'],
+    [value('reason')&&matches('reason',value('reason')),'Проверьте причину создания заказа.'],
+    [value('dealer')&&matches('dealer',value('dealer')),'Проверьте выбранного дилера.'],
+    [contactRole&&matches('contact',contactRole),'Проверьте роль контактного лица.']
    ];
    const failed=checks.find(([valid])=>!valid);
    if(failed){showError(failed[1]);return;}

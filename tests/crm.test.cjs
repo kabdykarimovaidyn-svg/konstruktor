@@ -64,6 +64,45 @@ function verifyDialogBounds(){
 
 }
 
+function verifyAddressRules(){
+ const fields=Object.fromEntries(Object.entries({
+  branch:'г.Семей',district:'Область Абай - г.Семей',townType:'Город',town:'г.Семей',
+  streetType:'Улица',street:'1 ВОДНАЯ',house:'12',flat:'',connection:''
+ }).map(([name,value])=>['[name="'+name+'"]',{value}]));
+ const dialog={open:true,querySelector:()=>({}),close(){this.open=false;}};
+ const button={dataset:{addressConfirm:''},closest:()=>dialog,getAttribute:()=>null};
+ const handlers={};
+ const panel={
+  contains:()=>true,querySelector:selector=>fields[selector]||(selector==='[data-dialog="offer"]'?dialog:null),
+  addEventListener:(name,fn)=>{handlers[name]=fn;}
+ };
+ const window={};
+ const document={createElement:()=>panel};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/crm.js'),'utf8'),{window,document});
+ const parent={append(){},closest:()=>null};
+ let error;
+ const submit=rules=>{
+  dialog.open=true;
+  error='';
+  window.ScenaCRM.mountCRM(parent,'offer',{rules,wrong:message=>{error=message;}});
+  handlers.click({target:{closest:selector=>selector==='button'?button:null}});
+ };
+ submit({});
+ assert.equal(dialog.open,false);
+ assert.match(fields['[name="connection"]'].value,/1 ВОДНАЯ дом 12/);
+ submit({street:'1 АВТОДРОМНАЯ',house:'1'});
+ assert.equal(dialog.open,true);
+ assert.match(error,/улицу и номер дома/);
+ fields['[name="street"]'].value='1 АВТОДРОМНАЯ';
+ fields['[name="house"]'].value='';
+ submit({});
+ assert.equal(dialog.open,true);
+ assert.match(error,/номер дома/);
+ fields['[name="house"]'].value='1';
+ submit({street:'1 АВТОДРОМНАЯ',house:'1'});
+ assert.equal(dialog.open,false);
+}
+
 function verifyTimedErrors(){
  const parts={};
  const element=()=>({
@@ -88,7 +127,7 @@ function verifyTimedErrors(){
  vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/player.js'),'utf8'),{window,document,setTimeout,clearTimeout});
  let actions;
  const course={id:'crm-check',title:'CRM',mode:'learn',preview:true,start:'address',steps:[
-  {id:'address',type:'message',template:'crm',crmScreen:'offer',instruction:'Заполните адрес.',next:'finish'},
+  {id:'address',type:'message',template:'crm',crmScreen:'offer',instruction:'Заполните адрес.',examInstruction:'Укажите дом 1.',crmRules:{street:''},examCrmRules:{house:'1'},next:'finish'},
   {id:'finish',type:'message',body:'Готово'}
  ]};
  window.ScenaPlayer.run(course,null,undefined,undefined,(area,screen,controls)=>{actions=controls;return true;});
@@ -107,6 +146,14 @@ function verifyTimedErrors(){
  actions.next();
  assert.equal(parts['task-error'].hidden,true);
  assert.equal(timers.size,0);
+ window.ScenaPlayer.run({...course,mode:'test'},null,undefined,undefined,(area,screen,controls)=>{actions=controls;return true;});
+ assert.equal(parts.task.textContent,'Укажите дом 1.');
+ assert.equal(actions.rules.house,'1');
+ assert.equal(actions.rules.street,'');
+ assert.equal(actions.learn,false);
+ actions.wrong('Не подсказывать правильный ответ.');
+ assert.equal(parts['task-error-message'].textContent,'Неверное действие. Попробуйте ещё раз.');
+
 }
 
 async function test(){
@@ -121,6 +168,7 @@ async function test(){
  assert.equal(guide.guideVariant,'crm');
  assert.match(guide.body,/Задание над CRM/);
  verifyDialogBounds();
+ verifyAddressRules();
  verifyTimedErrors();
  const menu = course.steps.find(step=>step.template==='sections');
  const details = course.steps.find(step=>step.crmScreen==='details');

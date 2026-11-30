@@ -34,6 +34,14 @@ function createCRM(){
  ].map(([crmScreen,title,instruction])=>({
   ...model.node('message',group.id),template:'crm',crmScreen,title,instruction
  }));
+ const offer=screens.find(step=>step.crmScreen==='offer');
+ offer.examInstruction='Откройте «Простые предложения» и заполните адрес: г. Семей, тип «Улица», улица «1 АВТОДРОМНАЯ», дом 1. Нажмите «ОК», выберите первое предложение и нажмите «Перейти к заказу».';
+ offer.examCrmRules={street:'1 АВТОДРОМНАЯ',house:'1'};
+ const details=screens.find(step=>step.crmScreen==='details');
+ details.examInstruction=details.instruction;
+ details.instruction='Заполните дату и время инсталляции, укажите необходимость выезда и причину заказа. Выберите любого дилера и контакт «1-й Руководитель». Нажмите «Передать в обработку».';
+ details.crmRules={date:'',time:'',visit:'',reason:''};
+ details.examCrmRules={date:'10.12.2026',time:'До обеда',visit:'Требуется',reason:'Клиентский заказ'};
  const finish=model.node('message',group.id);
  finish.template='section-end';
  finish.title='Раздел завершён';

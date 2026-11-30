@@ -117,7 +117,7 @@ ScenaModel.insert(previewProject,[previewStep],previewProject.steps.find(s=>s.ty
 const previewMenu=ScenaModel.addSectionMenu(previewProject);
 const elements={};
 const previewContext={
- p:previewProject,selected:previewStep.id,M:ScenaModel,
+ p:previewProject,selected:previewStep.id,M:ScenaModel,taskModes:new Map(),
  check:()=>({problems:[]}),
  notice(message){throw Error(message);},
  $:id=>elements[id]||=( {classList:{remove(){}},showModal(){this.open=true;}} ),
@@ -135,6 +135,10 @@ for(const scope of [false,'from']){
 previewContext.preview(true);
 assert.equal(JSON.parse(elements['preview-frame'].srcdoc).previewScope,'step');
 assert.equal(JSON.parse(elements['preview-frame'].srcdoc).previewSectionMenu,true);
+previewContext.taskModes.set(previewStep.id,'test');
+previewContext.preview(true);
+assert.equal(JSON.parse(elements['preview-frame'].srcdoc).mode,'test');
+
 previewContext.preview('sections');
 assert.equal(JSON.parse(elements['preview-frame'].srcdoc).start,previewMenu.id);
 assert.equal(JSON.parse(elements['preview-frame'].srcdoc).previewSectionMenu,false);

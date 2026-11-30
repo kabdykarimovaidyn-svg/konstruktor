@@ -29,6 +29,44 @@ function rectFields(path,r){r=r||{x:20,y:20,w:30,h:10};return `<div class="rect-
 function checkbox(label,path,value){return `<label><input type="checkbox" data-path="${h(path)}" ${value?'checked':''}>${h(label)}</label>`;}
 function renderList(){ScenaOutline.render();}
 const inspectorSections=new Map();
+const taskModes=new Map();
+const crmTaskChecks={
+ offer:[
+  ['street','Улица', '', ['1 АВТОДРОМНАЯ','1 ВОДНАЯ','1 ДАЧИ','1 ДЕКАБРЯ','1 ЖОЛОМАНОВКА']],
+  ['house','Дом','']
+ ],
+ details:[
+  ['date','Дата инсталляции','10.12.2026'],
+  ['time','Время инсталляции','До обеда',['До обеда','После обеда']],
+  ['visit','Выезд инсталлятора','Требуется',['Требуется','Не требуется']],
+  ['reason','Причина создания заказа','Клиентский заказ',['Клиентский заказ','Дебиторская задолженность']],
+  ['dealer','Инсталляция дилером','',['Учебный Первый','Учебный Партнёр','Учебный Третий']],
+  ['contact','Роль контактного лица','1-й Руководитель',['1-й Руководитель','Системный','Не определено']]
+ ]
+};
+function taskSettings(n){
+ const exam=taskModes.get(n.id)==='test';
+ const checks=n.template==='crm'?crmTaskChecks[n.crmScreen]:null;
+ const path=exam?'examCrmRules':'crmRules';
+ let html='<div class="task-mode-picker" role="group" aria-label="Режим задания"><button type="button" data-task-mode="learn" aria-pressed="'+!exam+'">Обучение</button><button type="button" data-task-mode="test" aria-pressed="'+exam+'">Экзамен</button></div>';
+ html+=input('Заголовок задания','taskTitle',n.taskTitle);
+ html+=textarea(exam?'Текст задания на экзамене':'Текст задания',exam?'examInstruction':'instruction',exam?n.examInstruction:n.instruction);
+ if(exam)html+='<p class="small">Если текст пуст, будет использовано задание из обучения.</p>';
+ if(checks){
+  html+='<h4>Правила проверки</h4><p class="small">Пустое значение принимает любой допустимый вариант. Обязательные поля нужно заполнить.</p>';
+  for(const [key,label,fallback,options] of checks){
+   const value=n[path]?.[key]??n.crmRules?.[key]??fallback;
+   const keyPath=path+'.'+key;
+   if(options){
+    html+='<label>'+h(label)+'<select data-path="'+h(keyPath)+'">'+
+     ['',...options].map(option=>'<option value="'+h(option)+'" '+(option===value?'selected':'')+'>'+h(option||'Любое допустимое')+'</option>').join('')+'</select></label>';
+   }else html+=input(label,keyPath,value);
+  }
+ }
+ if(exam)html+='<button type="button" data-use-training class="full">Как в обучении</button>';
+ return html;
+}
+
 let inspectorSelectedField='',inspectorSelectedVisual='';
 function inspectorSection(n,key,title,content,defaultOpen=false){
  const stateKey=n.id+':'+key;
@@ -76,8 +114,7 @@ function renderInspector(){
   '<label>Раздел курса<select data-path="group">'+
   p.groups.map(g=>'<option value="'+h(g.id)+'" '+(n.group===g.id?'selected':'')+'>'+h(g.title)+'</option>').join('')+'</select></label>');
  out+=section('step','О шаге',info);
- out+=section('task','Задание сотруднику',
-  input('Заголовок задания','taskTitle',n.taskTitle)+textarea('Текст задания','instruction',n.instruction));
+ out+=section('task','Задание сотруднику',taskSettings(n));
  let media='';
  if(n.type==='video'){
   media='<label>Видеофайл<select data-path="src">'+assetOptions(n.src,true)+'</select></label>'+
@@ -279,7 +316,7 @@ function renderInspector(){
  });
 }
 function renderEditor(){const n=node();$('selected-type').textContent=n?(n.template==='crm'?'Экран учебной CRM':M.types[n.type]):'';$('selected-title').textContent=n?.title||'Добавьте первый шаг';if(!n){$('editor-content').innerHTML='<div class="placeholder">Добавьте шаг в левой панели.</div>';return;}
- let content=n.template==='crm'?'':'<p class="step-description">'+h(M.descriptions[n.type])+'</p>';content+=n.instruction?`<div class="step-instruction"><h3>${h(n.taskTitle||'Работа в программе')}</h3><strong>Задание</strong><span>${h(n.instruction)}</span></div>`:'';
+ let content=n.template==='crm'?'':'<p class="step-description">'+h(M.descriptions[n.type])+'</p>';const shownInstruction=taskModes.get(n.id)==='test'&&typeof n.examInstruction==='string'&&n.examInstruction.trim()?n.examInstruction:n.instruction;content+=shownInstruction?`<div class="step-instruction"><h3>${h(n.taskTitle||'Работа в программе')}</h3><strong>Задание</strong><span>${h(shownInstruction)}</span></div>`:'';
  if(n.type==='video')content+=n.src&&p.assets[n.src]?`<video class="editor-video" controls preload="metadata" src="${url(n.src)}"></video><p class="small">${h(p.assets[n.src].name)} · ${(p.assets[n.src].blob.size/1048576).toFixed(1)} МБ</p><button data-editor-upload="video">Заменить видео</button>`:'<div class="placeholder"><h2>Добавьте видео этой сцены</h2><p>MP4 или WebM. После просмотра можно перейти к выбору или следующему видео.</p><button data-editor-upload="video" class="primary">Загрузить видео</button></div>';
  else if(n.background&&p.assets[n.background]){
   content+=['form','click','choice'].includes(n.type)?ScenaAreas.html(n,`<img src="${url(n.background)}" alt="Фон шага ${h(n.title)}">`):`<img class="static-slide" src="${url(n.background)}" alt="Слайд презентации">`;
@@ -393,7 +430,7 @@ function preview(scope=false){try{
  if(!from&&!single){const report=check();if(report.problems.length){setTab('settings');$('validation-results').innerHTML=issuesHTML(report);notice('Исправьте ошибки курса перед полным просмотром. Отдельный шаг можно проверить кнопкой «Посмотреть этот шаг».');return;}}
  if(sections)course.start=menu.id;
  const guided=!single&&course.steps.some(s=>s.template==='sections');
- course.mode=guided?'guided':p.settings.mode;
+ course.mode=guided?'guided':single?(taskModes.get(selected)||p.settings.mode):p.settings.mode;
  previewToken=M.uid('preview');course.previewToken=previewToken;
  course.previewSectionMenu=!!menu&&!guided&&course.mode==='learn';
  course.previewNote=course.previewDependencies?'Сначала исходные поля':from&&course.start===p.start&&selected!==p.start&&menu?'Разделы по порядку':'';
@@ -423,7 +460,7 @@ function addTemplate(kind){if(kind==='browser'){
   mutate(()=>M.addGuide(p));
   select(p.steps.find(n=>n.template==='guide').id);return;
  }if(kind==='intro'){if(p.steps.some(n=>n.type==='intro')){select(p.steps.find(n=>n.type==='intro').id);return;}mutate(()=>M.addIntro(p));select(p.start);return;}const n=M.node('message',selectedGroup);n.template=kind;n.title={instruction:'Инструкция',cards:'Карточки',dialog:'Диалог'}[kind]||'Материал';n.body={instruction:'Шаг 1. Подготовьте необходимые данные.\nШаг 2. Выполните действие.\nШаг 3. Проверьте результат.',cards:'Первый ключевой пункт\nВторой ключевой пункт\nТретий ключевой пункт',dialog:'Клиент: Добрый день! Мне нужна помощь.\nСотрудник: Здравствуйте! Уточните, пожалуйста, детали.'}[kind];mutate(()=>M.insert(p,[n],insertionAnchor(),selectedGroup));selected=n.id;render();}
-function setPath(object,path,value){const parts=path.split('.');let ref=object;for(const part of parts.slice(0,-1)){if(!Object.hasOwn(ref,part))throw Error('Поле не найдено.');ref=ref[part];}ref[parts.at(-1)]=value;}
+function setPath(object,path,value){const parts=path.split('.');let ref=object;if(['crmRules','examCrmRules'].includes(parts[0])&&!object[parts[0]])object[parts[0]]={};for(const part of parts.slice(0,-1)){if(!Object.hasOwn(ref,part))throw Error('Поле не найдено.');ref=ref[part];}ref[parts.at(-1)]=value;}
 let textEdit=null;
 $('inspector-content').addEventListener('input',e=>{const path=e.target.dataset.path;if(!path||!(e.target.tagName==='TEXTAREA'||e.target.type==='text'))return;const n=node();if(!n)return;const key=n.id+':'+path;if(textEdit!==key){checkpoint();textEdit=key;}setPath(n,path,e.target.value);
  if(/^(fields|jumps|decorations|options)\.\d+\.label$/.test(path)){
@@ -437,7 +474,7 @@ $('inspector-content').addEventListener('input',e=>{const path=e.target.dataset.
   const wrap=$('screen-wrap');
   if(wrap){wrap.querySelectorAll('.screen-visual').forEach(el=>el.remove());wrap.insertAdjacentHTML('beforeend',(n.decorations||[]).map(v=>ScenaVisuals.markup(v,url)).join(''));}
  }
- changed();renderList();$('selected-title').textContent=n.title;const instruction=$('editor-content').querySelector('.step-instruction span');if(path==='instruction'&&instruction)instruction.textContent=n.instruction;if(path==='taskTitle'){const heading=$('editor-content').querySelector('.step-instruction h3');if(heading)heading.textContent=n.taskTitle||'Работа в программе';}if(/^fields\.\d+\.label$/.test(path)){const f=n.fields[Number(path.split('.')[1])],zone=Array.from(document.querySelectorAll('[data-area-key]')).find(e=>e.dataset.areaKey==='f:'+f.id);if(zone){zone.querySelector('span').textContent=f.label;zone.setAttribute('aria-label','Область: '+f.label);}const chip=Array.from(document.querySelectorAll('[data-select-field]')).find(e=>e.dataset.selectField===f.id);if(chip)chip.textContent=f.label+' · '+({text:'Текст',select:'Список',checkbox:'Галочка',radio:'Переключатели',selection:'Выбор'}[f.kind||'text']);}});
+ changed();renderList();$('selected-title').textContent=n.title;const instruction=$('editor-content').querySelector('.step-instruction span');if((path==='instruction'||path==='examInstruction')&&instruction)instruction.textContent=taskModes.get(n.id)==='test'&&typeof n.examInstruction==='string'&&n.examInstruction.trim()?n.examInstruction:n.instruction;if(path==='taskTitle'){const heading=$('editor-content').querySelector('.step-instruction h3');if(heading)heading.textContent=n.taskTitle||'Работа в программе';}if(/^fields\.\d+\.label$/.test(path)){const f=n.fields[Number(path.split('.')[1])],zone=Array.from(document.querySelectorAll('[data-area-key]')).find(e=>e.dataset.areaKey==='f:'+f.id);if(zone){zone.querySelector('span').textContent=f.label;zone.setAttribute('aria-label','Область: '+f.label);}const chip=Array.from(document.querySelectorAll('[data-select-field]')).find(e=>e.dataset.selectField===f.id);if(chip)chip.textContent=f.label+' · '+({text:'Текст',select:'Список',checkbox:'Галочка',radio:'Переключатели',selection:'Выбор'}[f.kind||'text']);}});
 $('inspector-content').addEventListener('focusout',()=>{textEdit=null;});
 $('inspector-content').addEventListener('change',e=>{if(e.target.hasAttribute('data-field-match')||e.target.hasAttribute('data-field-autofill')){const autofill=e.target.hasAttribute('data-field-autofill');const f=node()?.fields[Number(e.target.dataset.fieldMatch??e.target.dataset.fieldAutofill)];if(f){const [stepId,fieldId]=e.target.value.split('/');mutate(()=>f[autofill?'autofill':'match']=stepId&&fieldId?{stepId,fieldId}:null);render();}return;}if(e.target.hasAttribute('data-inspector-visual')){ScenaAreas.pickVisual(e.target.value);return;}if(e.target.hasAttribute('data-inspector-field')){ScenaAreas.pickField(e.target.value);return;}const path=e.target.dataset.path;if(!path)return;const n=node();if(!n)return;if(e.target.tagName==='TEXTAREA'||e.target.type==='text')return;let value=e.target.type==='checkbox'?e.target.checked:e.target.type==='number'?Number(e.target.value):e.target.value;if(e.target.type==='number'&&!Number.isFinite(value))return;
  if(/checkBeforeJump$/.test(path))value=value===true||value==='true';
@@ -449,6 +486,19 @@ $('inspector-content').addEventListener('change',e=>{if(e.target.hasAttribute('d
  }
  if(path==='next'||/^options\.\d+\.next$/.test(path))p.settings.flow='branching';if(path==='group'){selectedGroup=value;M.sequence(p);}if(/(?:rect|submitRect)\./.test(path)){const base=path.split('.').slice(0,-1);let r=n;for(const key of base)r=r[key];r.x=Math.max(0,Math.min(99,r.x));r.y=Math.max(0,Math.min(99,r.y));r.w=Math.max(1,Math.min(100-r.x,r.w));r.h=Math.max(1,Math.min(100-r.y,r.h));}if(/^fields\.\d+\.kind$/.test(path)){const f=n.fields[Number(path.split('.')[1])];if(value!=='text'){f.rule='exact';delete f.match;delete f.inputType;if(['select','radio'].includes(value)&&!f.choices){f.choices='Вариант 1\nВариант 2';f.expected='Вариант 1';}}}if(path==='background'&&value)n.video='';if(path==='video'&&value){n.background='';n.selectBeforeContinue=false;}});render();});
 $('inspector-content').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!node())return;const d=b.dataset,n=node();
+ if(d.taskMode==='learn'||d.taskMode==='test'){
+  taskModes.set(n.id,d.taskMode);
+  inspectorSections.set(n.id+':task',true);
+  renderInspector();if(tab==='editor')renderEditor();
+  $('inspector-content').querySelector('[data-task-mode="'+d.taskMode+'"]')?.focus();
+  return;
+ }
+ if('useTraining' in d){
+  if(n.examInstruction!==undefined||n.examCrmRules!==undefined)mutate(()=>{delete n.examInstruction;delete n.examCrmRules;});
+  render();
+  $('inspector-content').querySelector('[data-use-training]')?.focus();
+  return;
+ }
  if(d.sectionIcon){
   const icons=ScenaPlayer.sectionIcons,card=n.sections?.[Number(d.sectionIndex)];
   if(!card||!Object.hasOwn(icons,d.sectionIcon)||card.icon===d.sectionIcon)return;

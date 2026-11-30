@@ -135,3 +135,8 @@
 .section-icon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(35px,1fr));gap:5px;margin-top:8px}
 .section-icon-grid button{display:grid;place-items:center;min-height:36px;padding:5px;color:#4d667f}
 .section-icon-grid button[aria-pressed=true]{background:#eaf4fd;color:#005398;border-color:#80a9cd}
+
+.task-mode-picker{display:flex;gap:5px;margin-bottom:12px}
+.task-mode-picker button{flex:1;min-width:0;padding:5px;border:1px solid #c7d8e8;background:#fff;color:#315676}
+.task-mode-picker button[aria-pressed=true]{border-color:#005ca9;background:#eaf3fc;color:#124c81;font-weight:700}
+.inspector-section-body h4{margin:12px 0 4px;font-size:13px}
