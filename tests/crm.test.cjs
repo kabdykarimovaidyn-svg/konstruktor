@@ -334,6 +334,14 @@ function verifyAmendment(course){
 
  const trunkRules=course.steps.find(step=>step.crmScreen==='trunk-number').examCrmRules;
  const trunkExam=mount('trunk-number',trunkRules,{trunk:trunkCustomer});
+ const actionsOf=html=>html.match(/<div class="crm-position-menu">([\s\S]*?)<\/div>/)[1];
+ const expectedActions=['Автоматическое получение номера','Выбор номера','Выбрать номер из списка','Связать с базовой подпиской','Статус активации IP TV'];
+ const amendmentActions=actionsOf(submit.panel.innerHTML);
+ assert.deepEqual(Array.from(amendmentActions.matchAll(/aria-label="([^"]+)"/g),match=>match[1]),expectedActions);
+ const trunkActions=actionsOf(trunkExam.panel.innerHTML);
+ const shapes=html=>Array.from(html.matchAll(/<svg[\s\S]*?<\/svg>/g),match=>match[0]);
+ assert.equal(shapes(trunkActions).length,5);
+ assert.deepEqual(shapes(trunkActions),shapes(amendmentActions));
  assert.match(trunkExam.panel.innerHTML,/title="Автоматически подставляет первый доступный номер продукта"/);
  assert.match(trunkExam.panel.innerHTML,/title="Открывает список доступных номеров для ручного выбора"/);
  trunkExam.field('trunkModification').value='Номер Trunk';

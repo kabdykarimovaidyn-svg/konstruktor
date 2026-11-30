@@ -122,6 +122,8 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
  .crm-work .crm-amend-offers td:nth-child(3){color:#245a96;font-weight:700}
  .crm-work .crm-offer-actions{display:flex;align-items:center;gap:4px;width:max-content}
  .crm-work .crm-offer-actions button{display:grid;place-items:center;width:30px;height:32px;min-height:32px;padding:0;flex:none}
+ .crm-work .crm-small-icon{width:17px;height:17px;vertical-align:middle;fill:currentColor}
+ .crm-work .crm-position-menu .crm-small-icon{display:block;margin:auto}
  .crm-work .crm-offer-actions svg{width:17px;height:17px;display:block;fill:currentColor}
  .crm-work .crm-offer-actions .crm-offer-trash{width:36px}
  .crm-work .crm-offer-trash svg{width:20px;height:20px}
@@ -190,9 +192,10 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   trash:['Удалить','crm-red','<path d="M8 3h8l1 4h5v3H2V7h5zm2 2-.5 2h5l-.5-2zM5 11h14v11H5z"/>'],
   menu:['Действия','','<path fill="none" stroke="currentColor" stroke-width="1.5" d="M2 6h20M2 12h20M2 18h20"/>']
  };
+ const smallIcon=shape=>`<svg class="crm-small-icon" viewBox="0 0 24 24" aria-hidden="true">${shape}</svg>`;
  const rowAction=(key,enabled=false,disabled=false)=>{
   const [label,fill,shape]=offerActionIcons[key];
-  const icon=`<svg viewBox="0 0 24 24" aria-hidden="true">${shape}</svg>`;
+  const icon=smallIcon(shape);
   const state=enabled?'data-amend-edit ':disabled?'disabled ':'aria-disabled="true" tabindex="-1" ';
   return button(icon,state+`aria-label="${label}" title="${label}"`,'crm-offer-'+key+(fill?' '+fill:''));
  };
@@ -243,12 +246,24 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   <div class="crm-scroll"><table>${columns(['','Наименование','Миним. кол-во','Макс. кол-во'])}<tbody><tr class="crm-review-row crm-table-row" data-product-row><td>${demoBtn('▸','crm-quiet','Развернуть позицию')}</td><td>${button('1001_'+product,'data-variant-select aria-pressed="false"','crm-link')}</td><td>1</td><td>1</td></tr></tbody></table></div>${feedback}
   <div class="crm-actions">${demoBtn('ОК')}${button('Далее　❯','data-variant')}</div></div></dialog>`;
  const detailsTabs=['Основная информация','Дополнительные сервисы','Оборудование','Единовременные','Скидки','Этапы','Уточнения данных','Файлы','Подписанные документы'];
+ const contactIcon=smallIcon('<circle cx="9" cy="7" r="4"/><path d="M2 18v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2c0 3-14 3-14 0zm17-7h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>');
+ const positionAction=(shape,label,fill='',action='',title=label,nativeDisabled=false)=>{
+  const state=action|| (nativeDisabled?'disabled':'aria-disabled="true" tabindex="-1"');
+  return button(smallIcon(shape),state+` aria-label="${label}" title="${title}"`,fill);
+ };
+ const positionActions=mode=>`<div class="crm-position-menu">
+  ${positionAction('<path d="m5 15 7-7 7 7z"/>','Автоматическое получение номера','crm-primary',mode==='trunk'?'data-trunk-auto':'','Автоматически подставляет первый доступный номер продукта',true)}
+  ${positionAction(offerActionIcons.menu[2],mode==='trunk'?'Выбрать номер продукта из списка':'Выбор номера','crm-blue',mode==='inactive'?'':'data-open="number"',mode==='trunk'?'Открывает список доступных номеров для ручного выбора':'Выбор номера',true)}
+  ${positionAction('<path d="M3 6h6v4H3zm12 8h6v4h-6zM5 14h4v4H5zm10-8h4v4h-4z"/><path d="M9 8h6M17 10v4M9 16h6" fill="none" stroke="currentColor" stroke-width="1.4"/>','Выбрать номер из списка','','','Выбрать номер из списка',true)}
+  ${positionAction('<path d="M10 15V8H7l5-5 5 5h-3v7zM4 15h2v3h12v-3h2v5H4z"/>','Связать с базовой подпиской')}
+  ${positionAction('<path fill="none" stroke="currentColor" stroke-width="1.6" d="M3.5 5.5h17v11h-17zM9 20h6m-3-3v3"/>','Статус активации IP TV','crm-primary','','Статус активации IP TV',true)}
+ </div>`;
  const customerColumn=`<div class="crm-column">
   ${row('account','Лицевой счет',`<input id="crm-account" disabled value="${account}">`)}
   ${row('payer','Плательщик',`<input id="crm-payer" disabled value="${account}">`)}
   ${row('orderAddress','Текущий адрес','<input id="crm-orderAddress" name="orderAddress" disabled>')}
   ${row('newAddress','Новый адрес',`<div><input id="crm-newAddress" name="newAddress" disabled>${demoBtn('...','crm-square','Изменить адрес')}</div>`)}
-  ${row('contact','Контактный телефон <span style="color:#c62a25">*</span>',`<div class="crm-fields-line"><input id="crm-contact" name="contact" disabled>${button('♟+','data-open="contact" aria-label="Контактный телефон" title="Контактный телефон"','crm-primary crm-square')}</div>`)}
+  ${row('contact','Контактный телефон <span style="color:#c62a25">*</span>',`<div class="crm-fields-line"><input id="crm-contact" name="contact" disabled>${button(contactIcon,'data-open="contact" aria-label="Контактный телефон" title="Контактный телефон"','crm-primary crm-square')}</div>`)}
   ${row('email','Контактный email','<input id="crm-email" type="email" data-value-only readonly tabindex="-1">')}
  </div>`;
  const calendar=`<div class="crm-calendar" role="dialog" aria-label="Выбрать дату" data-calendar hidden><div class="crm-calendar-head">${button('❮','data-calendar-month="-1" aria-label="Предыдущий месяц"')}<span data-calendar-title></span>${button('❯','data-calendar-month="1" aria-label="Следующий месяц"')}</div><div class="crm-calendar-grid" data-calendar-grid></div>${button('Сегодня','data-calendar-day="30.11.26"','crm-calendar-today')}</div>`;
@@ -268,7 +283,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   ${row('closing','Комментарии при закрытии',`<div class="crm-fields-line" style="align-items:start"><textarea id="crm-closing" disabled></textarea>${demoBtn('✔','crm-square crm-primary','Сохранить комментарий при закрытии')}</div>`)}
  </div>`;
  const positionItems=`<div class="crm-positions"><div class="crm-rule"><h2><span class="crm-toggle">◢</span>Позиции заказа</h2></div><div class="crm-actions">${demoBtn('Добавить')}</div><div class="crm-scroll"><table>${columns(['№','Тип','Номер продукта','','Наименование','Продуктовое предложение','Кол-во',''])}<tbody><tr>
- <td>1</td><td><b class="crm-icon">У</b></td><td style="min-width:145px"><input name="productNumber" aria-label="Номер продукта" readonly></td><td><div class="crm-position-menu">${demoBtn('▴','crm-primary','Автоматическое получение номера')}${button('☰','data-open="number" aria-label="Выбор номера" title="Выбор номера"','crm-blue')}${button('◇','data-open="number" aria-label="Выбрать номер из списка" title="Выбор номера"')}${demoBtn('↥','','Связать с базовой подпиской')}${demoBtn('▣','crm-primary','Статус активации IP TV')}</div></td><td>1001_${product}</td><td>${demoBtn(product+'　⌄','crm-link','Продуктовое предложение')}</td><td style="min-width:84px"><input type="number" value="1" disabled aria-label="Количество"></td><td>${demoBtn('Характеристики')}${demoBtn('Удалить')}</td></tr></tbody></table></div>${pagination()}</div>`;
+ <td>1</td><td><b class="crm-icon">У</b></td><td style="min-width:145px"><input name="productNumber" aria-label="Номер продукта" readonly></td><td>${positionActions(screen==='details'?'installation':'inactive')}</td><td>1001_${product}</td><td>${demoBtn(product+'　⌄','crm-link','Продуктовое предложение')}</td><td style="min-width:84px"><input type="number" value="1" disabled aria-label="Количество"></td><td>${demoBtn('Характеристики')}${demoBtn('Удалить')}</td></tr></tbody></table></div>${pagination()}</div>`;
  const numberDialog=`<dialog data-dialog="number" class="crm-light" aria-label="Выбор номера">${panelTitle('Выбор номера')}<div class="crm-dialog-body">
  <label for="crm-product-number-option">Номер продукта</label>${choose('productNumberOption',numbers,'id="crm-product-number-option"')}${feedback}
  <div class="crm-actions">${button('ОК','data-choose="number"','crm-primary')}${button('Отмена','data-close')}</div></div></dialog>`;
@@ -298,10 +313,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
  <div class="crm-scroll"><table aria-label="Позиции заказа">${columns(['№','Тип','Номер продукта','','Наименование','Продуктовое предложение','Кол-во',''])}<tbody>
  ${screen==='trunk-client'?'<tr><td colspan="8">Нет данных для отображения.</td></tr>':`<tr>
   <td>1</td><td><b class="crm-icon">У</b></td><td style="min-width:125px"><input name="productNumber" aria-label="Номер продукта" readonly></td>
-  <td><div class="crm-position-menu">
-   ${button('▴','data-trunk-auto aria-label="Автоматическое получение номера" title="Автоматически подставляет первый доступный номер продукта"','crm-primary')}
-   ${button('☰','data-open="number" aria-label="Выбрать номер продукта из списка" title="Открывает список доступных номеров для ручного выбора"','crm-blue')}
-   ${demoBtn('↥','','Связать с базовой подпиской')}</div></td>
+  <td>${positionActions(screen==='trunk-number'?'trunk':'inactive')}</td>
   <td>${trunkName}</td><td>${choose('trunkModification',catalog.trunk,'aria-label="Продуктовое предложение"')}</td>
   <td><input type="number" value="1" disabled aria-label="Количество"></td><td>${demoBtn('Характеристики')}${demoBtn('Удалить')}</td></tr>`}
  </tbody></table></div>${pagination()}</div>`;
