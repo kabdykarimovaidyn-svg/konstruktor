@@ -13,12 +13,15 @@ function verifyDialogBounds(){
  const values={};
  const backdrop={textContent:''};
  const dialog={open:false,showModal(){this.open=true;}};
+ const addressContent={style:{},scrollHeight:420};
+ const addressDialog={open:false,querySelector:()=>addressContent};
+
  const task={hidden:false,getBoundingClientRect:()=>({bottom:bannerBottom})};
  const panel={
   append(){},addEventListener(){},isConnected:true,
   getBoundingClientRect:()=>frame,
   style:{setProperty:(name,value)=>{values[name]=value;}},
-  querySelector:selector=>selector==='[data-dialog="offer"]'?dialog:null
+  querySelector:selector=>selector==='[data-dialog="offer"]'?dialog:selector==='[data-dialog="address"]'?addressDialog:null
  };
  class ResizeObserver{
   constructor(callback){resized=callback;}
@@ -35,6 +38,10 @@ function verifyDialogBounds(){
  assert.equal(values['--crm-dialog-space'],'538px');
  assert.match(backdrop.textContent,/inset\(112px 0 50px\)/);
 
+ addressDialog.open=true;
+ resized();
+ assert.equal(addressContent.style.zoom,'0.9');
+
  bannerBottom=168;
  frame={top:170,bottom:560};
  window.innerHeight=600;
@@ -42,7 +49,9 @@ function verifyDialogBounds(){
  assert.equal(values['--crm-dialog-top'],'180px');
  assert.equal(values['--crm-dialog-space'],'370px');
  assert.match(backdrop.textContent,/inset\(170px 0 40px\)/);
- assert.match(panel.innerHTML,/class="crm-address-footer">[^<]*<button[^>]+data-address-confirm/);
+ assert.equal(Number(addressContent.style.zoom),368/420);
+ assert.match(panel.innerHTML,/<div data-address-content>[\s\S]*?<div class="crm-dialog-body">[\s\S]*?data-address-confirm[\s\S]*?<\/div><\/div><\/div><\/dialog>/);
+ assert.doesNotMatch(panel.innerHTML,/class="crm-address-footer"/);
  assert.ok(window.ScenaCRM.mountCRM({append(){},closest:()=>null},'account'));
  const accounts=panel.innerHTML.match(/<table class="crm-account-table"[\s\S]*?<\/table>/)[0];
  assert.equal([...accounts.matchAll(/<th>/g)].length,11);

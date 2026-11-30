@@ -1625,15 +1625,14 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
  .crm-work .crm-form-block{background:#fff;border:1px solid #ddd;border-top:0;padding:12px}.crm-work .crm-form-block h2{font-size:23px}.crm-work .crm-form-header{margin:4px 0 14px}.crm-work .crm-form-header .crm-toggle{margin-right:4px;color:#8b8f94}.crm-work .crm-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.crm-work .crm-column{display:flex;flex-direction:column;gap:9px;min-width:0}.crm-work .crm-formrow{display:grid;grid-template-columns:minmax(95px,33%) minmax(0,1fr);align-items:start;gap:6px;min-height:32px}.crm-work .crm-formrow>label{text-align:right;padding-top:5px;line-height:1.5}.crm-work .crm-formrow>.crm-fields-line{min-width:0}.crm-work .crm-formrow input[type=checkbox]{margin-top:7px}.crm-work .crm-positions{margin-top:14px}.crm-work .crm-positions b.crm-icon{display:inline-block;color:white;background:#2f773a;padding:1px 9px}.crm-work .crm-positions td{white-space:nowrap}.crm-work .crm-position-menu{display:flex;gap:3px}.crm-work .crm-position-menu button{min-width:30px;padding:4px}
  .crm-work dialog{box-sizing:border-box;padding:0;outline:0;color:#252525;background:#f7f7f7;border:1px solid #adb4b8;border-radius:0;box-shadow:0 2px 12px #0005;width:min(800px,calc(100% - 24px));max-height:var(--crm-dialog-space,calc(100% - 30px));overflow:auto}.crm-work dialog[open]:not(.crm-editor-modal){position:fixed;inset-block:var(--crm-dialog-top,8px) var(--crm-dialog-bottom,8px);margin:auto}.crm-work dialog::backdrop{background:#32323270}.crm-work dialog.crm-light::backdrop{background:#7772}.crm-work dialog[open].crm-editor-modal{position:relative;inset:auto;max-height:none;margin:8px auto}.crm-work .crm-dialog-title{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;min-height:48px;background:#eee;border-bottom:1px solid #cdd0d2}.crm-work .crm-dialog-title h2{font-size:20px}.crm-work .crm-dialog-title .crm-quiet{font-size:19px}.crm-work .crm-dialog-body{padding:12px}.crm-work .crm-offer-dialog{width:min(936px,calc(100% - 22px))}.crm-work .crm-address-dialog{width:min(504px,calc(100% - 24px))}.crm-work .crm-address-dialog .crm-formrow{grid-template-columns:32% 64%;gap:6px;margin-bottom:8px}.crm-work .crm-address-dialog .crm-short{max-width:245px}.crm-work .crm-address-dialog .crm-fields-line :first-child{flex:0 0 31%}.crm-work .crm-review-dialog{width:min(1096px,calc(100% - 22px));min-height:min(299px,var(--crm-dialog-space,299px))}.crm-work .crm-review-dialog .crm-dialog-body{display:flex;flex-direction:column;justify-content:space-between;min-height:248px}.crm-work .crm-catalog-search{display:grid;grid-template-columns:auto minmax(100px,1fr) auto auto;gap:4px;align-items:center;margin-bottom:14px}.crm-work .crm-catalog-search>span{color:#245a96;padding:14px;border-left:3px solid #3069b6}.crm-work .crm-offer-table td{height:48px}.crm-work .crm-offer-table .crm-link{font-weight:400;color:#222}.crm-work .crm-offer-table [aria-pressed=true]{color:#245a96}.crm-work .crm-offer-table tr:has([aria-pressed=true]){background:#f7f8e9}.crm-work .crm-review-row{background:#d2e8d2}.crm-work .crm-modal-results{background:white}.crm-work .crm-dealer-dialog{min-height:min(600px,var(--crm-dialog-space,calc(100% - 30px)))}.crm-work .crm-dealer-dialog .crm-dialog-body{display:flex;flex-direction:column;min-height:535px}.crm-work .crm-dealer-dialog .crm-actions{margin-top:auto}.crm-work .crm-contact-dialog .crm-dialog-body{min-height:395px;display:flex;flex-direction:column}.crm-work .crm-contact-dialog .crm-actions{margin-top:auto}.crm-work .crm-contact-dialog th{background:#edf0f4}.crm-work .crm-contact-dialog td,.crm-work .crm-contact-dialog th{border:1px solid #e3e6e9}.crm-work .crm-feedback{color:#a02f25;padding:4px 0}
  .crm-work .crm-calendar-anchor{position:relative;display:flex;align-items:center;flex:1;min-width:0}.crm-work .crm-calendar-anchor>input{padding-right:28px}.crm-work .crm-calendar-anchor>button{position:absolute;right:2px;top:0;width:26px;padding:0}.crm-work .crm-calendar{position:absolute;left:0;top:100%;z-index:4;width:276px;max-width:74vw;background:white;border:1px solid #bbb;box-shadow:0 2px 5px #0004;padding:8px 13px}.crm-work .crm-calendar.crm-calendar-up{bottom:100%;top:auto}.crm-work .crm-calendar-head{display:flex;justify-content:space-between;align-items:center;color:#245a96;font-size:18px}.crm-work .crm-calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center;align-items:center;margin-top:8px}.crm-work .crm-calendar-grid span{color:#737373}.crm-work .crm-calendar button{min-height:32px;padding:2px;border:0;background:none;color:#245a96}.crm-work .crm-calendar button[aria-current=date]{background:#2e69b8;color:white;border-radius:50%}.crm-work .crm-calendar-today{display:block;margin:5px auto;font-size:16px}
- .crm-work .crm-address-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
  .crm-work .crm-address-dialog .crm-dialog-title{min-height:42px;padding:5px 10px;flex:none}
- .crm-work .crm-address-dialog .crm-dialog-body{min-height:0;overflow:auto;padding:9px 10px;overscroll-behavior:contain}
+ .crm-work .crm-address-dialog .crm-dialog-body{padding:9px 10px}
  .crm-work .crm-address-dialog .crm-formrow{grid-template-columns:34% minmax(0,1fr);gap:5px;margin-bottom:6px;min-height:28px}
  .crm-work .crm-address-dialog .crm-formrow:last-child{margin-bottom:0}
  .crm-work .crm-address-dialog .crm-formrow>label{font-size:13px;line-height:1.25}
  .crm-work .crm-address-dialog :is(input,select){height:28px;padding-block:3px;font-size:13px}
- .crm-work .crm-address-footer{display:flex;justify-content:flex-end;gap:5px;flex:none;padding:7px 10px;background:#f7f7f7;border-top:1px solid #e2e2e2}
- .crm-work .crm-address-footer button{min-height:29px}
+ .crm-work .crm-address-dialog .crm-actions{margin-top:8px}
+ .crm-work .crm-address-dialog .crm-actions button{min-height:29px}
  .crm-work .crm-feedback{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;white-space:nowrap}
  .crm-work .crm-account-list{padding:15px 15px 6px}
  .crm-work .crm-account-segments{display:inline-flex;border:1px solid #e7e9ee;border-radius:8px;overflow:hidden}
@@ -1703,7 +1702,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   <div class="crm-tabs">${accountTabNames.map(name=>`<span ${name==='Лицевые с…'?('data-account-tab'+(open?'':' class="crm-current"')):''}>${name}</span>`).join('')}${button('Заказы','data-account-orders',open?'crm-current':'')}</div>
   <div class="crm-slab"><div data-account-summary ${open?'hidden':''}>${accountList}${tabs(['НДС','Доп. информа…','Адреса','История','История по оп…','Характеристики','ЭЛД','Адреса комму…','Резервные но…','Коммуникации','Кураторы'],'НДС')}<div class="crm-account-pane">Выберите строку</div></div>
   <div data-account-order-list ${open?'':'hidden'}>${tabs(['Заказы','Комплексные заказы','Оборудование'],'Заказы')}<div class="crm-layout-line" style="padding:11px 3px 17px">${search(true)}${open?button('Новый заказ ❯','data-open="offer"','crm-primary'):button('Новый заказ ❯','data-next','crm-primary')}</div>${orderTable(true)}</div></div>`;
- const addressDialog=`<dialog class="crm-address-dialog crm-light" data-dialog="address" aria-label="Новый адрес">${panelTitle('Новый адрес')}<div class="crm-dialog-body">
+ const addressDialog=`<dialog class="crm-address-dialog crm-light" data-dialog="address" aria-label="Новый адрес"><div data-address-content>${panelTitle('Новый адрес')}<div class="crm-dialog-body">
   ${row('branchCatalog','Филиал','<select id="crm-branchCatalog" class="crm-short" tabindex="-1"><option>Семипалатинск</option></select>')}
   ${row('branch','Подразделение филиала',choose('branch',['Абайский район','Аягозский район','Бескарагайский район','Урджарский район','г.Курчатов','г.Семей','район Жанасемей','район Маканшы'],'id="crm-branch" class="crm-short"'))}
   ${row('district','Район',choose('district',['Область Абай - г.Семей'],'id="crm-district"'))}
@@ -1712,7 +1711,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   ${row('tariff','Населенный пункт для тарификации','<input id="crm-tariff" class="crm-short" name="tariff" readonly>')}
   ${row('house','Дом','<div class="crm-fields-line crm-short"><input id="crm-house" name="house" inputmode="numeric" placeholder="от 1 до 9999"><span>/</span><input aria-label="Корпус" data-value-only readonly tabindex="-1"></div>')}
   ${row('flat','Квартира','<div class="crm-fields-line crm-short"><input id="crm-flat" name="flat" type="number" min="0" value="0"><span>/</span><input aria-label="Дополнение к квартире" data-value-only readonly tabindex="-1"></div>')}
-  </div>${feedback}<div class="crm-address-footer">${button('ОК','data-address-confirm','crm-primary')}${button('Отмена','data-close')}</div></dialog>`;
+  ${feedback}<div class="crm-actions">${button('ОК','data-address-confirm','crm-primary')}${button('Отмена','data-close')}</div></div></div></dialog>`;
  const offerDialog=`<dialog data-dialog="offer" class="crm-offer-dialog" aria-label="Выберите продуктовое предложение">${panelTitle('Выберите продуктовое предложение','<strong style="margin-left:auto">Ваш канал продаж: <span style="color:#1212af">ЦКП B2B</span></strong>')}
   <div class="crm-dialog-body"><h3>Лицевой счет</h3><select aria-label="Лицевой счет" style="width:90%;margin:6px 0 10px" tabindex="-1"><option>${account} - ${client} (Семипалатинск)</option></select><h3>Адрес подключения</h3><div class="crm-fields-line" style="max-width:95%;margin:6px 0 19px"><input name="connection" aria-label="Адрес подключения" readonly>${button('...','data-open="address" aria-label="Выбрать адрес подключения"')}</div>
   <div class="crm-tabs"><span class="crm-current" data-recommend>Рекомендации</span><span>Пакетные предложения</span>${button('Простые предложения','data-simple')}</div>
@@ -1800,6 +1799,13 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   panel.style.setProperty('--crm-dialog-top',top+'px');
   panel.style.setProperty('--crm-dialog-bottom',bottom+'px');
   panel.style.setProperty('--crm-dialog-space',space+'px');
+  const addressDialog=findDialog('address');
+  const addressContent=addressDialog?.open?addressDialog.querySelector('[data-address-content]'):null;
+  if(addressContent){
+   addressContent.style.zoom='1';
+   const height=addressContent.scrollHeight;
+   addressContent.style.zoom=String(height&&space>2?Math.min(0.9,(space-2)/height):0.9);
+  }
   const clip='.crm-work dialog::backdrop{clip-path:inset('+Math.max(0,frame.top,taskBottom)+'px 0 '+Math.max(0,window.innerHeight-frame.bottom)+'px)}';
   if(backdropStyle.textContent!==clip)backdropStyle.textContent=clip;
  }
@@ -1825,6 +1831,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    }
    fitDialogs();
    dialog.showModal();
+   if(name==='address')fitDialogs();
   }
  };
  const setHint=selector=>{
