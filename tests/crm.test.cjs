@@ -247,6 +247,16 @@ function verifyAmendment(course){
  assert.match(account.panel.innerHTML,/Продуктовые предложения/);
  assert.match(account.panel.innerHTML,/Телефон ЮЛ/);
  assert.equal((account.panel.innerHTML.match(/data-amend-edit/g)||[]).length,1);
+ const firstPhone=account.panel.innerHTML.match(/<tr><td>▸<\/td><td>700102<\/td><td>Телефон ЮЛ<\/td>[\s\S]*?<\/tr>/)[0];
+ assert.deepEqual(Array.from(firstPhone.matchAll(/aria-label="([^"]+)"/g),entry=>entry[1]),[
+  'Перенести на другой адрес','Изменить','Добавить абон. плату (сервис)','Рабочая заявка','Заменить','Удалить','Действия'
+ ]);
+ assert.match(firstPhone,/disabled aria-label="Добавить абон. плату \(сервис\)"/);
+ assert.match(firstPhone,/class="crm-offer-edit crm-primary"/);
+ assert.match(firstPhone,/class="crm-offer-replace crm-blue"/);
+ assert.match(firstPhone,/class="crm-offer-trash crm-red"/);
+ assert.match(account.panel.innerHTML,/disabled aria-label="Удалить"/);
+
  account.click({accountProducts:''});
  account.click({amendEdit:''});
  assert.deepEqual(account.next,['{}']);
@@ -296,7 +306,11 @@ function verifyAmendment(course){
  const setup=mount('account-trunk');
  const trunkRow=setup.panel.innerHTML.match(/<tr><td>▸<\/td><td>700100<\/td><td>Trunk<\/td>[\s\S]*?<\/tr>/)[0];
  assert.match(trunkRow,/data-amend-edit aria-label="Добавить"/);
- assert.doesNotMatch(trunkRow,/⋮/);
+ assert.deepEqual(Array.from(trunkRow.matchAll(/aria-label="([^"]+)"/g),entry=>entry[1]),[
+  'Перенести на другой адрес','Добавить','Заменить','Удалить','Действия'
+ ]);
+ assert.match(trunkRow,/class="crm-offer-add crm-primary"[^>]*><svg/);
+ assert.match(setup.panel.innerHTML,/aria-label="Динамика\/Статика"/);
  setup.click({accountProducts:''});
  setup.click({amendEdit:''});
  assert.deepEqual(setup.next,['{}']);
