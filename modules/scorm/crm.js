@@ -9,6 +9,7 @@ const legacyStreets={
  '1 ЖОЛОМАНОВКА':'Болата Турлыханова'
 };
 const addressStreets=Object.values(legacyStreets);
+const productNumbers=['000001','000002','000003'];
 function migrateStreetRules(step){
  for(const rules of [step.crmRules,step.examCrmRules]){
   if(typeof rules?.street!=='string')continue;
@@ -22,7 +23,7 @@ function migrateStreetRules(step){
   }
  }
 }
-function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address="",rules={}}={},streets=addressStreets){
+function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address="",rules={}}={},streets=addressStreets,numbers=productNumbers){
  const account='90000001';
  const client='ИП УЧЕБНЫЙ КЛИЕНТ';
  const user='DEMO_OPERATOR';
@@ -73,7 +74,6 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
  </style>`;
  const demoBtn=(label,classes='',title=label)=>`<button type="button" class="${classes}" aria-disabled="true" tabindex="-1" aria-label="${title}">${label}</button>`;
  const button=(label,attrs,classes='')=>`<button type="button" class="${classes}" ${attrs}>${label}</button>`;
- const disabledField=(val='')=>`<input disabled value="${val}">`;
  const choices=(name,items,attrs='')=>`<select name="${name}" ${attrs}>${items.map(([v,label])=>`<option value="${v}">${label}</option>`).join('')}</select>`;
  const choose=(name,items,attrs='')=>choices(name,[['','Выберите значение'],...items.map(label=>[label,label])],'required '+attrs);
  const row=(id,label,control)=>`<div class="crm-formrow"><label for="crm-${id}">${label}</label>${control}</div>`;
@@ -166,7 +166,10 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   ${row('closing','Комментарии при закрытии',`<div class="crm-fields-line" style="align-items:start"><textarea id="crm-closing" disabled></textarea>${demoBtn('✔','crm-square crm-primary','Сохранить комментарий при закрытии')}</div>`)}
  </div>`;
  const positionItems=`<div class="crm-positions"><div class="crm-rule"><h2><span class="crm-toggle">◢</span>Позиции заказа</h2></div><div class="crm-actions">${demoBtn('Добавить')}</div><div class="crm-scroll"><table>${columns(['№','Тип','Номер продукта','','Наименование','Продуктовое предложение','Кол-во',''])}<tbody><tr>
- <td>1</td><td><b class="crm-icon">У</b></td><td style="min-width:145px">${disabledField()}</td><td><div class="crm-position-menu">${demoBtn('▴','crm-primary','Автоматическое получение номера')}${demoBtn('☰','crm-blue','Выбор номера')}${demoBtn('◇','','Выбор номера')}${demoBtn('↥','','Связать с базовой подпиской')}${demoBtn('▣','crm-primary','Статус активации IP TV')}</div></td><td>1001_${product}</td><td>${demoBtn(product+'　⌄','crm-link','Продуктовое предложение')}</td><td style="min-width:84px"><input type="number" value="1" disabled aria-label="Количество"></td><td>${demoBtn('Характеристики')}${demoBtn('Удалить')}</td></tr></tbody></table></div>${pagination()}</div>`;
+ <td>1</td><td><b class="crm-icon">У</b></td><td style="min-width:145px"><input name="productNumber" aria-label="Номер продукта" readonly></td><td><div class="crm-position-menu">${demoBtn('▴','crm-primary','Автоматическое получение номера')}${button('☰','data-open="number" aria-label="Выбор номера" title="Выбор номера"','crm-blue')}${button('◇','data-open="number" aria-label="Выбрать номер из списка" title="Выбор номера"')}${demoBtn('↥','','Связать с базовой подпиской')}${demoBtn('▣','crm-primary','Статус активации IP TV')}</div></td><td>1001_${product}</td><td>${demoBtn(product+'　⌄','crm-link','Продуктовое предложение')}</td><td style="min-width:84px"><input type="number" value="1" disabled aria-label="Количество"></td><td>${demoBtn('Характеристики')}${demoBtn('Удалить')}</td></tr></tbody></table></div>${pagination()}</div>`;
+ const numberDialog=`<dialog data-dialog="number" class="crm-light" aria-label="Выбор номера">${panelTitle('Выбор номера')}<div class="crm-dialog-body">
+ <label for="crm-product-number-option">Номер продукта</label>${choose('productNumberOption',numbers,'id="crm-product-number-option"')}${feedback}
+ <div class="crm-actions">${button('ОК','data-choose="number"','crm-primary')}${button('Отмена','data-close')}</div></div></dialog>`;
  const dealerRows=[['DEMO_FIRST','Учебный','Первый'],['DEMO_PARTNER','Учебный','Партнёр'],['DEMO_THIRD','Учебный','Третий']];
  const dealerDialog=`<dialog data-dialog="dealer" class="crm-dealer-dialog crm-light" aria-label="Выбор пользователя - дилера">${panelTitle('Выбор пользователя - дилера')}<div class="crm-dialog-body">
  <div class="crm-fields-line crm-rule"><input name="dealerSearch" aria-label="Введите ФИО дилера" placeholder="Введите ФИО дилера">${button('Поиск','data-search-dealer')}${button('Очистить','data-clear-dealer')}</div>
@@ -180,7 +183,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
  const details=`<div class="crm-layout-line crm-order-title"><div class="crm-fields-line">${demoBtn('❮ Назад')}<strong>${client}</strong></div><div class="crm-inline-actions">${button('✔ Передать в обработку','data-process aria-label="Передать в обработку"','crm-primary')}${demoBtn('⊗ Отменить','crm-red','Отменить')}${demoBtn('⊗ Получить пакет (отладка)','crm-blue','Получить пакет (отладка)')}</div></div>
  <div class="crm-scroll"><div class="crm-order-meta"><h2>Заказ №:<br>100001</h2><strong>Тип заказа:<br>Установка<br>Статус заказа:<br>Новый</strong><dl class="crm-info"><dt>Текущее продуктовое предложение</dt><dd style="color:#478e50">Нет</dd></dl><dl class="crm-info"><dt>Новое продуктовое предложение</dt><dd>${product}</dd></dl></div></div>
  ${tabs(detailsTabs,'Основная информация')}<div class="crm-form-block"><div class="crm-layout-line crm-form-header"><h2><span class="crm-toggle">◢</span>Информация о клиенте</h2>${demoBtn('❯ Сохранить','','Сохранить')}</div>
- <div class="crm-columns">${customerColumn}${installmentColumn}${dealerColumn}</div>${positionItems}</div>${dealerDialog}${contactDialog}`;
+ <div class="crm-columns">${customerColumn}${installmentColumn}${dealerColumn}</div>${positionItems}</div>${numberDialog}${dealerDialog}${contactDialog}`;
  const screens={home,orders,account:accountView(false),offer:accountView(true)+offerDialog+addressDialog,review:accountView(true)+offerDialog+addressDialog+reviewDialog,details};
  if(!Object.hasOwn(screens,screen))return false;
  const navItems=[
@@ -401,6 +404,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   if('open' in data){
    showDialog(data.open);
    if(data.open==='address')updateAddress();
+   if(data.open==='number')field('productNumberOption').value=value('productNumber');
    return;
   }
   if('addressConfirm' in data){
@@ -456,7 +460,11 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    return;
   }
   if('choose' in data){
-   if(data.choose==='dealer'){
+   if(data.choose==='number'){
+    const selected=value('productNumberOption');
+    if(!numbers.includes(selected)){showError('Выберите номер продукта.',dialog);return;}
+    field('productNumber').value=selected;
+   }else if(data.choose==='dealer'){
     if(!checked('dealerOption')){showError('Выберите дилера.',dialog);return;}
     field('dealer').value=checked('dealerOption').value;
    }else{
@@ -475,7 +483,8 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
     [value('visit')&&matches('visit',value('visit')),'Укажите, требуется ли выезд инсталлятора, по заданию.'],
     [value('reason')&&matches('reason',value('reason')),'Проверьте причину создания заказа.'],
     [value('dealer')&&matches('dealer',value('dealer')),'Проверьте выбранного дилера.'],
-    [contactRole&&matches('contact',contactRole),'Проверьте роль контактного лица.']
+    [contactRole&&matches('contact',contactRole),'Проверьте роль контактного лица.'],
+    [matches('productNumber',value('productNumber')),'Проверьте номер продукта в позициях заказа.']
    ];
    const failed=checks.find(([valid])=>!valid);
    if(failed){showError(failed[1]);return;}
@@ -484,5 +493,5 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
  });
  return true;
 }
-root.ScenaCRM={mountCRM,addressStreets,migrateStreetRules};
+root.ScenaCRM={mountCRM,addressStreets,productNumbers,migrateStreetRules};
 })(typeof window!=='undefined'?window:globalThis);

@@ -106,6 +106,41 @@ function verifyAddressRules(){
  assert.equal(dialog.open,false);
 }
 
+function verifyOrderRules(){
+ const values={date:{value:'11.12.26'},time:{value:'До обеда'},visit:{value:'Требуется'},reason:{value:'Клиентский заказ'},dealer:{value:'Учебный Первый'},contact:{},orderAddress:{},newAddress:{},productNumber:{value:''},productNumberOption:{value:'000002'}};
+ const dialog={querySelector:()=>({}),close(){}};
+ const handlers={};
+ const panel={
+  contains:()=>true,addEventListener:(name,fn)=>{handlers[name]=fn;},
+  querySelector:selector=>{
+   if(selector==='[name="contactOption"]:checked')return {value:'director-1'};
+   return values[/^\[name="([^"]+)"\]$/.exec(selector)?.[1]]||null;
+  }
+ };
+ const window={};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/crm.js'),'utf8'),{window,document:{createElement:()=>panel}});
+ let error='',done=false;
+ window.ScenaCRM.mountCRM({append(){},closest:()=>null},'details',{
+  rules:{date:'10.12.2026',productNumber:'000001'},wrong:message=>{error=message;},next:()=>{done=true;}
+ });
+ const act=dataset=>{
+  const control={dataset,getAttribute:()=>null,closest:()=>dialog};
+  handlers.click({target:{closest:selector=>selector==='button'?control:selector==='.crm-calendar-anchor'?true:null}});
+ };
+ act({choose:'contact'});
+ act({choose:'number'});
+ assert.equal(values.productNumber.value,'000002');
+ act({process:''});
+ assert.match(error,/дату/);
+ values.date.value='10.12.26';
+ act({process:''});
+ assert.match(error,/номер продукта/);
+ assert.equal(done,false);
+ values.productNumberOption.value='000001';
+ act({choose:'number'});
+ act({process:''});
+ assert.equal(done,true);
+}
 function verifyTimedErrors(){
  const parts={};
  const element=()=>({
@@ -180,6 +215,7 @@ async function test(){
  assert.match(guide.body,/Задание над CRM/);
  verifyDialogBounds();
  verifyAddressRules();
+ verifyOrderRules();
  verifyTimedErrors();
  const menu = course.steps.find(step=>step.template==='sections');
  const details = course.steps.find(step=>step.crmScreen==='details');

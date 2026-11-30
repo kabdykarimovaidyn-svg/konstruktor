@@ -36,12 +36,13 @@ const crmTaskChecks={
   ['house','Дом','']
  ],
  details:[
-  ['date','Дата инсталляции','10.12.2026'],
+  ['date','Дата инсталляции (ДД.ММ.ГГГГ)','10.12.2026'],
   ['time','Время инсталляции','До обеда',['До обеда','После обеда']],
   ['visit','Выезд инсталлятора','Требуется',['Требуется','Не требуется']],
   ['reason','Причина создания заказа','Клиентский заказ',['Клиентский заказ','Дебиторская задолженность']],
   ['dealer','Инсталляция дилером','',['Учебный Первый','Учебный Партнёр','Учебный Третий']],
-  ['contact','Роль контактного лица','1-й Руководитель',['1-й Руководитель','Системный','Не определено']]
+  ['contact','Роль контактного лица','1-й Руководитель',['1-й Руководитель','Системный','Не определено']],
+  ['productNumber','Номер продукта','']
  ]
 };
 function taskSettings(n){
@@ -55,12 +56,12 @@ function taskSettings(n){
  if(checks){
   html+='<h4>Правила проверки</h4><p class="small">Пустое значение принимает любой допустимый вариант. Обязательные поля нужно заполнить.</p>';
   for(const [key,label,fallback,choices] of checks){
-   const options=key==='street'?ScenaCRM.addressStreets:choices;
+   const options=key==='street'?ScenaCRM.addressStreets:key==='productNumber'?ScenaCRM.productNumbers:choices;
    const value=n[path]?.[key]??n.crmRules?.[key]??fallback;
    const keyPath=path+'.'+key;
    if(options){
     html+='<label>'+h(label)+'<select data-path="'+h(keyPath)+'">'+
-     ['',...options].map(option=>'<option value="'+h(option)+'" '+(option===value?'selected':'')+'>'+h(option||'Любое допустимое')+'</option>').join('')+'</select></label>';
+     ['',...options].map(option=>'<option value="'+h(option)+'" '+(option===value?'selected':'')+'>'+h(option||(key==='productNumber'?'Без проверки':'Любое допустимое'))+'</option>').join('')+'</select></label>';
    }else html+=input(label,keyPath,value);
   }
  }
