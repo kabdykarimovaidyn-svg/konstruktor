@@ -1,9 +1,48 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
+const fs = require('node:fs');
 require('../assets/js/author/model.js');
 require('../assets/js/author/crm-sample.js');
 require('../modules/scorm/player.js');
 require('../modules/scorm/scorm.js');
+
+function verifyDialogBounds(){
+ let bannerBottom=104;
+ let frame={top:112,bottom:670};
+ let resized;
+ const values={};
+ const backdrop={textContent:''};
+ const dialog={open:false,showModal(){this.open=true;}};
+ const task={hidden:false,getBoundingClientRect:()=>({bottom:bannerBottom})};
+ const panel={
+  append(){},addEventListener(){},isConnected:true,
+  getBoundingClientRect:()=>frame,
+  style:{setProperty:(name,value)=>{values[name]=value;}},
+  querySelector:selector=>selector==='[data-dialog="offer"]'?dialog:null
+ };
+ class ResizeObserver{
+  constructor(callback){resized=callback;}
+  observe(){}
+  disconnect(){}
+ }
+ const window={innerHeight:720};
+ const document={createElement:tag=>tag==='section'?panel:backdrop,getElementById:id=>id==='task-banner'?task:null};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/crm.js'),'utf8'),{window,document,ResizeObserver});
+ assert.ok(window.ScenaCRM.mountCRM({append(){},closest:()=>null},'offer'));
+ assert.equal(dialog.open,true);
+ assert.equal(values['--crm-dialog-top'],'122px');
+ assert.equal(values['--crm-dialog-bottom'],'60px');
+ assert.equal(values['--crm-dialog-space'],'538px');
+ assert.match(backdrop.textContent,/inset\(112px 0 50px\)/);
+
+ bannerBottom=168;
+ frame={top:170,bottom:560};
+ window.innerHeight=600;
+ resized();
+ assert.equal(values['--crm-dialog-top'],'180px');
+ assert.equal(values['--crm-dialog-space'],'370px');
+ assert.match(backdrop.textContent,/inset\(170px 0 40px\)/);
+}
 
 async function test(){
  const project = ScenaSamples.createCRM();
@@ -13,6 +52,10 @@ async function test(){
  assert.deepEqual(course.steps.filter(step=>step.template==='crm').map(step=>step.crmScreen),[
   'home','orders','account','offer','review','details'
  ]);
+ const guide = course.steps.find(step=>step.template==='guide');
+ assert.equal(guide.guideVariant,'crm');
+ assert.match(guide.body,/Задание над CRM/);
+ verifyDialogBounds();
  const menu = course.steps.find(step=>step.template==='sections');
  const details = course.steps.find(step=>step.crmScreen==='details');
  assert.equal(menu.sections.length,1);

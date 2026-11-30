@@ -373,6 +373,16 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   el('h2',step.title||'Как проходить тренажёр',guide);
   if(learning)el('p',guided?'Ошибки объясняются без штрафов. Экзамен откроется после всех разделов обучения.':'Ошибки объясняются без штрафов. После завершения можно пройти обучение заново.',guide,'guide-note');
   if(exam)el('p',guided?'Экзамен проходит без подсказок. Для сдачи раздела нужно '+passingScore+' баллов. При провале можно повторить раздел или вернуться к обучению.':'Экзамен: без подсветки и подсказок. Ошибки влияют на оценку. Кнопки повторного прохождения нет.',guide,'guide-note');
+  if(step.guideVariant==='crm'){
+   const notes=el('div',undefined,guide,'crm-guide-notes');
+   for(const line of (step.body||'').split('\n').map(text=>text.trim()).filter(Boolean)){
+    const separator=line.indexOf('|');
+    const item=el('section',undefined,notes,'crm-guide-note');
+    el('h3',separator<0?line:line.slice(0,separator),item);
+    if(separator>=0)el('p',line.slice(separator+1),item);
+   }
+   return;
+  }
   el('p','Посмотрите, что означают элементы на экране.',guide,'guide-subtitle');
   const grid=el('div',undefined,guide,'guide-layout');
   const demo=el('div',undefined,grid,'guide-demo');
@@ -671,6 +681,11 @@ html{overflow:auto}body{overflow:auto}.task-banner{align-items:flex-start}
 .guide-item strong{font-size:15px;color:var(--heading-color)}
 .guide-item p{margin:3px 0 0;line-height:1.45}
 .guide-note{margin:20px 0 0;font-size:12px;color:#51677e}
+.crm-guide-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:18px}
+.crm-guide-note{padding:12px 14px;border:1px solid #dbe5ef;border-left:3px solid var(--accent);border-radius:4px;background:#f8fbfe}
+.crm-guide-note h3{margin:0 0 5px;color:var(--heading-color);font-size:15px}
+.crm-guide-note p{margin:0;font-size:13px;line-height:1.5}
+
 @media(max-width:650px){.guide-layout{grid-template-columns:1fr}.guide-demo{position:static}.guide-list{gap:12px}}
 @media(prefers-reduced-motion:reduce){.guide-active{animation:none}}
 
