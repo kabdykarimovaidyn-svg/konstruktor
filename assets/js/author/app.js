@@ -31,6 +31,14 @@ function renderList(){ScenaOutline.render();}
 const inspectorSections=new Map();
 const taskModes=new Map();
 const crmTaskChecks={
+ 'amend-services':[
+  ['services1','Первый дополнительный сервис','','services'],
+  ['services2','Второй дополнительный сервис','','services']
+ ],
+ 'amend-once':[
+  ['once1','Первая единовременная услуга','','once'],
+  ['once2','Вторая единовременная услуга','','once']
+ ],
  offer:[
   ['street','Улица', ''],
   ['house','Дом','']
@@ -59,7 +67,7 @@ function taskSettings(n){
    const chooseContact=exam&&field==='contact';
    const key=chooseContact?'contactId':field;
    const label=chooseContact?'ФИО контактного лица':fieldLabel;
-   const options=key==='street'?ScenaCRM.addressStreets:key==='productNumber'?ScenaCRM.productNumbers:choices;
+   const options=key==='street'?ScenaCRM.addressStreets:key==='productNumber'?ScenaCRM.productNumbers:typeof choices==='string'?ScenaCRM.amendmentCatalog[choices]:choices;
    const value=n[path]?.[key]??n.crmRules?.[key]??(chooseContact?'':fallback);
    const keyPath=path+'.'+key;
    if(options){

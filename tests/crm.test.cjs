@@ -207,6 +207,92 @@ function verifyTimedErrors(){
 
 }
 
+function verifyAmendment(course){
+ const services=course.steps.find(step=>step.crmScreen==='amend-services').examCrmRules;
+ const once=course.steps.find(step=>step.crmScreen==='amend-once').examCrmRules;
+ const catalog=ScenaCRM.amendmentCatalog;
+ const servicePair=[services.services1,services.services2].map(name=>catalog.services.indexOf(name));
+ const oncePair=[once.once1,once.once2].map(name=>catalog.once.indexOf(name));
+ assert.ok([...servicePair,...oncePair].every(i=>i>=0));
+ function mount(screen,rules,amendment){
+  let checks={};
+  const errors=[],next=[],handlers={},dialog={
+   open:false,showModal(){this.open=true;},close(){this.open=false;}
+  };
+  const elements=new Map();
+  const panel={
+   classList:{add(){}},style:{setProperty(){}},contains:()=>true,append(){},
+   getBoundingClientRect:()=>({top:100,bottom:600}),
+   addEventListener:(name,handler)=>{if(name==='click')handlers.click=handler;},
+   querySelectorAll(selector){
+    const key=/amend-(services|once)/.exec(selector)?.[1];
+    return (checks[key]||[]).map(i=>({value:String(i),checked:true}));
+   },
+   querySelector(selector){
+    if(selector==='[data-dialog="amend-once"]')return dialog;
+    if(!elements.has(selector))elements.set(selector,{setAttribute(){},removeAttribute(){},classList:{add(){},remove(){}},querySelector(){return null;}});
+    return elements.get(selector);
+   }
+  };
+  const document={createElement:tag=>tag==='section'?panel:{},getElementById:()=>null};
+  const window={innerHeight:720};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/crm.js'),'utf8'),{window,document});
+  assert.ok(window.ScenaCRM.mountCRM({append(){},closest:()=>null},screen,{rules,amendment,wrong:message=>errors.push(message),next:(address,state)=>next.push(JSON.stringify(state))}));
+  return {panel,errors,next,elements,dialog,choose:(key,indices)=>{checks[key]=indices;},click(data){
+   const control={dataset:data,classList:{add(){}},closest:selector=>selector==='dialog'?dialog:null,getAttribute:()=>null};
+   handlers.click({target:{closest:selector=>selector==='button'?control:null}});
+  }};
+ }
+ const account=mount('account-amend');
+ assert.match(account.panel.innerHTML,/Продуктовые предложения/);
+ assert.match(account.panel.innerHTML,/Телефон ЮЛ/);
+ assert.equal((account.panel.innerHTML.match(/data-amend-edit/g)||[]).length,1);
+ account.click({accountProducts:''});
+ account.click({amendEdit:''});
+ assert.deepEqual(account.next,['{}']);
+
+ const training=mount('amend-services');
+ training.click({amendProcess:''});
+ assert.equal(training.next.length,0);
+ training.choose('services',[0,1]);
+ training.click({amendSave:''});
+ assert.deepEqual(training.next,['{"services":[0,1]}']);
+
+ const exam=mount('amend-services',services);
+ exam.choose('services',[0,1]);
+ exam.click({amendSave:''});
+ assert.equal(exam.next.length,0);
+ exam.choose('services',servicePair.slice().reverse());
+ exam.click({amendSave:''});
+ assert.deepEqual(exam.next,[JSON.stringify({services:servicePair.slice().reverse()})]);
+
+ const oneTime=mount('amend-once',once,{services:servicePair});
+ oneTime.click({amendAdd:''});
+ assert.ok(oneTime.dialog.open);
+ oneTime.choose('once',[oncePair[0]+1,oncePair[1]]);
+ oneTime.click({amendConfirm:''});
+ assert.ok(oneTime.dialog.open);
+ oneTime.click({amendSave:''});
+ assert.equal(oneTime.next.length,0);
+ oneTime.choose('once',oncePair);
+ oneTime.click({amendConfirm:''});
+ assert.equal(oneTime.dialog.open,false);
+ const items=oneTime.elements.get('[data-amend-items]').innerHTML;
+ assert.match(items,/ТП1/);
+ assert.match(items,/Подключение к телефонной сети/);
+ oneTime.click({amendSave:''});
+ assert.deepEqual(oneTime.next,[JSON.stringify({services:servicePair,once:oncePair})]);
+ const oneTimeTraining=mount('amend-once',{}, {services:[0,1]});
+ oneTimeTraining.choose('once',[3,4]);
+ oneTimeTraining.click({amendConfirm:''});
+ oneTimeTraining.click({amendSave:''});
+ assert.deepEqual(oneTimeTraining.next,['{"services":[0,1],"once":[3,4]}']);
+
+ const submit=mount('amend-submit',{}, {services:servicePair,once:oncePair});
+ assert.match(submit.panel.innerHTML,/Тип заказа:<br>Изменение/);
+ submit.click({amendProcess:''});
+ assert.deepEqual(submit.next,['{}']);
+}
 async function test(){
  const project = ScenaSamples.createCRM();
  const savedOffer=project.steps.find(step=>step.crmScreen==='offer');
@@ -221,7 +307,8 @@ async function test(){
  const course = ScenaModel.exportCourse(imported,'guided');
  assert.deepEqual(ScenaModel.inspect(imported),{problems:[],warnings:[]});
  assert.deepEqual(course.steps.filter(step=>step.template==='crm').map(step=>step.crmScreen),[
-  'home','orders','account','offer','review','details'
+  'home','orders','account','offer','review','details',
+  'home','orders','account-amend','amend-services','amend-once','amend-submit'
  ]);
  const guide = course.steps.find(step=>step.template==='guide');
  assert.equal(guide.guideVariant,'crm');
@@ -232,7 +319,12 @@ async function test(){
  verifyTimedErrors();
  const menu = course.steps.find(step=>step.template==='sections');
  const details = course.steps.find(step=>step.crmScreen==='details');
- assert.equal(menu.sections.length,1);
+ assert.equal(menu.sections.length,2);
+ assert.equal(menu.sections[1].label,'Дополнение заказа');
+ assert.equal(course.steps.find(step=>step.id===menu.sections[1].next).crmScreen,'home');
+ assert.equal(course.steps.find(step=>step.crmScreen==='amend-submit').next,menu.sections[1].finish);
+ assert.match(course.steps.find(step=>step.crmScreen==='amend-once').examInstruction,/Предоставление золотого абонентского номера, ТП1/);
+ verifyAmendment(course);
  assert.equal(details.next,menu.sections[0].finish);
 
  const previewScript = ScenaSCORM.preview(course).match(/<script>([\s\S]+)<\/script>/)[1];

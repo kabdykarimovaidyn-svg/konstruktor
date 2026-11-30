@@ -87,7 +87,10 @@ click('К выбору разделов');
 assert.equal(crmGuidePlayer.getState().step,crmGuideStep.next);
 const sectionHint=nodes.screen.all().find(e=>e.className==='section-mode-hint');
 assert.ok(sectionHint.all().some(e=>/Экзамен откроется после прохождения всех разделов обучения/.test(e.textContent||'')));
-assert.ok(!sectionHint.all().some(e=>/Каждый следующий/.test(e.textContent||'')));
+assert.ok(sectionHint.all().some(e=>/Каждый следующий/.test(e.textContent||'')));
+assert.deepEqual(sectionHint.all().filter(e=>e.tagName==='STRONG').map(e=>e.textContent),['Обучение','Экзамен']);
+const sectionsBody=nodes.screen.all().find(e=>e.className==='sections-body');
+assert.ok(sectionsBody.children.findIndex(e=>e.className==='sections-list')<sectionsBody.children.findIndex(e=>e.className==='section-mode-picker'));
 
 assert.ok(all('button').some(e=>e.disabled&&e.children.some(child=>child.textContent==='Экзамен')));
 const coverPlayer=window.ScenaPlayer.run(guideCourse,()=>bridge);

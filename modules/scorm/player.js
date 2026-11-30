@@ -290,7 +290,11 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   el('strong','Экзамен',test);
   el('span','Сдано '+examCount+' из '+total,test);
   const hint=el('div',undefined,header,'section-mode-hint');
-  el('p','Обучение — с подсказками и без оценки. Экзамен — без подсказок, ошибки влияют на оценку.',hint);
+  const descriptions=el('p',undefined,hint);
+  el('strong','Обучение',descriptions);
+  descriptions.append(' — с подсказками и без оценки. ');
+  el('strong','Экзамен',descriptions);
+  descriptions.append(' — без подсказок, ошибки влияют на оценку.');
   const order=menu.sections.length>1?'Начните с первого раздела. Каждый следующий откроется после прохождения предыдущего. ':'';
   el('p',order+'Экзамен откроется после прохождения всех разделов обучения.',hint);
  }
@@ -551,7 +555,6 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   const count=sectionPreview?0:menu.sections.filter(complete).length;
   if(!guided||sectionPreview)el('p','Пройдено '+count+' из '+menu.sections.length,header,'section-summary').setAttribute('role','status');
   const body=el('div',undefined,panel,'sections-body');
-  if(guided&&!sectionPreview)renderSectionModes(menu,body);
   const failed=failedSection();
   if(failed)renderFailedSection(body,failed);
   const list=el('ol',undefined,body,'sections-list');
@@ -576,6 +579,7 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
     action.setAttribute('aria-label','Пройти заново: '+card.label);
    }
   }
+  if(guided&&!sectionPreview)renderSectionModes(menu,body);
   renderBusinessFooter(panel);
   if((!active&&!failed&&(!guided||exam))||sectionPreview)button(guided&&exam?'К итогам экзамена':'К завершению курса',()=>go(menu.next),navigation(area),'sections-finish');
  }
@@ -627,11 +631,12 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   if(s.type==='choice'&&backgroundVideo){stage.replaceChildren();stage.classList.add('video-stage');watchMedia(stage,viewport);if(frames.has(s.video)){const img=el('img',undefined,stage);img.src=frames.get(s.video);img.alt='Последний кадр ситуации';img.onload=()=>{if(version===generation){mediaRatio=img.naturalWidth/img.naturalHeight||16/9;requestFit();}};}else{const v=el('video',undefined,stage);v.src=backgroundVideo.src;v.preload='auto';v.playsInline=true;v.muted=true;v.setAttribute('aria-label','Последний кадр ситуации');v.addEventListener('loadedmetadata',()=>{if(version===generation){mediaRatio=v.videoWidth/v.videoHeight||16/9;requestFit();}});fit(v);if(s.showMode==='time')v.onloadedmetadata=()=>{v.currentTime=Math.min(Number(s.showAt)||0,Math.max(0,v.duration-.04));v.pause();};if(state.frameId===s.video&&state.frameTime>0){v.onloadedmetadata=()=>{v.currentTime=state.frameTime;v.pause();};}v.onerror=()=>{$('feedback').textContent='Не удалось загрузить последний кадр видео.';};}controls=el('div',undefined,stage,'video-options');}
   if(s.template==='crm'){
    const crmState=replay?.state||state;
-   const next=address=>{
+   const next=(address,amendment)=>{
     if(typeof address==='string')crmState.crmAddress=address;
+    if(amendment)state.crmAmendment=amendment;
     go(s.next);
    };
-   if(crm?.(controls,s.crmScreen,{next,wrong,learn:!exam,address:crmState.crmAddress,rules:exam?{...s.crmRules,...s.examCrmRules}:s.crmRules})){
+   if(crm?.(controls,s.crmScreen,{next,wrong,learn:!exam,address:crmState.crmAddress,amendment:state.crmAmendment,rules:exam?{...s.crmRules,...s.examCrmRules}:s.crmRules})){
     controls.classList.add('crm-host');
    }else el('p','Не удалось открыть экран учебной CRM.',controls);
    return;
@@ -726,7 +731,7 @@ html{overflow:auto}body{overflow:auto}.task-banner{position:relative;align-items
 .section-summary{margin:0;color:#56718b;font-size:clamp(11px,1.35cqw,15px);font-variant-numeric:tabular-nums}
 .sections-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-block:clamp(8px,2cqw,24px)}
 .sections-panel .business-bottom{padding-top:clamp(5px,1.3cqw,16px);gap:6px 12px}
-.sections-list{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:14px;list-style:none;margin:auto;padding:8px 10px 16px;width:min(100%,960px)}
+.sections-list{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:14px;list-style:none;margin:0 auto auto;padding:8px 10px 16px;width:min(100%,960px)}
 .sections-list-four{max-width:655px}
 .section-slot{flex:1 1 250px;max-width:304px;min-width:0}
 .section-card{width:100%;height:100%;min-height:78px;display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;text-align:left;gap:12px;padding:12px;border:1px solid #e3eaf1;border-radius:11px;background:#fff;color:#21384f;box-shadow:0 2px 3px #17395808,0 8px 18px #1739580f}
@@ -821,7 +826,7 @@ html:fullscreen{background:#f4f7fb}
 .section-mode-picker{flex:none;display:flex;gap:8px;width:min(100%,420px);margin:7px auto 0}
 .section-mode-button{display:grid;gap:3px;flex:1;min-width:0;padding:5px 10px;text-align:left;background:#fff;color:#17456d;border-color:#b9ccde}
 .section-mode-button span{font-size:11px}
-.section-mode-button[aria-pressed=true]{opacity:1;background:#edf4fa;border-color:#7fa3c5}
+.section-mode-button[aria-pressed=true]{opacity:1;background:var(--accent);color:white;border-color:var(--accent)}
 .section-failure{flex:none;margin:8px auto 0;padding:8px 10px;background:#fff4ee;border:1px solid #ebc4ad;border-radius:5px;width:min(100%,580px);font-size:12px;color:#753f23}
 .section-failure p{margin:3px 0 6px}
 .section-failure-actions{display:flex;flex-wrap:wrap;gap:6px}

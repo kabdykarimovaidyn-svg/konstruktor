@@ -75,8 +75,8 @@ function crmArgument(course){
  if(!course.steps.some(step=>step.template==='crm'))return '';
  if(!root.ScenaCRM&&typeof require==='function')require('./crm.js');
  if(!root.ScenaCRM)throw Error('Модуль учебной CRM не загружен.');
- const {mountCRM,addressStreets,productNumbers,contactRows}=root.ScenaCRM;
- return ',(parent,screen,options)=>('+mountCRM.toString()+')(parent,screen,options,'+JSON.stringify(addressStreets)+','+JSON.stringify(productNumbers)+','+JSON.stringify(contactRows)+')';
+ const {mountCRM,addressStreets,productNumbers,contactRows,amendmentCatalog}=root.ScenaCRM;
+ return ',(parent,screen,options)=>('+mountCRM.toString()+')(parent,screen,options,'+JSON.stringify(addressStreets)+','+JSON.stringify(productNumbers)+','+JSON.stringify(contactRows)+','+JSON.stringify(amendmentCatalog)+')';
 }
 async function build(course,assets={}){
  const player=(root.ScenaPlayer||((typeof require==='function')&&(require('./player.js'),root.ScenaPlayer))).run,css=root.ScenaPlayer.css;
