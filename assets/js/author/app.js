@@ -55,13 +55,18 @@ function taskSettings(n){
  if(exam)html+='<p class="small">Если текст пуст, будет использовано задание из обучения.</p>';
  if(checks){
   html+='<h4>Правила проверки</h4><p class="small">Пустое значение принимает любой допустимый вариант. Обязательные поля нужно заполнить.</p>';
-  for(const [key,label,fallback,choices] of checks){
+  for(const [field,fieldLabel,fallback,choices] of checks){
+   const chooseContact=exam&&field==='contact';
+   const key=chooseContact?'contactId':field;
+   const label=chooseContact?'ФИО контактного лица':fieldLabel;
    const options=key==='street'?ScenaCRM.addressStreets:key==='productNumber'?ScenaCRM.productNumbers:choices;
-   const value=n[path]?.[key]??n.crmRules?.[key]??fallback;
+   const value=n[path]?.[key]??n.crmRules?.[key]??(chooseContact?'':fallback);
    const keyPath=path+'.'+key;
    if(options){
+    const items=chooseContact?ScenaCRM.contactRows.map(([,name,id])=>[id,name]):options.map(option=>[option,option]);
+    const empty=chooseContact?'Проверять роль':key==='productNumber'?'Без проверки':'Любое допустимое';
     html+='<label>'+h(label)+'<select data-path="'+h(keyPath)+'">'+
-     ['',...options].map(option=>'<option value="'+h(option)+'" '+(option===value?'selected':'')+'>'+h(option||(key==='productNumber'?'Без проверки':'Любое допустимое'))+'</option>').join('')+'</select></label>';
+     [['',empty],...items].map(([id,name])=>'<option value="'+h(id)+'" '+(id===value?'selected':'')+'>'+h(name)+'</option>').join('')+'</select></label>';
    }else html+=input(label,keyPath,value);
   }
  }

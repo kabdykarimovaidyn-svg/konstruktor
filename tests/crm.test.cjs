@@ -107,13 +107,14 @@ function verifyAddressRules(){
 }
 
 function verifyOrderRules(){
+ let contactId='director-1';
  const values={date:{value:'11.12.26'},time:{value:'До обеда'},visit:{value:'Требуется'},reason:{value:'Клиентский заказ'},dealer:{value:'Учебный Первый'},contact:{},orderAddress:{},newAddress:{},productNumber:{value:''},productNumberOption:{value:'000002'}};
  const dialog={querySelector:()=>({}),close(){}};
  const handlers={};
  const panel={
   contains:()=>true,addEventListener:(name,fn)=>{handlers[name]=fn;},
   querySelector:selector=>{
-   if(selector==='[name="contactOption"]:checked')return {value:'director-1'};
+   if(selector==='[name="contactOption"]:checked')return {value:contactId};
    return values[/^\[name="([^"]+)"\]$/.exec(selector)?.[1]]||null;
   }
  };
@@ -121,7 +122,7 @@ function verifyOrderRules(){
  vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/crm.js'),'utf8'),{window,document:{createElement:()=>panel}});
  let error='',done=false;
  window.ScenaCRM.mountCRM({append(){},closest:()=>null},'details',{
-  rules:{date:'10.12.2026',productNumber:'000001'},wrong:message=>{error=message;},next:()=>{done=true;}
+  rules:{date:'10.12.2026',productNumber:'000001',contactId:'director-1'},wrong:message=>{error=message;},next:()=>{done=true;}
  });
  const act=dataset=>{
   const control={dataset,getAttribute:()=>null,closest:()=>dialog};
@@ -138,6 +139,13 @@ function verifyOrderRules(){
  assert.equal(done,false);
  values.productNumberOption.value='000001';
  act({choose:'number'});
+ contactId='director-2';
+ act({choose:'contact'});
+ act({process:''});
+ assert.match(error,/ФИО/);
+ assert.equal(done,false);
+ contactId='director-1';
+ act({choose:'contact'});
  act({process:''});
  assert.equal(done,true);
 }

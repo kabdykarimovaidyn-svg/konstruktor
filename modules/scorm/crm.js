@@ -10,6 +10,7 @@ const legacyStreets={
 };
 const addressStreets=Object.values(legacyStreets);
 const productNumbers=['000001','000002','000003'];
+const contactRows=[['1-й Руководитель','Руководитель Учебный','director-1'],['1-й Руководитель','Контакт Учебный','director-2'],['Системный','Системный контакт','system'],['Не определено','Дополнительный контакт','other'],['1-й Руководитель','Учебный Руководитель','director-3']];
 function migrateStreetRules(step){
  for(const rules of [step.crmRules,step.examCrmRules]){
   if(typeof rules?.street!=='string')continue;
@@ -23,7 +24,7 @@ function migrateStreetRules(step){
   }
  }
 }
-function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address="",rules={}}={},streets=addressStreets,numbers=productNumbers){
+function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address="",rules={}}={},streets=addressStreets,numbers=productNumbers,contacts=contactRows){
  const account='90000001';
  const client='ИП УЧЕБНЫЙ КЛИЕНТ';
  const user='DEMO_OPERATOR';
@@ -175,10 +176,9 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
  <div class="crm-fields-line crm-rule"><input name="dealerSearch" aria-label="Введите ФИО дилера" placeholder="Введите ФИО дилера">${button('Поиск','data-search-dealer')}${button('Очистить','data-clear-dealer')}</div>
  <div class="crm-scroll"><table>${columns(['Выбор','Логин','Имя','Фамилия'])}<tbody>${dealerRows.map(([login,name,last])=>`<tr class="crm-table-row" data-radio-row><td><input type="radio" name="dealerOption" value="${name} ${last}" aria-label="${name} ${last}"></td><td>${login}</td><td>${name}</td><td>${last}</td></tr>`).join('')}<tr data-no-dealer hidden><td colspan="4">Нет данных для отображения.</td></tr></tbody></table></div>${pagination(' (1 – 3 из не менее чем 3 элем.)',true)}${feedback}
  <div class="crm-actions">${button('ОК','data-choose="dealer"')}${button('Отмена','data-close')}</div></div></dialog>`;
- const contactRows=[['1-й Руководитель','Руководитель Учебный','director-1'],['1-й Руководитель','Контакт Учебный','director-2'],['Системный','Системный контакт','system'],['Не определено','Дополнительный контакт','other'],['1-й Руководитель','Учебный Руководитель','director-3']];
  const phone=index=>'70000000'+String(index+1).padStart(2,'0');
  const contactDialog=`<dialog data-dialog="contact" class="crm-contact-dialog crm-light" aria-label="Выбор контакта">${panelTitle('Выбор контакта')}<div class="crm-dialog-body">
- <div class="crm-actions" style="margin:0 0 14px">${demoBtn('Добавить','crm-primary')}</div><div class="crm-scroll crm-modal-results"><table>${columns(['Выбор','Связь','ФИО','Тип контакта','Контакт'])}<tbody>${contactRows.map(([role,name,id],i)=>`<tr class="crm-table-row" data-radio-row><td><input type="radio" name="contactOption" value="${id}" aria-label="${role} — ${name}"></td><td>${role}</td><td>${name}</td><td>Мобильный</td><td>${phone(i)}</td></tr>`).join('')}</tbody></table></div>${pagination('из 2 (1 – 5 из 9 элем.)',true)}${feedback}
+ <div class="crm-actions" style="margin:0 0 14px">${demoBtn('Добавить','crm-primary')}</div><div class="crm-scroll crm-modal-results"><table>${columns(['Выбор','Связь','ФИО','Тип контакта','Контакт'])}<tbody>${contacts.map(([role,name,id],i)=>`<tr class="crm-table-row" data-radio-row><td><input type="radio" name="contactOption" value="${id}" aria-label="${role} — ${name}"></td><td>${role}</td><td>${name}</td><td>Мобильный</td><td>${phone(i)}</td></tr>`).join('')}</tbody></table></div>${pagination('из 2 (1 – 5 из 9 элем.)',true)}${feedback}
  <div class="crm-actions">${button('ОК','data-choose="contact"','crm-primary')}${button('Отмена','data-close')}</div></div></dialog>`;
  const details=`<div class="crm-layout-line crm-order-title"><div class="crm-fields-line">${demoBtn('❮ Назад')}<strong>${client}</strong></div><div class="crm-inline-actions">${button('✔ Передать в обработку','data-process aria-label="Передать в обработку"','crm-primary')}${demoBtn('⊗ Отменить','crm-red','Отменить')}${demoBtn('⊗ Получить пакет (отладка)','crm-blue','Получить пакет (отладка)')}</div></div>
  <div class="crm-scroll"><div class="crm-order-meta"><h2>Заказ №:<br>100001</h2><strong>Тип заказа:<br>Установка<br>Статус заказа:<br>Новый</strong><dl class="crm-info"><dt>Текущее продуктовое предложение</dt><dd style="color:#478e50">Нет</dd></dl><dl class="crm-info"><dt>Новое продуктовое предложение</dt><dd>${product}</dd></dl></div></div>
@@ -470,20 +470,21 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    }else{
     if(!checked('contactOption')){showError('Выберите контакт.',dialog);return;}
     contactType=checked('contactOption').value;
-    field('contact').value=phone(contactRows.findIndex(([, ,key])=>key===contactType));
+    field('contact').value=phone(contacts.findIndex(([, ,key])=>key===contactType));
    }
    dialog.querySelector('[data-feedback]').textContent='';
    dialog.close();return;
   }
   if('process' in data){
-   const contactRole=contactRows.find(([, ,key])=>key===contactType)?.[0]||'';
+   const contactRole=contacts.find(([, ,key])=>key===contactType)?.[0]||'';
+   const checkName=typeof expected.contactId==='string'&&expected.contactId!=='';
    const checks=[
     [dateKey(value('date'))&&matches('date',value('date'),dateKey),'Укажите корректную дату инсталляции по заданию.'],
     [value('time')&&matches('time',value('time')),'Проверьте время инсталляции.'],
     [value('visit')&&matches('visit',value('visit')),'Укажите, требуется ли выезд инсталлятора, по заданию.'],
     [value('reason')&&matches('reason',value('reason')),'Проверьте причину создания заказа.'],
     [value('dealer')&&matches('dealer',value('dealer')),'Проверьте выбранного дилера.'],
-    [contactRole&&matches('contact',contactRole),'Проверьте роль контактного лица.'],
+    [checkName?contactType===expected.contactId:contactRole&&matches('contact',contactRole),checkName?'Проверьте ФИО контактного лица.':'Проверьте роль контактного лица.'],
     [matches('productNumber',value('productNumber')),'Проверьте номер продукта в позициях заказа.']
    ];
    const failed=checks.find(([valid])=>!valid);
@@ -493,5 +494,5 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
  });
  return true;
 }
-root.ScenaCRM={mountCRM,addressStreets,productNumbers,migrateStreetRules};
+root.ScenaCRM={mountCRM,addressStreets,productNumbers,contactRows,migrateStreetRules};
 })(typeof window!=='undefined'?window:globalThis);
