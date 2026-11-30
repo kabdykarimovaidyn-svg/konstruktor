@@ -1,7 +1,28 @@
 /* Self-contained HTML for the offline simulator. Values are fictional. */
 (function(root){
 'use strict';
-function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address="",rules={}}={}){
+const legacyStreets={
+ '1 АВТОДРОМНАЯ':'Абая Кунанбаева',
+ '1 ВОДНАЯ':'Кабанбай батыра',
+ '1 ДАЧИ':'Шугаева',
+ '1 ДЕКАБРЯ':'Джангильдина',
+ '1 ЖОЛОМАНОВКА':'Болата Турлыханова'
+};
+const addressStreets=Object.values(legacyStreets);
+function migrateStreetRules(step){
+ for(const rules of [step.crmRules,step.examCrmRules]){
+  if(typeof rules?.street!=='string')continue;
+  const replacement=legacyStreets[rules.street.trim().toUpperCase()];
+  if(replacement)rules.street=replacement;
+ }
+ for(const key of ['instruction','examInstruction']){
+  if(typeof step[key]!=='string')continue;
+  for(const [previous,current] of Object.entries(legacyStreets)){
+   step[key]=step[key].replace(new RegExp(previous,'gi'),current);
+  }
+ }
+}
+function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address="",rules={}}={},streets=addressStreets){
  const account='90000001';
  const client='ИП УЧЕБНЫЙ КЛИЕНТ';
  const user='DEMO_OPERATOR';
@@ -105,7 +126,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   ${row('branch','Подразделение филиала',choose('branch',['Абайский район','Аягозский район','Бескарагайский район','Урджарский район','г.Курчатов','г.Семей','район Жанасемей','район Маканшы'],'id="crm-branch" class="crm-short"'))}
   ${row('district','Район',choose('district',['Область Абай - г.Семей'],'id="crm-district"'))}
   ${row('townType','Населенный пункт',`<div class="crm-fields-line">${choose('townType',['Село','Все типы','Город'],'id="crm-townType" aria-label="Тип населённого пункта"')}${choose('town',['г.Семей'],'aria-label="Населенный пункт"')}</div>`)}
-  ${row('streetType','Тип улицы',`<div class="crm-fields-line">${choose('streetType',['Улица','Проспект','Переулок'],'id="crm-streetType"')}${choose('street',['1 АВТОДРОМНАЯ','1 ВОДНАЯ','1 ДАЧИ','1 ДЕКАБРЯ','1 ЖОЛОМАНОВКА'],'aria-label="Улица"')}</div>`)}
+  ${row('streetType','Тип улицы',`<div class="crm-fields-line">${choose('streetType',['Улица','Проспект','Переулок'],'id="crm-streetType"')}${choose('street',streets,'aria-label="Улица"')}</div>`)}
   ${row('tariff','Населенный пункт для тарификации','<input id="crm-tariff" class="crm-short" name="tariff" readonly>')}
   ${row('house','Дом','<div class="crm-fields-line crm-short"><input id="crm-house" name="house" inputmode="numeric" placeholder="от 1 до 9999"><span>/</span><input aria-label="Корпус" data-value-only readonly tabindex="-1"></div>')}
   ${row('flat','Квартира','<div class="crm-fields-line crm-short"><input id="crm-flat" name="flat" type="number" min="0" value="0"><span>/</span><input aria-label="Дополнение к квартире" data-value-only readonly tabindex="-1"></div>')}
@@ -463,5 +484,5 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
  });
  return true;
 }
-root.ScenaCRM={mountCRM};
+root.ScenaCRM={mountCRM,addressStreets,migrateStreetRules};
 })(typeof window!=='undefined'?window:globalThis);

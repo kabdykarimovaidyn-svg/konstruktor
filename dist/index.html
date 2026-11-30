@@ -457,7 +457,13 @@ function move(p,id,targetId,after=false,groupId){if(id===targetId)return;const n
 function moveGroup(p,id,direction){const at=p.groups.findIndex(g=>g.id===id),to=at+direction;if(at<0||to<0||to>=p.groups.length)return;[p.groups[at],p.groups[to]]=[p.groups[to],p.groups[at]];p.steps=ordered(p);sequence(p);}
 function removeGroup(p,id){if(p.groups.length<=1)throw Error('В курсе должен оставаться хотя бы один раздел.');const remaining=p.groups.filter(g=>g.id!==id);if(p.settings.flow==='sequence')p.steps.filter(n=>n.group===id&&n.type==='end').forEach(n=>n.group=remaining.at(-1).id);const ids=p.steps.filter(n=>n.group===id&&!coursePosition(n)).map(n=>n.id);p.steps.filter(n=>n.group===id&&coursePosition(n)).forEach(n=>n.group=remaining[0].id);p.groups=remaining;ids.forEach(id=>remove(p,id));sequence(p);}
 
-function cleanImport(raw){if(!raw||raw.schema!==2||!Array.isArray(raw.steps)||raw.steps.length>500||!Array.isArray(raw.groups)||!raw.groups.length||typeof raw.id!=='string'||!/^[-\w]{1,80}$/.test(raw.id))throw Error('Неподдерживаемый формат проекта.');const p=structuredClone(raw);if(p.groups.length>100||p.groups.some(g=>!g||typeof g.id!=='string'||!/^[-\w]{1,80}$/.test(g.id)||['__proto__','constructor','prototype'].includes(g.id)))throw Error('Некорректные сценарии.');p.groups.forEach(g=>g.title=String(g.title||'Сценарий'));p.title=String(p.title||'Курс');p.layout=p.layout||{};p.assets=p.assets||{};p.theme=p.theme||{};p.settings={mode:'learn',penalty:10,flow:'branching',...p.settings};if(!['learn','test'].includes(p.settings.mode)||!Number.isFinite(p.settings.penalty)||p.settings.penalty<0||p.settings.penalty>100)throw Error('Некорректные настройки курса.');const ids=new Set();for(const n of p.steps){if(!types[n.type]||!/^[-\w]{1,80}$/.test(n.id)||ids.has(n.id)||['__proto__','constructor','prototype'].includes(n.id))throw Error('Некорректные ID или типы шагов.');ids.add(n.id);if(n.template==='sections'&&(n.type!=='message'||!Array.isArray(n.sections)||n.sections.length>100||n.sections.some(card=>!card||['id','label','next','finish'].some(key=>typeof card[key]!=='string'))||new Set(n.sections.map(card=>card.id)).size!==n.sections.length))throw Error('Некорректные карточки разделов.');if(n.decorations!==undefined&&!VisualRules.valid(n.decorations))throw Error('Некорректные фигуры или текст.');if(n.jumps!==undefined&&(!Array.isArray(n.jumps)||n.jumps.length>30||n.jumps.some(j=>!j||typeof j.id!=='string'||typeof j.label!=='string'||typeof j.next!=='string')))throw Error('Некорректные области перехода.');n.title=String(n.title||types[n.type]);n.instruction=String(n.instruction||'');if(n.type==='choice'&&!n.options)n.options=[];if(n.type==='form'&&!n.fields)n.fields=[];if(!p.groups.some(g=>g.id===n.group))n.group=p.groups[0].id;if(n.options){if(!Array.isArray(n.options)||n.options.length>30)throw Error('Слишком много вариантов.');n.options.forEach(o=>o.id=o.id||uid('opt'));}if(n.fields&&(!Array.isArray(n.fields)||n.fields.length>30))throw Error('Слишком много полей.');const pos=p.layout[n.id];if(!pos||!Number.isFinite(pos.x)||!Number.isFinite(pos.y))p.layout[n.id]={x:60,y:60};else p.layout[n.id]={x:Math.max(0,Math.min(20000,pos.x)),y:Math.max(0,Math.min(30000,pos.y))};}migrateCoursePages(p);return p;}
+function cleanImport(raw){if(!raw||raw.schema!==2||!Array.isArray(raw.steps)||raw.steps.length>500||!Array.isArray(raw.groups)||!raw.groups.length||typeof raw.id!=='string'||!/^[-\w]{1,80}$/.test(raw.id))throw Error('Неподдерживаемый формат проекта.');const p=structuredClone(raw);if(p.groups.length>100||p.groups.some(g=>!g||typeof g.id!=='string'||!/^[-\w]{1,80}$/.test(g.id)||['__proto__','constructor','prototype'].includes(g.id)))throw Error('Некорректные сценарии.');p.groups.forEach(g=>g.title=String(g.title||'Сценарий'));p.title=String(p.title||'Курс');p.layout=p.layout||{};p.assets=p.assets||{};p.theme=p.theme||{};p.settings={mode:'learn',penalty:10,flow:'branching',...p.settings};if(!['learn','test'].includes(p.settings.mode)||!Number.isFinite(p.settings.penalty)||p.settings.penalty<0||p.settings.penalty>100)throw Error('Некорректные настройки курса.');const ids=new Set();for(const n of p.steps){if(!types[n.type]||!/^[-\w]{1,80}$/.test(n.id)||ids.has(n.id)||['__proto__','constructor','prototype'].includes(n.id))throw Error('Некорректные ID или типы шагов.');ids.add(n.id);if(n.template==='sections'&&(n.type!=='message'||!Array.isArray(n.sections)||n.sections.length>100||n.sections.some(card=>!card||['id','label','next','finish'].some(key=>typeof card[key]!=='string'))||new Set(n.sections.map(card=>card.id)).size!==n.sections.length))throw Error('Некорректные карточки разделов.');if(n.decorations!==undefined&&!VisualRules.valid(n.decorations))throw Error('Некорректные фигуры или текст.');if(n.jumps!==undefined&&(!Array.isArray(n.jumps)||n.jumps.length>30||n.jumps.some(j=>!j||typeof j.id!=='string'||typeof j.label!=='string'||typeof j.next!=='string')))throw Error('Некорректные области перехода.');n.title=String(n.title||types[n.type]);n.instruction=String(n.instruction||'');if(n.type==='choice'&&!n.options)n.options=[];if(n.type==='form'&&!n.fields)n.fields=[];if(!p.groups.some(g=>g.id===n.group))n.group=p.groups[0].id;if(n.options){if(!Array.isArray(n.options)||n.options.length>30)throw Error('Слишком много вариантов.');n.options.forEach(o=>o.id=o.id||uid('opt'));}if(n.fields&&(!Array.isArray(n.fields)||n.fields.length>30))throw Error('Слишком много полей.');const pos=p.layout[n.id];if(!pos||!Number.isFinite(pos.x)||!Number.isFinite(pos.y))p.layout[n.id]={x:60,y:60};else p.layout[n.id]={x:Math.max(0,Math.min(20000,pos.x)),y:Math.max(0,Math.min(30000,pos.y))};}
+ const addressSteps=p.steps.filter(step=>step.template==='crm'&&step.crmScreen==='offer');
+ if(addressSteps.length){
+  if(!root.ScenaCRM&&typeof require==='function')require('../../../modules/scorm/crm.js');
+  for(const step of addressSteps)root.ScenaCRM?.migrateStreetRules(step);
+ }
+ migrateCoursePages(p);return p;}
 function sectionCard(label='Новый раздел',next='',finish='',icon='folder'){
  return {id:uid('section'),label,next,finish,icon};
 }
@@ -1545,7 +1551,8 @@ function crmArgument(course){
  if(!course.steps.some(step=>step.template==='crm'))return '';
  if(!root.ScenaCRM&&typeof require==='function')require('./crm.js');
  if(!root.ScenaCRM)throw Error('Модуль учебной CRM не загружен.');
- return ','+root.ScenaCRM.mountCRM.toString();
+ const {mountCRM,addressStreets}=root.ScenaCRM;
+ return ',(parent,screen,options)=>('+mountCRM.toString()+')(parent,screen,options,'+JSON.stringify(addressStreets)+')';
 }
 async function build(course,assets={}){
  const player=(root.ScenaPlayer||((typeof require==='function')&&(require('./player.js'),root.ScenaPlayer))).run,css=root.ScenaPlayer.css;
@@ -1608,7 +1615,28 @@ root.ScenaSamples={create};
 /* Self-contained HTML for the offline simulator. Values are fictional. */
 (function(root){
 'use strict';
-function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address="",rules={}}={}){
+const legacyStreets={
+ '1 АВТОДРОМНАЯ':'Абая Кунанбаева',
+ '1 ВОДНАЯ':'Кабанбай батыра',
+ '1 ДАЧИ':'Шугаева',
+ '1 ДЕКАБРЯ':'Джангильдина',
+ '1 ЖОЛОМАНОВКА':'Болата Турлыханова'
+};
+const addressStreets=Object.values(legacyStreets);
+function migrateStreetRules(step){
+ for(const rules of [step.crmRules,step.examCrmRules]){
+  if(typeof rules?.street!=='string')continue;
+  const replacement=legacyStreets[rules.street.trim().toUpperCase()];
+  if(replacement)rules.street=replacement;
+ }
+ for(const key of ['instruction','examInstruction']){
+  if(typeof step[key]!=='string')continue;
+  for(const [previous,current] of Object.entries(legacyStreets)){
+   step[key]=step[key].replace(new RegExp(previous,'gi'),current);
+  }
+ }
+}
+function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address="",rules={}}={},streets=addressStreets){
  const account='90000001';
  const client='ИП УЧЕБНЫЙ КЛИЕНТ';
  const user='DEMO_OPERATOR';
@@ -1712,7 +1740,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   ${row('branch','Подразделение филиала',choose('branch',['Абайский район','Аягозский район','Бескарагайский район','Урджарский район','г.Курчатов','г.Семей','район Жанасемей','район Маканшы'],'id="crm-branch" class="crm-short"'))}
   ${row('district','Район',choose('district',['Область Абай - г.Семей'],'id="crm-district"'))}
   ${row('townType','Населенный пункт',`<div class="crm-fields-line">${choose('townType',['Село','Все типы','Город'],'id="crm-townType" aria-label="Тип населённого пункта"')}${choose('town',['г.Семей'],'aria-label="Населенный пункт"')}</div>`)}
-  ${row('streetType','Тип улицы',`<div class="crm-fields-line">${choose('streetType',['Улица','Проспект','Переулок'],'id="crm-streetType"')}${choose('street',['1 АВТОДРОМНАЯ','1 ВОДНАЯ','1 ДАЧИ','1 ДЕКАБРЯ','1 ЖОЛОМАНОВКА'],'aria-label="Улица"')}</div>`)}
+  ${row('streetType','Тип улицы',`<div class="crm-fields-line">${choose('streetType',['Улица','Проспект','Переулок'],'id="crm-streetType"')}${choose('street',streets,'aria-label="Улица"')}</div>`)}
   ${row('tariff','Населенный пункт для тарификации','<input id="crm-tariff" class="crm-short" name="tariff" readonly>')}
   ${row('house','Дом','<div class="crm-fields-line crm-short"><input id="crm-house" name="house" inputmode="numeric" placeholder="от 1 до 9999"><span>/</span><input aria-label="Корпус" data-value-only readonly tabindex="-1"></div>')}
   ${row('flat','Квартира','<div class="crm-fields-line crm-short"><input id="crm-flat" name="flat" type="number" min="0" value="0"><span>/</span><input aria-label="Дополнение к квартире" data-value-only readonly tabindex="-1"></div>')}
@@ -2070,7 +2098,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
  });
  return true;
 }
-root.ScenaCRM={mountCRM};
+root.ScenaCRM={mountCRM,addressStreets,migrateStreetRules};
 })(typeof window!=='undefined'?window:globalThis);
 </script><script>
 /* Editable course structure for the built-in CRM practice. */
@@ -2110,8 +2138,8 @@ function createCRM(){
   ...model.node('message',group.id),template:'crm',crmScreen,title,instruction
  }));
  const offer=screens.find(step=>step.crmScreen==='offer');
- offer.examInstruction='Откройте «Простые предложения» и заполните адрес: г. Семей, тип «Улица», улица «1 АВТОДРОМНАЯ», дом 1. Нажмите «ОК», выберите первое предложение и нажмите «Перейти к заказу».';
- offer.examCrmRules={street:'1 АВТОДРОМНАЯ',house:'1'};
+ offer.examInstruction='Откройте «Простые предложения» и заполните адрес: г. Семей, тип «Улица», улица «Абая Кунанбаева», дом 1. Нажмите «ОК», выберите первое предложение и нажмите «Перейти к заказу».';
+ offer.examCrmRules={street:'Абая Кунанбаева',house:'1'};
  const details=screens.find(step=>step.crmScreen==='details');
  details.examInstruction=details.instruction;
  details.instruction='Заполните дату и время инсталляции, укажите необходимость выезда и причину заказа. Выберите любого дилера и контакт «1-й Руководитель». Нажмите «Передать в обработку».';
@@ -2583,7 +2611,7 @@ const inspectorSections=new Map();
 const taskModes=new Map();
 const crmTaskChecks={
  offer:[
-  ['street','Улица', '', ['1 АВТОДРОМНАЯ','1 ВОДНАЯ','1 ДАЧИ','1 ДЕКАБРЯ','1 ЖОЛОМАНОВКА']],
+  ['street','Улица', ''],
   ['house','Дом','']
  ],
  details:[
@@ -2605,7 +2633,8 @@ function taskSettings(n){
  if(exam)html+='<p class="small">Если текст пуст, будет использовано задание из обучения.</p>';
  if(checks){
   html+='<h4>Правила проверки</h4><p class="small">Пустое значение принимает любой допустимый вариант. Обязательные поля нужно заполнить.</p>';
-  for(const [key,label,fallback,options] of checks){
+  for(const [key,label,fallback,choices] of checks){
+   const options=key==='street'?ScenaCRM.addressStreets:choices;
    const value=n[path]?.[key]??n.crmRules?.[key]??fallback;
    const keyPath=path+'.'+key;
    if(options){

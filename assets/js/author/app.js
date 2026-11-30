@@ -32,7 +32,7 @@ const inspectorSections=new Map();
 const taskModes=new Map();
 const crmTaskChecks={
  offer:[
-  ['street','Улица', '', ['1 АВТОДРОМНАЯ','1 ВОДНАЯ','1 ДАЧИ','1 ДЕКАБРЯ','1 ЖОЛОМАНОВКА']],
+  ['street','Улица', ''],
   ['house','Дом','']
  ],
  details:[
@@ -54,7 +54,8 @@ function taskSettings(n){
  if(exam)html+='<p class="small">Если текст пуст, будет использовано задание из обучения.</p>';
  if(checks){
   html+='<h4>Правила проверки</h4><p class="small">Пустое значение принимает любой допустимый вариант. Обязательные поля нужно заполнить.</p>';
-  for(const [key,label,fallback,options] of checks){
+  for(const [key,label,fallback,choices] of checks){
+   const options=key==='street'?ScenaCRM.addressStreets:choices;
    const value=n[path]?.[key]??n.crmRules?.[key]??fallback;
    const keyPath=path+'.'+key;
    if(options){

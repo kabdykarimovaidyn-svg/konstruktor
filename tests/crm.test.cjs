@@ -35,6 +35,9 @@ function verifyDialogBounds(){
  assert.ok(window.ScenaCRM.mountCRM({append(){},closest:()=>null},'offer'));
  assert.equal(dialog.open,true);
  assert.equal(offerContent.style.zoom,'0.875');
+ const streetSelect=panel.innerHTML.match(/<select name="street"[^>]*>[\s\S]*?<\/select>/)[0];
+ assert.equal((streetSelect.match(/<option/g)||[]).length,6);
+ assert.match(streetSelect,/Болата Турлыханова/);
  assert.equal(values['--crm-dialog-top'],'122px');
  assert.equal(values['--crm-dialog-bottom'],'60px');
  assert.equal(values['--crm-dialog-space'],'538px');
@@ -67,7 +70,7 @@ function verifyDialogBounds(){
 function verifyAddressRules(){
  const fields=Object.fromEntries(Object.entries({
   branch:'г.Семей',district:'Область Абай - г.Семей',townType:'Город',town:'г.Семей',
-  streetType:'Улица',street:'1 ВОДНАЯ',house:'12',flat:'',connection:''
+  streetType:'Улица',street:'Кабанбай батыра',house:'12',flat:'',connection:''
  }).map(([name,value])=>['[name="'+name+'"]',{value}]));
  const dialog={open:true,querySelector:()=>({}),close(){this.open=false;}};
  const button={dataset:{addressConfirm:''},closest:()=>dialog,getAttribute:()=>null};
@@ -89,17 +92,17 @@ function verifyAddressRules(){
  };
  submit({});
  assert.equal(dialog.open,false);
- assert.match(fields['[name="connection"]'].value,/1 ВОДНАЯ дом 12/);
- submit({street:'1 АВТОДРОМНАЯ',house:'1'});
+ assert.match(fields['[name="connection"]'].value,/Кабанбай батыра дом 12/);
+ submit({street:'Абая Кунанбаева',house:'1'});
  assert.equal(dialog.open,true);
  assert.match(error,/улицу и номер дома/);
- fields['[name="street"]'].value='1 АВТОДРОМНАЯ';
+ fields['[name="street"]'].value='Абая Кунанбаева';
  fields['[name="house"]'].value='';
  submit({});
  assert.equal(dialog.open,true);
  assert.match(error,/номер дома/);
  fields['[name="house"]'].value='1';
- submit({street:'1 АВТОДРОМНАЯ',house:'1'});
+ submit({street:'Абая Кунанбаева',house:'1'});
  assert.equal(dialog.open,false);
 }
 
@@ -158,7 +161,15 @@ function verifyTimedErrors(){
 
 async function test(){
  const project = ScenaSamples.createCRM();
+ const savedOffer=project.steps.find(step=>step.crmScreen==='offer');
+ savedOffer.examCrmRules.street='1 АВТОДРОМНАЯ';
+ savedOffer.examInstruction=savedOffer.examInstruction.replace('Абая Кунанбаева','1 АВТОДРОМНАЯ');
  const imported = ScenaModel.cleanImport(project);
+ const importedOffer=imported.steps.find(step=>step.crmScreen==='offer');
+ assert.equal(importedOffer.examCrmRules.street,'Абая Кунанбаева');
+ assert.match(importedOffer.examInstruction,/Абая Кунанбаева/);
+ assert.equal(ScenaCRM.addressStreets.length,5);
+ assert.ok(ScenaCRM.addressStreets.every(street=>!/^\d/.test(street)));
  const course = ScenaModel.exportCourse(imported,'guided');
  assert.deepEqual(ScenaModel.inspect(imported),{problems:[],warnings:[]});
  assert.deepEqual(course.steps.filter(step=>step.template==='crm').map(step=>step.crmScreen),[
