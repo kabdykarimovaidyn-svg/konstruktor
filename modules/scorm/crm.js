@@ -132,6 +132,13 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   ${row('house','Дом','<div class="crm-fields-line crm-short"><input id="crm-house" name="house" inputmode="numeric" placeholder="от 1 до 9999"><span>/</span><input aria-label="Корпус" data-value-only readonly tabindex="-1"></div>')}
   ${row('flat','Квартира','<div class="crm-fields-line crm-short"><input id="crm-flat" name="flat" type="number" min="0" value="0"><span>/</span><input aria-label="Дополнение к квартире" data-value-only readonly tabindex="-1"></div>')}
   ${feedback}<div class="crm-actions">${button('ОК','data-address-confirm','crm-primary')}${button('Отмена','data-close')}</div></div></div></dialog>`;
+ if(screen==='guide-address'){
+  const panel=document.createElement('div');
+  panel.className='crm-work crm-guide-address';
+  panel.innerHTML=style+addressDialog.replace('<dialog ','<dialog open ');
+  parent.append(panel);
+  return true;
+ }
  const offerDialog=`<dialog data-dialog="offer" class="crm-offer-dialog" aria-label="Выберите продуктовое предложение"><div data-offer-content>${panelTitle('Выберите продуктовое предложение','<strong style="margin-left:auto">Ваш канал продаж: <span style="color:#1212af">ЦКП B2B</span></strong>')}
   <div class="crm-dialog-body"><h3>Лицевой счет</h3><select aria-label="Лицевой счет" style="width:90%;margin:6px 0 10px" tabindex="-1"><option>${account} - ${client} (Семипалатинск)</option></select><h3>Адрес подключения</h3><div class="crm-fields-line" style="max-width:95%;margin:6px 0 19px"><input name="connection" aria-label="Адрес подключения" readonly>${button('...','data-open="address" aria-label="Выбрать адрес подключения"')}</div>
   <div class="crm-tabs"><span class="crm-current" data-recommend>Рекомендации</span><span>Пакетные предложения</span>${button('Простые предложения','data-simple')}</div>

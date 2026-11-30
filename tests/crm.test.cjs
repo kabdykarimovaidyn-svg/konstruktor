@@ -59,6 +59,11 @@ function verifyDialogBounds(){
  assert.match(panel.innerHTML,/<div data-offer-content>[\s\S]*?data-proposal[\s\S]*?<\/div><\/div><\/div><\/div><\/dialog>/);
  assert.match(panel.innerHTML,/<div data-address-content>[\s\S]*?<div class="crm-dialog-body">[\s\S]*?data-address-confirm[\s\S]*?<\/div><\/div><\/div><\/dialog>/);
  assert.doesNotMatch(panel.innerHTML,/class="crm-address-footer"/);
+ let guideAddress;
+ assert.ok(window.ScenaCRM.mountCRM({append:element=>{guideAddress=element;}},'guide-address'));
+ assert.equal(guideAddress.className,'crm-work crm-guide-address');
+ assert.match(guideAddress.innerHTML,/<dialog open [^>]*aria-label="Новый адрес">/);
+ assert.match(guideAddress.innerHTML,/name="street"[\s\S]*?name="house"[\s\S]*?data-address-confirm/);
  assert.ok(window.ScenaCRM.mountCRM({append(){},closest:()=>null},'account'));
  const accounts=panel.innerHTML.match(/<table class="crm-account-table"[\s\S]*?<\/table>/)[0];
  assert.equal([...accounts.matchAll(/<th>/g)].length,11);

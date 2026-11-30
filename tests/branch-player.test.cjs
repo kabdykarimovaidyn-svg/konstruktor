@@ -69,16 +69,26 @@ const crmGuideCourse=ScenaModel.exportCourse(ScenaSamples.createCRM(),'guided');
 const crmGuideStep=crmGuideCourse.steps.find(step=>step.template==='guide');
 crmGuideStep.body='Поля и окна|Вводите только учебные данные.';
 crmGuideStep.button='К выбору раздела'; // Existing projects still use this label.
-const crmGuidePlayer=window.ScenaPlayer.run(crmGuideCourse,()=>bridge);
+const guideCRMViews=[];
+const crmGuidePlayer=window.ScenaPlayer.run(crmGuideCourse,()=>bridge,undefined,undefined,(parent,screen)=>{guideCRMViews.push(screen);});
 click('Начать');
 assert.equal(crmGuidePlayer.getState().step,crmGuideStep.id);
-for(const cls of ['guide-marker','guide-number']){
- assert.deepEqual(nodes.screen.all().filter(e=>e.className===cls).map(e=>Number(e.textContent)),[1,2,3,4,5,6,7]);
-}
+const guideExamples=nodes.screen.all().filter(e=>e.className==='crm-guide-example');
+assert.deepEqual(guideExamples.map(e=>Number(e.children[0].children[0].textContent)),[1,2,3,4,5,6]);
+const guidePreviews=guideExamples.map(e=>e.children.find(child=>child.className==='crm-guide-preview'));
+assert.ok(guidePreviews.every(e=>e.inert===''));
+assert.ok(guidePreviews[1].children.some(e=>e.className==='task-banner'));
+assert.ok(guidePreviews[3].children.some(e=>e.className==='task-banner task-error'));
+assert.deepEqual(guideCRMViews,['guide-address']);
+assert.ok(!nodes.screen.all().some(e=>/Экзамен|Обучение/.test(e.textContent||'')));
 assert.ok(all('p').some(e=>e.textContent.includes('5 секунд')));
 assert.ok(all('p').some(e=>e.textContent==='Вводите только учебные данные.'));
 click('К выбору разделов');
 assert.equal(crmGuidePlayer.getState().step,crmGuideStep.next);
+const sectionHint=nodes.screen.all().find(e=>e.className==='section-mode-hint');
+assert.ok(sectionHint.all().some(e=>/Экзамен откроется после прохождения всех разделов обучения/.test(e.textContent||'')));
+assert.ok(!sectionHint.all().some(e=>/Каждый следующий/.test(e.textContent||'')));
+
 assert.ok(all('button').some(e=>e.disabled&&e.children.some(child=>child.textContent==='Экзамен')));
 const coverPlayer=window.ScenaPlayer.run(guideCourse,()=>bridge);
 const coverLogo=all('img').find(e=>e.className==='business-logo');
@@ -292,6 +302,8 @@ const progressText=name=>mode(name).all().find(e=>e.tagName==='SPAN').textConten
 const back=nodes['course-section-return'];
 let session=window.ScenaPlayer.run(guided,()=>bridge);
 click('Начать');
+assert.ok(nodes.screen.all().find(e=>e.className==='section-mode-hint').all().some(e=>/Каждый следующий откроется после прохождения предыдущего/.test(e.textContent||'')));
+
 assert.equal(mode('Экзамен').disabled,true);
 assert.equal(progressText('Обучение'),'Пройдено 0 из 3');
 assert.equal(cards().filter(e=>e.tagName==='BUTTON').length,1);
