@@ -454,7 +454,7 @@ function preview(scope=false){try{
  course.mode=guided?'guided':single?(taskModes.get(selected)||p.settings.mode):p.settings.mode;
  previewToken=M.uid('preview');course.previewToken=previewToken;
  course.previewSectionMenu=!!menu&&!guided&&course.mode==='learn';
- course.previewNote=course.previewDependencies?'Сначала исходные поля':from&&course.start===p.start&&selected!==p.start&&menu?'Разделы по порядку':'';
+ course.previewNote=course.previewDependencies?'Сначала исходные поля':from&&course.start===p.start&&selected!==p.start&&menu?'Выберите нужный раздел':'';
  const resources=Object.fromEntries(Object.keys(p.assets).map(path=>[path,url(path)]));
  const content=ScenaSCORM.preview(course,resources);
  $('preview-dialog').classList.remove('preview-expanded');

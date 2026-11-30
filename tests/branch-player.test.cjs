@@ -404,6 +404,28 @@ assert.equal(examResult.getState().step,'menu');
 assert.ok(all('strong').some(e=>e.textContent==='Раздел не сдан'));
 console.log('Экран завершения раздела и отказ до показа успешного результата проверены.');
 
+const freePlayer=window.ScenaPlayer.run({...sectionResult,preview:true},()=>bridge);
+click('Начать');
+assert.equal(cards().filter(card=>card.tagName==='BUTTON').length,menu.sections.length);
+const originalProgress=freePlayer.getState().progress;
+cards()[1].onclick();
+assert.equal(freePlayer.getState().step,'second');
+assert.equal(nodes.errors.textContent,'Просмотр раздела');
+assert.equal(back.hidden,false);
+back.onclick();
+assert.equal(freePlayer.getState().step,'menu');
+assert.equal(freePlayer.getState().progress,originalProgress);
+click('Свободный просмотр');
+assert.equal(cards().filter(card=>card.tagName==='BUTTON').length,1);
+assert.ok(cards()[1].className.includes('section-locked'));
+click('Свободный просмотр');
+assert.equal(cards().filter(card=>card.tagName==='BUTTON').length,menu.sections.length);
+cards()[0].onclick();
+attempt('123');
+click('К выбору разделов');
+assert.equal(freePlayer.getState().progress,originalProgress);
+console.log('Свободный просмотр открывает любой раздел, не учитывает прогресс и возвращает проверку порядка по переключателю.');
+
 const stepPreview={...sectionCourse,start:'first',mode:'learn',preview:true,previewScope:'step',previewSectionMenu:true,previewToken:'test-preview'};
 let previewMessage;
 window.parent={postMessage(message){previewMessage=message;}};
