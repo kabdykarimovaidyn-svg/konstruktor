@@ -71,6 +71,12 @@ function zip(files){if(files.length>65535)throw Error('Слишком много
  for(const [path,data] of files){const name=enc.encode(path),bytes=typeof data==='string'?enc.encode(data):data,crc=crc32(bytes);if(bytes.length>0xffffffff)throw Error('Файл слишком большой.');const h=header(30,[[0,0x04034b50,4],[4,20,2],[6,0x800,2],[14,crc,4],[18,bytes.length,4],[22,bytes.length,4],[26,name.length,2]]);local.push(h,name,bytes);central.push(header(46,[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x800,2],[16,crc,4],[20,bytes.length,4],[24,bytes.length,4],[28,name.length,2],[42,offset,4]]),name);offset+=h.length+name.length+bytes.length;}
  const directory=concat(central),end=header(22,[[0,0x06054b50,4],[8,files.length,2],[10,files.length,2],[12,directory.length,4],[16,offset,4]]);return concat([...local,directory,end]);
 }
+function crmArgument(course){
+ if(!course.steps.some(step=>step.template==='crm'))return '';
+ if(!root.ScenaCRM&&typeof require==='function')require('./crm.js');
+ if(!root.ScenaCRM)throw Error('Модуль учебной CRM не загружен.');
+ return ','+root.ScenaCRM.mountCRM.toString();
+}
 async function build(course,assets={}){
  const player=(root.ScenaPlayer||((typeof require==='function')&&(require('./player.js'),root.ScenaPlayer))).run,css=root.ScenaPlayer.css;
  validate(course);const clone=playableCopy(course),files=[];const allowed=new Set(Object.keys(assets));
@@ -80,7 +86,7 @@ async function build(course,assets={}){
  for(const s of clone.steps)for(const v of s.decorations||[])if(v.type==='image'&&!allowed.has(v.src))throw Error('Картинка не включена в пакет: '+v.src);
  const data=JSON.stringify(clone).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
  const html='<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeXML(course.title)+'</title><link rel="stylesheet" href="player.css">'+root.ScenaPlayer.markup+'<script src="course.js"></script><script src="player.js"></script></html>';
- files.push(['index.html',html],['player.css',css],['course.js','window.SCENA_COURSE='+data+';'],['player.js','('+player.toString()+')(window.SCENA_COURSE,'+runtime.toString()+','+root.ScenaVisuals.markup.toString()+','+JSON.stringify(root.ScenaPlayer.sectionIcons)+');']);
+ files.push(['index.html',html],['player.css',css],['course.js','window.SCENA_COURSE='+data+';'],['player.js','('+player.toString()+')(window.SCENA_COURSE,'+runtime.toString()+','+root.ScenaVisuals.markup.toString()+','+JSON.stringify(root.ScenaPlayer.sectionIcons)+crmArgument(course)+');']);
  const paths=['index.html','player.css','course.js','player.js',...allowed];
  const manifest='<?xml version="1.0" encoding="UTF-8"?><manifest identifier="'+escapeXML(course.id)+'" version="1.0" xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2" xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"><metadata><schema>ADL SCORM</schema><schemaversion>1.2</schemaversion></metadata><organizations default="ORG"><organization identifier="ORG"><title>'+escapeXML(course.title)+'</title><item identifier="ITEM" identifierref="SCO"><title>'+escapeXML(course.title)+'</title></item></organization></organizations><resources><resource identifier="SCO" type="webcontent" adlcp:scormtype="sco" href="index.html">'+paths.map(p=>'<file href="'+escapeXML(p)+'"/>').join('')+'</resource></resources></manifest>';
  files.unshift(['imsmanifest.xml',manifest]);return new Blob([zip(files)],{type:'application/zip'});
@@ -91,7 +97,7 @@ function preview(course,assets={}){
  for(const step of clone.steps)for(const v of step.decorations||[])if(v.type==='image'){if(!assets[v.src])throw Error('Не найдена картинка: '+v.src);v.src=assets[v.src];}
  if(clone.theme?.logo){if(!assets[clone.theme.logo])throw Error('Не найден логотип.');clone.theme.logo=assets[clone.theme.logo];}
  const json=JSON.stringify(clone).replace(/</g,'\\u003c');
- return '<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Предпросмотр</title><style>'+root.ScenaPlayer.css+'</style>'+root.ScenaPlayer.markup+'<script>('+root.ScenaPlayer.run.toString()+')('+json+','+runtime.toString()+','+root.ScenaVisuals.markup.toString()+','+JSON.stringify(root.ScenaPlayer.sectionIcons)+');</script></html>';
+ return '<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Предпросмотр</title><style>'+root.ScenaPlayer.css+'</style>'+root.ScenaPlayer.markup+'<script>('+root.ScenaPlayer.run.toString()+')('+json+','+runtime.toString()+','+root.ScenaVisuals.markup.toString()+','+JSON.stringify(root.ScenaPlayer.sectionIcons)+crmArgument(course)+');</script></html>';
 }
 root.ScenaSCORM=Object.freeze({version:'4.0.0',validate,build,runtime,preview});
 })(typeof window!=='undefined'?window:globalThis);

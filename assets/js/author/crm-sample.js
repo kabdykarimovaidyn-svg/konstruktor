@@ -1,0 +1,53 @@
+/* Editable course structure for the built-in CRM practice. */
+(function(root){
+'use strict';
+function createCRM(){
+ const model=root.ScenaModel;
+ const project=model.project();
+ const group=project.groups[0];
+ const title='Создание заказа в CRM';
+ group.title=title;
+ project.id=model.uid('crm');
+ project.title='CRM 2.0 — создание заказа';
+ project.settings.flow='branching';
+
+ const intro=model.node('intro',group.id);
+ intro.body='Откройте лицевой счёт, выберите предложение и заполните параметры инсталляции в учебной CRM.';
+ const guide=model.guideNode(group.id);
+ guide.body=[
+  'Задание|Прочитайте, что нужно сделать на текущем экране.',
+  'Учебная CRM|Поля, списки и окна работают прямо в тренажёре.',
+  'Обратная связь|Тренажёр покажет, какие данные нужно исправить до продолжения.'
+ ].join('\n');
+ guide.button='К выбору раздела';
+
+ const screens=[
+  ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
+  ['orders','Список заказов','Нажмите на первый лицевой счёт в таблице.'],
+  ['account','Лицевые счета','На правой панели откройте «Заказы» и нажмите «Новый заказ».'],
+  ['offer','Простые предложения','Откройте «Простые предложения». Через «…» укажите адрес в г. Семей, тип «Улица», любую улицу и номер дома. Нажмите «ОК», выберите первое предложение и нажмите «Перейти к заказу».'],
+  ['review','Предварительный просмотр заказа','Выберите строку предложения и нажмите «Далее».'],
+  ['details','Оформление заказа','Укажите дату 10.12.2026, время «До обеда», выезд «Требуется» и причину «Клиентский заказ». Выберите любого дилера и контакт «1-й Руководитель». Нажмите «Передать в обработку».']
+ ].map(([crmScreen,title,instruction])=>({
+  ...model.node('message',group.id),template:'crm',crmScreen,title,instruction
+ }));
+ const finish=model.node('message',group.id);
+ finish.template='section-end';
+ finish.title='Раздел завершён';
+ finish.body='Учебный заказ передан в обработку.';
+ const end=model.node('end',group.id);
+ end.body='Вы прошли раздел «Создание заказа в CRM».';
+ const menu=model.sectionMenu(group.id,[model.sectionCard(title,screens[0].id,finish.id,'browser')]);
+ project.steps=[intro,guide,menu,...screens,finish,end];
+ project.start=intro.id;
+ intro.next=guide.id;
+ guide.next=menu.id;
+ menu.next=end.id;
+ screens.forEach((step,index)=>{step.next=screens[index+1]?.id||finish.id;});
+ finish.next=menu.id;
+ project.layout=Object.fromEntries(project.steps.map((step,index)=>[step.id,{x:60,y:50+index*280}]));
+ return project;
+}
+root.ScenaSamples=root.ScenaSamples||{};
+root.ScenaSamples.createCRM=createCRM;
+})(typeof window!=='undefined'?window:globalThis);
