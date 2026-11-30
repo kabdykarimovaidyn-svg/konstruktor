@@ -1,194 +1,352 @@
-/* The simulator is serialized into the offline player. It uses synthetic data only. */
+/* Self-contained HTML for the offline simulator. Values are fictional. */
 (function(root){
 'use strict';
 function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""}={}){
  const account='90000001';
- const product='01.17 · Интернет для бизнеса (FTTx)';
+ const client='ИП УЧЕБНЫЙ КЛИЕНТ';
+ const user='DEMO_OPERATOR';
+ const product='*01.17 iD Net Small Business FTTx';
+ const products=[product,'*04.20 Аренда last mile без ВОЛС 192 - 2048Кбит/с','*05.23 Authority Standard-2 ADSL','*05.23 Authority Standard-2а ADSL','*05.23 iD Net Authority Standard-2','*10.23 iD Net Business 1 FTTH'];
  const style=`<style>
- .crm-work{box-sizing:border-box;width:100%;min-width:0;min-height:0;flex:1;overflow:auto;position:relative;background:#f2f5f8;color:#23364b;font:13px/1.45 Arial,sans-serif;border:1px solid #d2dce7;border-radius:6px}
- .crm-work *{box-sizing:border-box}.crm-work h2,.crm-work h3{margin:0}.crm-work h2{font-size:19px}.crm-work h3{font-size:14px}
- .crm-work header{display:flex;align-items:center;gap:14px;padding:14px 18px;background:#153453;color:#fff}.crm-work header strong{font-size:17px;white-space:nowrap}.crm-work nav{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center}
- .crm-work nav span,.crm-work .crm-tabs span{padding:6px 8px}.crm-work .crm-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0;border-bottom:1px solid #d5dfe8}
- .crm-work .crm-active{color:#005ca9;font-weight:bold;border-bottom:2px solid #005ca9}.crm-work header .crm-active{background:#fff;border-radius:4px}
- .crm-work .crm-content{padding:16px;min-width:0}.crm-work .crm-panel{background:white;border:1px solid #d5dfe8;border-radius:5px;padding:14px;margin-top:12px;min-width:0}
- .crm-work .crm-scroll{overflow:auto}.crm-work table{width:100%;border-collapse:collapse;background:#fff;white-space:nowrap;font-size:13px}.crm-work th{background:#edf2f7;text-align:left}.crm-work td,.crm-work th{border-bottom:1px solid #dbe4ec;padding:9px 11px}.crm-work tr:has(:checked){background:#e6f1fb}
- .crm-work button{font:inherit;cursor:pointer;border:1px solid #8caac4;background:#fff;color:#164775;padding:6px 10px;border-radius:4px;white-space:normal}.crm-work button:disabled{cursor:default;opacity:.52}.crm-work .crm-primary{background:#005ca9;border-color:#005ca9;color:white}.crm-work .crm-link{border:0;color:#005ca9;text-decoration:underline;padding:3px;background:transparent}
- .crm-work input,.crm-work select{font:inherit;color:#23364b;max-width:100%}.crm-work input:not([type=radio]),.crm-work select{width:100%;min-width:0;background:#fff;border:1px solid #9db0c4;border-radius:4px;padding:7px}.crm-work input[readonly],.crm-work input:disabled,.crm-work select:disabled{background:#f0f3f7}.crm-work input[type=radio]{accent-color:#005ca9}
- .crm-work label{display:grid;gap:4px;font-weight:600}.crm-work label:has([type=radio]){display:inline-flex;align-items:center;gap:6px}.crm-work .crm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 14px;margin-top:12px}.crm-work .crm-pair{display:flex;gap:5px;align-items:end}.crm-work .crm-pair label{flex:1;min-width:0}
- .crm-work .crm-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.crm-work .crm-muted{color:#526d86}.crm-work .crm-workspace{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,3fr);gap:12px}.crm-work .crm-filter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
- .crm-work dialog{color:#23364b;border:1px solid #a4b9cc;border-radius:6px;box-shadow:0 12px 38px #10294355;width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);padding:16px;overflow:auto}.crm-work dialog::backdrop{background:#172b416e}
- .crm-work .crm-dialog-bar{display:flex;justify-content:space-between;align-items:start;gap:10px}.crm-work .crm-feedback{color:#963824;font-weight:600;margin:8px 0 0}.crm-work button:focus-visible,.crm-work input:focus-visible,.crm-work select:focus-visible{outline:2px solid #3580c0;outline-offset:1px}
- .crm-work [hidden]{display:none!important}.crm-work [data-hint]{box-shadow:0 0 0 2px #468abb44}.crm-work p{margin:6px 0 10px}
- @media(max-width:650px){.crm-work .crm-workspace{grid-template-columns:1fr}.crm-work .crm-content{padding:10px}.crm-work header{align-items:start;flex-direction:column;gap:5px}.crm-work td,.crm-work th{padding:7px}}
+ .crm-work{--crm-blue:#2e69b8;--crm-ink:#333;--crm-border:#d6dfe6;box-sizing:border-box;width:100%;min-width:0;min-height:0;flex:1;overflow:auto;position:relative;background:#f6f6f6;color:var(--crm-ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;border:1px solid #dedede;container-type:inline-size}
+ .crm-work *{box-sizing:border-box}.crm-work h2,.crm-work h3,.crm-work p{margin:0}.crm-work h2{font-size:23px;font-weight:400;color:#202020}.crm-work h3{font-size:19px;font-weight:400;color:#202020}.crm-work a,.crm-work .crm-link,.crm-work .crm-tabs>span{color:#245a96}
+ .crm-work header{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:45px;border-bottom:1px solid #d9d9d9;background:#f6f6f6;padding:0 9px}.crm-work nav,.crm-work .crm-header-right{display:flex;align-items:center;white-space:nowrap;gap:8px}.crm-work nav button{background:none;border:0;border-radius:0;padding:0 11px;height:38px;gap:9px;display:inline-flex;align-items:center;color:#333}.crm-work nav .crm-current{border-bottom:3px solid #2e69b8;color:#245a96}.crm-work .crm-icon{font:21px/1 Arial,sans-serif;color:inherit}.crm-work .crm-nav-icon{width:22px;height:22px;flex:none;fill:currentColor}.crm-work .crm-header-right .crm-nav-icon{width:20px;height:20px;fill:#82868a}.crm-work :is(input,select)[tabindex="-1"]{pointer-events:none}.crm-work .crm-badge{display:inline-grid;place-items:center;background:#f7ca50;border-radius:20px;width:25px;height:21px;font-weight:700;color:#191919}
+ .crm-work .crm-content{padding:10px;min-width:0}.crm-work .crm-slab{padding:13px;background:#fff;border:1px solid #ddd}.crm-work .crm-scroll{overflow:auto}.crm-work .crm-rule{border-bottom:1px solid #d9d9d9;margin-bottom:10px;padding:0 0 8px}.crm-work .crm-layout-line{display:flex;justify-content:space-between;align-items:center;gap:6px}.crm-work .crm-fields-line{display:flex;align-items:center;gap:4px}.crm-work .crm-fields-line>*{min-width:0}.crm-work .crm-fields-line input{flex:1}.crm-work .crm-actions{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.crm-work .crm-inline-actions{display:flex;gap:5px;flex-wrap:wrap}
+ .crm-work button{font:inherit;line-height:1.25;color:#151515;background:linear-gradient(#f4f6f8,#dce2e7);border:1px solid #c5ced5;border-radius:2px;min-height:32px;padding:5px 12px;white-space:nowrap;cursor:pointer}.crm-work button[aria-disabled=true],.crm-work button:disabled{cursor:default}.crm-work button:disabled{opacity:.42}.crm-work .crm-primary{background:linear-gradient(#3e9141,#2e6e35);color:white;border-color:#408344}.crm-work .crm-blue{background:linear-gradient(#397ece,#255da9);color:#fff;border-color:#346db4}.crm-work .crm-red{background:linear-gradient(#cf3528,#a2231b);color:#fff;border-color:#b92e25}.crm-work .crm-link{background:none;border:0;padding:0;white-space:normal;text-align:left;font-weight:700}.crm-work .crm-square{width:32px;padding:0}.crm-work .crm-quiet{border:0;background:none;color:#808489;padding:0 5px}.crm-work .crm-muted{color:#64676a}
+ .crm-work input,.crm-work select,.crm-work textarea{font:inherit;color:#252525;min-width:0;max-width:100%}.crm-work input:not([type=radio],[type=checkbox]),.crm-work select,.crm-work textarea{height:32px;width:100%;padding:5px 6px;border:1px solid #d8e0e5;border-radius:1px;background:#fbfcfd}.crm-work textarea{min-height:49px}.crm-work input:disabled,.crm-work input[readonly],.crm-work select:disabled,.crm-work textarea:disabled{background:#eee;color:#85888b;border-color:#e5e7e9}.crm-work [data-value-only]{color:#303030;background:#fbfcfd}.crm-work input[type=radio],.crm-work input[type=checkbox]{accent-color:#2e69b8;margin:0 4px;width:15px;height:15px}.crm-work select{appearance:none;padding-right:22px;background-image:linear-gradient(45deg,transparent 50%,#84898d 50%),linear-gradient(135deg,#84898d 50%,transparent 50%);background-position:calc(100% - 13px) center,calc(100% - 9px) center;background-size:4px 5px;background-repeat:no-repeat}.crm-work select:invalid{font-weight:700;font-style:italic;color:#d74b43}.crm-work ::placeholder{color:#70757a;font-style:italic}.crm-work label{font-weight:400;color:#555}.crm-work label:has([type=radio]){display:inline-flex;gap:4px;align-items:center;color:inherit}.crm-work :focus-visible{outline:2px solid #3062ae;outline-offset:0}.crm-work [data-hint]{box-shadow:0 0 0 2px #4489cf4d}
+ .crm-work .crm-tabs{display:flex;align-items:stretch;gap:1px;overflow:auto;white-space:nowrap;border-bottom:1px solid #dedede;margin-top:7px}.crm-work .crm-tabs>span,.crm-work .crm-tabs>button{border:1px solid transparent;border-top:3px solid transparent;border-radius:0;background:none;padding:8px 12px;min-height:36px;color:#245a96;font-weight:400}.crm-work .crm-tabs>.crm-current{border-top-color:#2e69b8;border-inline-color:#d8d8d8;background:#fff;color:#245a96}.crm-work .crm-tabs>.crm-muted{color:#8b8b8b}
+ .crm-work table{width:100%;border-collapse:collapse;color:#232323;font-size:14px}.crm-work th{font-weight:700;text-align:left;color:#202020}.crm-work td,.crm-work th{border-bottom:1px solid #e5e5e5;padding:8px 12px}.crm-work td{line-height:1.18}.crm-work tr:has(:checked){background:#e7effb}.crm-work .crm-table-row{cursor:pointer}.crm-work .crm-order-table tbody tr{height:50px}.crm-work .crm-order-table td:nth-child(3),.crm-work .crm-order-table td:nth-child(6){background:#f3f3f3}.crm-work .crm-pages{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:39px;padding:5px;color:#585858}.crm-work .crm-pages input{width:33px;height:27px;text-align:center}.crm-work .crm-pages button{background:none;min-height:26px;padding:2px 5px;border-color:transparent;color:#2b5e95}.crm-work .crm-pages .crm-page-current{border-color:#777}
+ .crm-work .crm-order-search{padding:16px 0 24px}.crm-work .crm-searchline{display:grid;grid-template-columns:2fr 1.8fr 1fr 2fr auto auto;gap:4px;align-items:center;max-width:1130px}.crm-work .crm-account-search{grid-template-columns:minmax(140px,280px) minmax(120px,252px) auto auto;justify-content:start}.crm-work .crm-switch{display:inline-block;width:50px;height:31px;margin-left:8px;vertical-align:middle;border:1px solid #ddd;border-radius:18px;background:linear-gradient(90deg,#fafbfc 55%,#f3f4f6 55%);box-shadow:inset 0 0 1px #b9bdc3}.crm-work .crm-switch:before{content:"";display:block;width:29px;height:29px;border:1px solid #bdc4ca;border-radius:100%;background:#fafbfc}
+ .crm-work .crm-client{position:relative;padding:28px 26px 28px 62px;min-height:236px;border:10px solid #edecf5;border-radius:16px;background:white}.crm-work .crm-client h3{font-size:16px;font-weight:600}.crm-work .crm-client p{margin-top:20px}.crm-work .crm-client-actions{position:absolute;top:20px;right:21px;display:grid;justify-items:end;gap:1px}.crm-work .crm-client-actions button{background:white;border-color:#315d98;color:#315d98}.crm-work .crm-client-back{position:absolute;left:23px;top:25px;font-size:25px}.crm-work .crm-account-empty{min-height:171px}.crm-work .crm-account-pane{min-height:46px;padding:10px}
+ .crm-work .crm-home-top{padding:17px 9px 20px}.crm-work .crm-home-motivation{margin:14px 9px}.crm-work .crm-home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.crm-work .crm-home-stats{display:grid;grid-template-columns:57% 43%;align-items:center;gap:10px 6px;padding:0 15px}.crm-work .crm-home-stats>label{text-align:right}.crm-work .crm-chart{height:132px;max-width:355px;margin:10px 42px;background:repeating-linear-gradient(90deg,#e8e8e8 0 1px,transparent 1px calc(100% / 6));border-left:1px solid #aaa;position:relative}.crm-work .crm-chart small{position:absolute;right:0;bottom:-18px;left:0;white-space:pre;display:flex;justify-content:space-between}.crm-work .crm-legend{font-size:12px;margin:0 3px}
+ .crm-work .crm-order-title{border-bottom:1px solid #d9d9d9;min-height:44px;padding-bottom:10px}.crm-work .crm-order-title strong{font-size:27px;color:#275a94;margin-left:43px}.crm-work .crm-order-meta{display:grid;grid-template-columns:18% 15% 33% 34%;align-items:center;min-height:94px;border-bottom:1px solid #ddd;padding:7px 0}.crm-work .crm-order-meta h2{font-weight:750;line-height:1.19}.crm-work .crm-order-meta dl,.crm-work .crm-order-meta dd{margin:0}.crm-work .crm-order-meta .crm-info{display:grid;grid-template-columns:113px minmax(0,1fr);gap:12px;align-items:start;margin:0 8px}.crm-work .crm-order-meta .crm-info dt{color:#555;text-align:right}.crm-work .crm-order-meta .crm-info dd{color:#245a96;font-weight:700;padding:9px 2px}
+ .crm-work .crm-form-block{background:#fff;border:1px solid #ddd;border-top:0;padding:12px}.crm-work .crm-form-block h2{font-size:23px}.crm-work .crm-form-header{margin:4px 0 14px}.crm-work .crm-form-header .crm-toggle{margin-right:4px;color:#8b8f94}.crm-work .crm-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.crm-work .crm-column{display:flex;flex-direction:column;gap:9px;min-width:0}.crm-work .crm-formrow{display:grid;grid-template-columns:minmax(95px,33%) minmax(0,1fr);align-items:start;gap:6px;min-height:32px}.crm-work .crm-formrow>label{text-align:right;padding-top:5px;line-height:1.5}.crm-work .crm-formrow>.crm-fields-line{min-width:0}.crm-work .crm-formrow input[type=checkbox]{margin-top:7px}.crm-work .crm-positions{margin-top:14px}.crm-work .crm-positions b.crm-icon{display:inline-block;color:white;background:#2f773a;padding:1px 9px}.crm-work .crm-positions td{white-space:nowrap}.crm-work .crm-position-menu{display:flex;gap:3px}.crm-work .crm-position-menu button{min-width:30px;padding:4px}
+ .crm-work dialog{box-sizing:border-box;padding:0;outline:0;color:#252525;background:#f7f7f7;border:1px solid #adb4b8;border-radius:0;box-shadow:0 2px 12px #0005;width:min(800px,calc(100% - 24px));max-height:calc(100% - 30px);overflow:auto}.crm-work dialog::backdrop{background:#32323270}.crm-work dialog.crm-light::backdrop{background:#7772}.crm-work dialog[open].crm-editor-modal{position:relative;inset:auto;max-height:none;margin:8px auto}.crm-work .crm-dialog-title{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;min-height:48px;background:#eee;border-bottom:1px solid #cdd0d2}.crm-work .crm-dialog-title h2{font-size:20px}.crm-work .crm-dialog-title .crm-quiet{font-size:19px}.crm-work .crm-dialog-body{padding:12px}.crm-work .crm-offer-dialog{width:min(1000px,calc(100% - 22px))}.crm-work .crm-address-dialog{width:min(584px,calc(100% - 24px))}.crm-work .crm-address-dialog .crm-formrow{grid-template-columns:32% 64%;gap:6px;margin-bottom:8px}.crm-work .crm-address-dialog .crm-short{max-width:245px}.crm-work .crm-address-dialog .crm-fields-line :first-child{flex:0 0 31%}.crm-work .crm-review-dialog{width:min(1096px,calc(100% - 22px));min-height:299px}.crm-work .crm-review-dialog .crm-dialog-body{display:flex;flex-direction:column;justify-content:space-between;min-height:248px}.crm-work .crm-catalog-search{display:grid;grid-template-columns:auto minmax(100px,1fr) auto auto;gap:4px;align-items:center;margin-bottom:14px}.crm-work .crm-catalog-search>span{color:#245a96;padding:14px;border-left:3px solid #3069b6}.crm-work .crm-offer-table td{height:48px}.crm-work .crm-offer-table .crm-link{font-weight:400;color:#222}.crm-work .crm-offer-table [aria-pressed=true]{color:#245a96}.crm-work .crm-offer-table tr:has([aria-pressed=true]){background:#f7f8e9}.crm-work .crm-review-row{background:#d2e8d2}.crm-work .crm-modal-results{background:white}.crm-work .crm-dealer-dialog{min-height:min(600px,calc(100% - 30px))}.crm-work .crm-dealer-dialog .crm-dialog-body{display:flex;flex-direction:column;min-height:535px}.crm-work .crm-dealer-dialog .crm-actions{margin-top:auto}.crm-work .crm-contact-dialog .crm-dialog-body{min-height:395px;display:flex;flex-direction:column}.crm-work .crm-contact-dialog .crm-actions{margin-top:auto}.crm-work .crm-contact-dialog th{background:#edf0f4}.crm-work .crm-contact-dialog td,.crm-work .crm-contact-dialog th{border:1px solid #e3e6e9}.crm-work .crm-feedback{color:#a02f25;padding:4px 0}
+ .crm-work .crm-calendar-anchor{position:relative;display:flex;align-items:center;flex:1;min-width:0}.crm-work .crm-calendar-anchor>input{padding-right:28px}.crm-work .crm-calendar-anchor>button{position:absolute;right:2px;top:0;width:26px;padding:0}.crm-work .crm-calendar{position:absolute;left:0;top:100%;z-index:4;width:276px;max-width:74vw;background:white;border:1px solid #bbb;box-shadow:0 2px 5px #0004;padding:8px 13px}.crm-work .crm-calendar.crm-calendar-up{bottom:100%;top:auto}.crm-work .crm-calendar-head{display:flex;justify-content:space-between;align-items:center;color:#245a96;font-size:18px}.crm-work .crm-calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center;align-items:center;margin-top:8px}.crm-work .crm-calendar-grid span{color:#737373}.crm-work .crm-calendar button{min-height:32px;padding:2px;border:0;background:none;color:#245a96}.crm-work .crm-calendar button[aria-current=date]{background:#2e69b8;color:white;border-radius:50%}.crm-work .crm-calendar-today{display:block;margin:5px auto;font-size:16px}
+ .crm-work [hidden]{display:none!important}
+ @container(max-width:940px){.crm-work .crm-columns{grid-template-columns:repeat(3,minmax(238px,1fr));overflow-x:auto}.crm-work .crm-formrow{grid-template-columns:minmax(78px,35%) minmax(0,1fr)}.crm-work .crm-order-meta{grid-template-columns:18% 16% 33% 33%}.crm-work .crm-order-meta .crm-info{grid-template-columns:72px minmax(0,1fr)}.crm-work nav{gap:2px}.crm-work nav button{padding-inline:5px}}
+ @container(max-width:650px){.crm-work header{overflow:auto}.crm-work .crm-order-title{flex-wrap:wrap}.crm-work .crm-order-title strong{margin-left:5px;font-size:22px}.crm-work .crm-order-meta{min-width:650px}.crm-work .crm-home-grid{grid-template-columns:1fr}.crm-work .crm-searchline{grid-template-columns:1fr 1fr}.crm-work .crm-client-actions{position:static}.crm-work .crm-client{padding:16px 35px}}
  </style>`;
- const orderTable=(clickable=false)=>`<div class="crm-scroll"><table><thead><tr><th>ID</th><th>Лицевой счёт</th><th>Клиент</th><th>Тип</th><th>Статус</th></tr></thead><tbody><tr><td>100001</td><td>${clickable?`<button type="button" class="crm-link" data-next>${account}</button>`:account}</td><td>ТОО «Учебный клиент»</td><td>Подключение</td><td>Новый</td></tr></tbody></table></div>`;
- const endButton=(label,attrs='')=>`<button type="button" class="crm-primary" ${attrs}>${label}</button>`;
- const addressPicker=`<dialog data-dialog="address" aria-label="Новый адрес">
-  <div class="crm-dialog-bar"><h2>Новый адрес</h2><button type="button" data-close>Закрыть</button></div>
-  <div class="crm-grid">
-   <label>Филиал<input value="Семипалатинск" readonly></label>
-   <label>Подразделение филиала<select name="branch"><option value="">Выберите значение</option><option>г.Курчатов</option><option>г.Семей</option></select></label>
-   <label>Район<select name="district" disabled><option value="">Выберите значение</option><option>Область Абай - г.Семей</option></select></label>
-   <label>Тип населённого пункта<select name="townType" disabled><option value="">Выберите значение</option><option>Село</option><option>Все типы</option><option>Город</option></select></label>
-   <label>Населённый пункт<select name="town" disabled><option value="">Выберите значение</option><option>г.Семей</option></select></label>
-   <label>Тип улицы<select name="streetType" disabled><option value="">Выберите значение</option><option>Улица</option><option>Проспект</option></select></label>
-   <label>Улица<select name="street" disabled><option value="">Выберите значение</option><option>1 АВТОДРОМНАЯ</option><option>1 ВОДНАЯ</option><option>1 ДАЧИ</option></select></label>
-   <label>Населённый пункт для тарификации<input name="tariff" value="" readonly></label>
-   <label>Дом<input name="house" type="number" min="1" max="9999" placeholder="от 1 до 9999" disabled></label>
-   <label>Квартира<input name="flat" type="number" min="0" value="0"></label>
-  </div><p class="crm-feedback" data-feedback role="status"></p><div class="crm-actions"><button type="button" data-close>Отмена</button>${endButton('ОК','data-address-confirm')}</div></dialog>`;
- const home=`<h2>Добро пожаловать!</h2><div class="crm-panel"><h3>Моя мотивация</h3><div class="crm-tabs"><span class="crm-active">Схема 1</span><span>Схема 2</span></div><div class="crm-grid"><label>Отчётный период<input value="Декабрь 2026" readonly></label><label>Ответственный<input value="Учебный оператор" readonly></label></div></div>`;
- const orders=`<div class="crm-panel"><h3>Поиск</h3><div class="crm-grid"><label>Критерий<input value="Лицевой счёт" readonly></label><label>Значение<input placeholder="Лицевой счёт" readonly></label><label>Статус<input value="Все" readonly></label></div></div><div class="crm-panel"><h3>Заказы</h3>${orderTable(true)}</div>`;
- const accountView=`<h2>Карточка клиента</h2><div class="crm-workspace"><div class="crm-panel"><h3>ТОО «Учебный клиент»</h3><p>Лицевой счёт ${account}</p></div><div class="crm-panel"><div class="crm-tabs"><span class="crm-active" data-account-tab>Лицевые счета</span><span>Адреса коммуникации</span><button type="button" data-account-orders>Заказы</button></div><div data-account-summary>${orderTable()}</div><div data-account-order-list hidden><div class="crm-actions">${endButton('Новый заказ','data-next')}</div>${orderTable()}</div></div></div>`;
- const offer=`<h2>Выберите продуктовое предложение</h2><div class="crm-panel"><div class="crm-grid"><label>Лицевой счёт<input value="${account} · ТОО «Учебный клиент»" readonly></label><div class="crm-pair"><label>Адрес подключения<input name="connection" readonly></label><button type="button" data-open="address" aria-label="Выбрать адрес подключения" disabled>...</button></div></div>
-  <div class="crm-tabs"><span class="crm-active" data-recommend>Рекомендации</span><span>Пакетные предложения</span><button type="button" data-simple>Простые предложения</button></div>
-  <div data-catalog hidden><div class="crm-tabs"><span class="crm-active">Стандартный</span></div><div class="crm-scroll"><table><thead><tr><th>Выбор</th><th>Продуктовое предложение</th><th>Срок действия</th><th></th></tr></thead><tbody>
-  <tr><td colspan="2"><label><input type="radio" name="offer" value="top" disabled>${product}</label></td><td>Неконтрактный</td><td><button type="button" disabled>Проверка ТВ</button></td></tr>
-  <tr><td colspan="2"><label><input type="radio" name="offer" value="other" disabled>Аренда last mile без ВОЛС</label></td><td>Неконтрактный</td><td></td></tr></tbody></table></div><div class="crm-actions">${endButton('Перейти к заказу','data-proposal disabled')}</div></div></div>${addressPicker}`;
- const review=`<div class="crm-panel"><h2>Предварительный просмотр заказа</h2><div class="crm-scroll"><table><thead><tr><th>Наименование</th><th>Мин. кол-во</th><th>Макс. кол-во</th></tr></thead><tbody><tr><td><label><input type="radio" name="variant">1001 · ${product}</label></td><td>1</td><td>1</td></tr></tbody></table></div><div class="crm-actions">${endButton('Далее','data-variant disabled')}</div></div>`;
- const details=`<div class="crm-dialog-bar"><div><h2>Заказ № 100001</h2><span class="crm-muted">Статус заказа: Новый</span></div>${endButton('Передать в обработку','data-process')}</div>
-  <div class="crm-tabs"><span class="crm-active">Основная информация</span><span>Дополнительные сервисы</span><span>Оборудование</span><span>Этапы</span><span>Файлы</span></div>
-  <div class="crm-panel"><h3>Информация о клиенте</h3><div class="crm-grid">
-   <label>Лицевой счёт<input value="${account}" readonly></label>
-   <div class="crm-pair"><label>Контактный телефон *<input name="contact" readonly></label><button type="button" data-open="contact">Контактный телефон</button></div>
-   <label>Дата инсталляции<input type="date" name="date"></label>
-   <label>Время инсталляции<select name="time"><option>До обеда</option><option>После обеда</option></select></label>
-   <label>Выезд инсталлятора<select name="visit"><option value="">Выберите значение</option><option>Требуется</option><option>Не требуется</option></select></label>
-   <label>Причина создания заказа<select name="reason"><option value="">Выберите значение</option><option>Клиентский заказ</option><option>Дебиторская задолженность</option></select></label>
-   <div class="crm-pair"><label>Инсталляция дилером<input name="dealer" readonly></label><button type="button" data-open="dealer" aria-label="Выбрать дилера">...</button></div>
-   <label>Адрес подключения<input name="orderAddress" readonly></label><label>Кто продал<input value="Учебный оператор" readonly></label>
-  </div></div><div class="crm-panel"><h3>Позиции заказа</h3><p>${product}</p></div>
-  <dialog data-dialog="dealer" aria-label="Выбор пользователя - дилера"><div class="crm-dialog-bar"><h2>Выбор пользователя - дилера</h2><button type="button" data-close>Закрыть</button></div><div class="crm-filter"><label>Поиск дилера<input name="dealerSearch" placeholder="Введите ФИО дилера"></label><div class="crm-actions"><button type="button" data-search-dealer>Поиск</button></div></div>
-   <div class="crm-scroll"><table><thead><tr><th>Выбор</th><th>Логин</th><th>Дилер</th></tr></thead><tbody>
-    <tr><td><input type="radio" name="dealerOption" value="Учебный партнёр" aria-label="Учебный партнёр"></td><td>DEMO_PARTNER</td><td>Учебный партнёр</td></tr>
-    <tr><td><input type="radio" name="dealerOption" value="Учебный дилер" aria-label="Учебный дилер"></td><td>DEMO_DEALER</td><td>Учебный дилер</td></tr>
-   </tbody></table></div><p class="crm-feedback" data-feedback role="status"></p><div class="crm-actions"><button type="button" data-close>Отмена</button>${endButton('ОК','data-choose="dealer"')}</div>
-  </dialog>
-  <dialog data-dialog="contact" aria-label="Выбор контакта"><div class="crm-dialog-bar"><h2>Выбор контакта</h2><button type="button" data-close>Закрыть</button></div>
-   <div class="crm-scroll"><table><thead><tr><th>Тип контакта</th><th>Контактный телефон</th></tr></thead><tbody>
-   <tr><td><label><input type="radio" name="contactOption" value="director">1-й Руководитель</label></td><td>+7 (000) 000-00-01</td></tr>
-   <tr><td><label><input type="radio" name="contactOption" value="other">Другой контакт</label></td><td>+7 (000) 000-00-02</td></tr></tbody></table></div>
-   <p class="crm-feedback" data-feedback role="status"></p>
-   <div class="crm-actions"><button type="button" data-close>Отмена</button>${endButton('ОК','data-choose="contact"')}</div>
-  </dialog>`;
- const screens={home,orders,account:accountView,offer,review,details};
+ const demoBtn=(label,classes='',title=label)=>`<button type="button" class="${classes}" aria-disabled="true" tabindex="-1" aria-label="${title}">${label}</button>`;
+ const button=(label,attrs,classes='')=>`<button type="button" class="${classes}" ${attrs}>${label}</button>`;
+ const disabledField=(val='')=>`<input disabled value="${val}">`;
+ const choices=(name,items,attrs='')=>`<select name="${name}" ${attrs}>${items.map(([v,label])=>`<option value="${v}">${label}</option>`).join('')}</select>`;
+ const choose=(name,items,attrs='')=>choices(name,[['','Выберите значение'],...items.map(label=>[label,label])],'required '+attrs);
+ const row=(id,label,control)=>`<div class="crm-formrow"><label for="crm-${id}">${label}</label>${control}</div>`;
+ const tabs=(names,active)=>`<div class="crm-tabs">${names.map(name=>`<span${name===active?' class="crm-current"':''}>${name}</span>`).join('')}</div>`;
+ const panelTitle=(title,extra='')=>`<div class="crm-dialog-title"><h2>${title}</h2>${extra}${button('×','aria-label="Закрыть" data-close','crm-quiet')}</div>`;
+ const pagination=(text='из 1 (1 из 1 элем.)',multi=false)=>`<div class="crm-pages"><span>Страница</span><input aria-label="Страница" value="1" readonly><span>${text}</span><span>│</span>${demoBtn('‹‹','','Первая страница')}${demoBtn('‹','','Предыдущая страница')}${demoBtn('1','crm-page-current','Страница 1')}${multi?demoBtn('2','','Страница 2'):''}${demoBtn('›','','Следующая страница')}${demoBtn('››','','Последняя страница')}</div>`;
+ const feedback='<p class="crm-feedback" data-feedback role="status"></p>';
+ const selectionRows=[
+  ['100001',account,'Установка','Новый',product,'Город г.Семей Улица 1 АВТОДРОМНАЯ дом 1/'],
+  ['100002',account,'Установка','Отменен',product,'Город г.Семей Улица 1 ДАЧИ дом 4/кв. 12'],
+  ['100003','90000002','Изменение','Отменен','Телефон ЮЛ','Город г.Курчатов Улица Абая дом 60/кв.'],
+  ['100004','90000002','Замена','Отменен','Тариф для бизнеса','Город г.Семей Улица ЧЕЛЮСКИНЦЕВ дом 8/'],
+  ['100005','90000002','Снятие','Отменен','Телефон ЮЛ','Город г.Аягоз Улица ЧУБАРТАУСКАЯ дом 11/'],
+  ['100006',account,'Установка','Отменен','Colocation','Город г.Семей Улица СПАРТАКА дом 5/кв.'],
+  ['100007','90000002','Снятие','Отменен','Телефон ЮЛ','Город г.Курчатов Улица Абая дом 60/кв.'],
+  ['100008','90000002','Замена','Отменен','LTE для бизнеса','Город г.Семей Улица ЧЕЛЮСКИНЦЕВ дом 9/']
+ ];
+ const columns=labels=>'<thead><tr>'+labels.map(label=>'<th>'+label+'</th>').join('')+'</tr></thead>';
+ const checkMark='<input type="checkbox" disabled aria-label="Уточнение СУИСТ">';
+ const orderTable=(customer=false,interactive=false)=>`<div class="crm-scroll"><table class="crm-order-table">${columns(customer?['Номер','Тип','Номер ЛС','Продуктовое предложение','Статус','Адрес','Уточнение СУИСТ','Дата создания','Создан','']:['ID','Лицевой счет','Клиент','Тип','Статус','Пакет','Адрес','Уточнение СУИСТ','Создан',''])}<tbody>${selectionRows.map(([id,ls,type,status,pkg,adr],index)=>`<tr>${customer?`<td>${id}</td><td>${type}</td><td>${ls}</td><td>${pkg}</td><td>${status}</td>`:`<td>${id}</td><td>${index===0&&interactive?button(ls,'data-next','crm-link'):demoBtn(ls,'crm-link')}</td><td>${client}</td><td>${type}</td><td>${status}</td><td>${pkg}</td>`}<td>${adr}</td><td>${checkMark}</td>${customer?'<td>30.11.2026</td>':''}<td>${user}</td><td>${demoBtn('❯',customer?'crm-square crm-blue':'crm-square','Открыть заказ')}</td></tr>`).join('')}</tbody></table></div>${pagination(' (1 – 8 из не менее чем 8 элем.)',true)}`;
+ const search=(customer=false)=>`<div class="crm-searchline ${customer?'crm-account-search':''}"><select aria-label="Критерий" tabindex="-1"><option>Номер заказа</option></select><input aria-label="Номер заказа" data-value-only readonly tabindex="-1">${customer?'':'<select aria-label="Критерий региона" tabindex="-1"><option>Филиал</option></select><select aria-label="Филиал" required tabindex="-1"><option value="">Выберите значение</option></select>'}${demoBtn('Поиск')}${demoBtn('Очистить')}</div>`;
+ const home=`<div class="crm-layout-line crm-home-top"><h3>Добро пожаловать!</h3>${demoBtn('Новая функциональность')}</div><div class="crm-home-motivation"><h3 class="crm-rule">Моя мотивация</h3>${tabs(['Схема 1','Схема 2'],'Схема 1')}<div class="crm-slab crm-home-grid"><div class="crm-home-stats"><label for="crm-month">Отчетный период</label><select id="crm-month" tabindex="-1"><option>НОЯБРЬ 2026</option></select><label>Ответственный</label><span>Нет данных для отображения</span><label>Балансовый план продаж</label><span>0</span><label>Балансовый факт продаж</label><span>0</span><label>Суммарный заработок за месяц</label><span>0</span><label>Итого к выплате (100%)</label><span>0</span><label>% исполнения плана</label><span>0</span><span></span><span>${demoBtn('Детализация','crm-primary')}</span><span></span><span>${demoBtn('Оспорить ▾','crm-blue')}</span></div><div class="crm-layout-line"><div class="crm-chart" style="flex:1"><small>${[0,10,20,30,40,50,60].map(n=>'<span>'+n+'</span>').join('')}</small></div><p class="crm-legend">🟦 План<br>🟩 Факт</p></div></div></div>`;
+ const orders=`<div class="crm-order-search"><h2 class="crm-rule">Поиск</h2>${search()}<div style="margin-top:4px" class="crm-muted">Все пользователи <span class="crm-switch" aria-hidden="true"></span></div></div><div style="border-top:1px solid #dadada;padding-top:12px">${orderTable(false,true)}</div>`;
+ const accountTabNames=['Контракты','Лицевые с…','Финансов…','Документы','Адреса ко…','Контакты','Документ…','Запросы к…','Уточнения…','Продуктов…'];
+ const accountView=open=>`<div class="crm-client"><span class="crm-client-back crm-link" aria-hidden="true">‹</span><h3>${client}</h3><p><strong>${client} 12</strong></p><p class="crm-muted">БИН/ИИН: 000000000001</p><p><strong>Дополнительная информация</strong></p><div class="crm-client-actions">${demoBtn('Потенциальный')}${demoBtn('История　☰')}</div></div>
+  <div class="crm-tabs">${accountTabNames.map(name=>`<span ${name==='Лицевые с…'?('data-account-tab'+(open?'':' class="crm-current"')):''}>${name}</span>`).join('')}${button('Заказы','data-account-orders',open?'crm-current':'')}</div>
+  <div class="crm-slab"><div data-account-summary ${open?'hidden':''}><div class="crm-account-empty"></div>${tabs(['НДС','Доп. информа…','Адреса','История','История по оп…','Характеристики','ЭЛД','Адреса комму…','Резервные но…','Коммуникации','Кураторы'],'НДС')}<div class="crm-account-pane">Выберите строку</div></div>
+  <div data-account-order-list ${open?'':'hidden'}>${tabs(['Заказы','Комплексные заказы','Оборудование'],'Заказы')}<div class="crm-layout-line" style="padding:11px 3px 17px">${search(true)}${open?button('Новый заказ ❯','data-open="offer"','crm-primary'):button('Новый заказ ❯','data-next','crm-primary')}</div>${orderTable(true)}</div></div>`;
+ const addressDialog=`<dialog class="crm-address-dialog crm-light" data-dialog="address" aria-label="Новый адрес">${panelTitle('Новый адрес')}<div class="crm-dialog-body">
+  ${row('branchCatalog','Филиал','<select id="crm-branchCatalog" class="crm-short" tabindex="-1"><option>Семипалатинск</option></select>')}
+  ${row('branch','Подразделение филиала',choose('branch',['Абайский район','Аягозский район','Бескарагайский район','Урджарский район','г.Курчатов','г.Семей','район Жанасемей','район Маканшы'],'id="crm-branch" class="crm-short"'))}
+  ${row('district','Район',choose('district',['Область Абай - г.Семей'],'id="crm-district"'))}
+  ${row('townType','Населенный пункт',`<div class="crm-fields-line">${choose('townType',['Село','Все типы','Город'],'id="crm-townType" aria-label="Тип населённого пункта"')}${choose('town',['г.Семей'],'aria-label="Населенный пункт"')}</div>`)}
+  ${row('streetType','Тип улицы',`<div class="crm-fields-line">${choose('streetType',['Улица','Проспект','Переулок'],'id="crm-streetType"')}${choose('street',['1 АВТОДРОМНАЯ','1 ВОДНАЯ','1 ДАЧИ','1 ДЕКАБРЯ','1 ЖОЛОМАНОВКА'],'aria-label="Улица"')}</div>`)}
+  ${row('tariff','Населенный пункт для тарификации','<input id="crm-tariff" class="crm-short" name="tariff" readonly>')}
+  ${row('house','Дом','<div class="crm-fields-line crm-short"><input id="crm-house" name="house" inputmode="numeric" placeholder="от 1 до 9999"><span>/</span><input aria-label="Корпус" data-value-only readonly tabindex="-1"></div>')}
+  ${row('flat','Квартира','<div class="crm-fields-line crm-short"><input id="crm-flat" name="flat" type="number" min="0" value="0"><span>/</span><input aria-label="Дополнение к квартире" data-value-only readonly tabindex="-1"></div>')}
+  ${feedback}<div class="crm-actions">${button('ОК','data-address-confirm','crm-primary')}${button('Отмена','data-close')}</div></div></dialog>`;
+ const offerDialog=`<dialog data-dialog="offer" class="crm-offer-dialog" aria-label="Выберите продуктовое предложение">${panelTitle('Выберите продуктовое предложение','<strong style="margin-left:auto">Ваш канал продаж: <span style="color:#1212af">ЦКП B2B</span></strong>')}
+  <div class="crm-dialog-body"><h3>Лицевой счет</h3><select aria-label="Лицевой счет" style="width:90%;margin:6px 0 10px" tabindex="-1"><option>${account} - ${client} (Семипалатинск)</option></select><h3>Адрес подключения</h3><div class="crm-fields-line" style="max-width:95%;margin:6px 0 19px"><input name="connection" aria-label="Адрес подключения" readonly>${button('...','data-open="address" aria-label="Выбрать адрес подключения"')}</div>
+  <div class="crm-tabs"><span class="crm-current" data-recommend>Рекомендации</span><span>Пакетные предложения</span>${button('Простые предложения','data-simple')}</div>
+  <div data-recommend-content class="crm-slab" style="min-height:100px"></div><div data-catalog class="crm-slab" hidden><div class="crm-catalog-search"><span>Стандартный</span><input placeholder="Введите название предложения для поиска" aria-label="Поиск предложения" data-value-only readonly tabindex="-1">${demoBtn('Поиск')}${demoBtn('Очистить')}</div>
+  <div class="crm-scroll"><table class="crm-offer-table">${columns(['Продуктовое предложение','Срок действия',''])}<tbody>${products.map((name,index)=>`<tr class="crm-table-row" data-product-row><td>${button(name,`data-offer="${index}" aria-pressed="false"`,'crm-link')}</td><td>Неконтрактный</td><td><button type="button" class="crm-blue" disabled>Проверка ТВ</button></td></tr>`).join('')}</tbody></table></div>${pagination(' (1 – 6 из не менее чем 6 элем.)',true)}${feedback}
+  <div class="crm-actions">${button('Перейти к заказу','data-proposal disabled','crm-primary')}</div></div></div></dialog>`;
+ const reviewDialog=`<dialog data-dialog="review" class="crm-review-dialog crm-light" aria-label="Предварительный просмотр заказа">${panelTitle('Предварительный просмотр заказа')}<div class="crm-dialog-body">
+  <div class="crm-scroll"><table>${columns(['','Наименование','Миним. кол-во','Макс. кол-во'])}<tbody><tr class="crm-review-row crm-table-row" data-product-row><td>${demoBtn('▸','crm-quiet','Развернуть позицию')}</td><td>${button('1001_'+product,'data-variant-select aria-pressed="false"','crm-link')}</td><td>1</td><td>1</td></tr></tbody></table></div>${feedback}
+  <div class="crm-actions">${demoBtn('ОК')}${button('Далее　❯','data-variant')}</div></div></dialog>`;
+ const detailsTabs=['Основная информация','Дополнительные сервисы','Оборудование','Единовременные','Скидки','Этапы','Уточнения данных','Файлы','Подписанные документы'];
+ const customerColumn=`<div class="crm-column">
+  ${row('account','Лицевой счет',`<input id="crm-account" disabled value="${account}">`)}
+  ${row('payer','Плательщик',`<input id="crm-payer" disabled value="${account}">`)}
+  ${row('orderAddress','Текущий адрес','<input id="crm-orderAddress" name="orderAddress" disabled>')}
+  ${row('newAddress','Новый адрес',`<div><input id="crm-newAddress" name="newAddress" disabled>${demoBtn('...','crm-square','Изменить адрес')}</div>`)}
+  ${row('contact','Контактный телефон <span style="color:#c62a25">*</span>',`<div class="crm-fields-line"><input id="crm-contact" name="contact" disabled>${button('♟+','data-open="contact" aria-label="Контактный телефон" title="Контактный телефон"','crm-primary crm-square')}</div>`)}
+  ${row('email','Контактный email','<input id="crm-email" type="email" data-value-only readonly tabindex="-1">')}
+ </div>`;
+ const calendar=`<div class="crm-calendar" role="dialog" aria-label="Выбрать дату" data-calendar hidden><div class="crm-calendar-head">${button('❮','data-calendar-month="-1" aria-label="Предыдущий месяц"')}<span data-calendar-title></span>${button('❯','data-calendar-month="1" aria-label="Следующий месяц"')}</div><div class="crm-calendar-grid" data-calendar-grid></div>${button('Сегодня','data-calendar-day="30.11.26"','crm-calendar-today')}</div>`;
+ const installmentColumn=`<div class="crm-column">
+  ${row('salesChannel','Канал подачи заявки',choices('salesChannel',[['b2b','ЦКП B2B']],'id="crm-salesChannel" tabindex="-1"'))}
+  ${row('installConditions','Условия прохождения',choices('installConditions',[['auto','Автоматически']],'id="crm-installConditions" disabled'))}
+  ${row('date','Дата инсталляции',`<div class="crm-fields-line"><div class="crm-calendar-anchor"><input id="crm-date" name="date" inputmode="numeric" placeholder="dd.mm.yy" autocomplete="off">${button('▦','data-calendar-toggle aria-label="Выбрать дату" aria-expanded="false"','crm-quiet')}${calendar}</div>${demoBtn('◷','crm-square crm-primary','Изменение ДЯМ в СУИСТ')}</div>`)}
+  ${row('time','Время инсталляции',choices('time',[['До обеда','До обеда'],['После обеда','После обеда']],'id="crm-time"'))}
+  ${['Сверхпостроечные','Технологический','Абонент в ПСС','Самостоятельная настройка','Доставка курьером'].map((label,index)=>row('extra'+index,label,`<input id="crm-extra${index}" type="checkbox" disabled>`)).join('')}
+ </div>`;
+ const dealerColumn=`<div class="crm-column">
+  ${row('visit','Выезд инсталлятора',choose('visit',['Требуется','Не требуется'],'id="crm-visit"'))}
+  ${row('reason','Причина создания заказа',choose('reason',['Клиентский заказ','Дебиторская задолженность'],'id="crm-reason"'))}
+  ${row('dealer','Инсталляция дилером',`<div class="crm-fields-line"><input id="crm-dealer" name="dealer" disabled>${button('...','data-open="dealer" aria-label="Выбрать дилера"','crm-primary')}</div>`)}
+  ${row('seller','Кто продал',`<div class="crm-fields-line"><input id="crm-seller" disabled value="${user}">${demoBtn('...','crm-primary','Кто продал')}</div>`)}
+  ${row('comment','Комментарии','<textarea id="crm-comment" style="min-height:65px" readonly tabindex="-1"></textarea>')}
+  ${row('closing','Комментарии при закрытии',`<div class="crm-fields-line" style="align-items:start"><textarea id="crm-closing" disabled></textarea>${demoBtn('✔','crm-square crm-primary','Сохранить комментарий при закрытии')}</div>`)}
+ </div>`;
+ const positionItems=`<div class="crm-positions"><div class="crm-rule"><h2><span class="crm-toggle">◢</span>Позиции заказа</h2></div><div class="crm-actions">${demoBtn('Добавить')}</div><div class="crm-scroll"><table>${columns(['№','Тип','Номер продукта','','Наименование','Продуктовое предложение','Кол-во',''])}<tbody><tr>
+ <td>1</td><td><b class="crm-icon">У</b></td><td style="min-width:145px">${disabledField()}</td><td><div class="crm-position-menu">${demoBtn('▴','crm-primary','Автоматическое получение номера')}${demoBtn('☰','crm-blue','Выбор номера')}${demoBtn('◇','','Выбор номера')}${demoBtn('↥','','Связать с базовой подпиской')}${demoBtn('▣','crm-primary','Статус активации IP TV')}</div></td><td>1001_${product}</td><td>${demoBtn(product+'　⌄','crm-link','Продуктовое предложение')}</td><td style="min-width:84px"><input type="number" value="1" disabled aria-label="Количество"></td><td>${demoBtn('Характеристики')}${demoBtn('Удалить')}</td></tr></tbody></table></div>${pagination()}</div>`;
+ const dealerRows=[['DEMO_FIRST','Учебный','Первый'],['DEMO_PARTNER','Учебный','Партнёр'],['DEMO_THIRD','Учебный','Третий']];
+ const dealerDialog=`<dialog data-dialog="dealer" class="crm-dealer-dialog crm-light" aria-label="Выбор пользователя - дилера">${panelTitle('Выбор пользователя - дилера')}<div class="crm-dialog-body">
+ <div class="crm-fields-line crm-rule"><input name="dealerSearch" aria-label="Введите ФИО дилера" placeholder="Введите ФИО дилера">${button('Поиск','data-search-dealer')}${button('Очистить','data-clear-dealer')}</div>
+ <div class="crm-scroll"><table>${columns(['Выбор','Логин','Имя','Фамилия'])}<tbody>${dealerRows.map(([login,name,last])=>`<tr class="crm-table-row" data-radio-row><td><input type="radio" name="dealerOption" value="${name} ${last}" aria-label="${name} ${last}"></td><td>${login}</td><td>${name}</td><td>${last}</td></tr>`).join('')}<tr data-no-dealer hidden><td colspan="4">Нет данных для отображения.</td></tr></tbody></table></div>${pagination(' (1 – 3 из не менее чем 3 элем.)',true)}${feedback}
+ <div class="crm-actions">${button('ОК','data-choose="dealer"')}${button('Отмена','data-close')}</div></div></dialog>`;
+ const contactRows=[['1-й Руководитель','Руководитель Учебный','director-1'],['1-й Руководитель','Контакт Учебный','director-2'],['Системный','Системный контакт','system'],['Не определено','Дополнительный контакт','other'],['1-й Руководитель','Учебный Руководитель','director-3']];
+ const phone=index=>'70000000'+String(index+1).padStart(2,'0');
+ const contactDialog=`<dialog data-dialog="contact" class="crm-contact-dialog crm-light" aria-label="Выбор контакта">${panelTitle('Выбор контакта')}<div class="crm-dialog-body">
+ <div class="crm-actions" style="margin:0 0 14px">${demoBtn('Добавить','crm-primary')}</div><div class="crm-scroll crm-modal-results"><table>${columns(['Выбор','Связь','ФИО','Тип контакта','Контакт'])}<tbody>${contactRows.map(([role,name,id],i)=>`<tr class="crm-table-row" data-radio-row><td><input type="radio" name="contactOption" value="${id}" aria-label="${role} — ${name}"></td><td>${role}</td><td>${name}</td><td>Мобильный</td><td>${phone(i)}</td></tr>`).join('')}</tbody></table></div>${pagination('из 2 (1 – 5 из 9 элем.)',true)}${feedback}
+ <div class="crm-actions">${button('ОК','data-choose="contact"','crm-primary')}${button('Отмена','data-close')}</div></div></dialog>`;
+ const details=`<div class="crm-layout-line crm-order-title"><div class="crm-fields-line">${demoBtn('❮ Назад')}<strong>${client}</strong></div><div class="crm-inline-actions">${button('✔ Передать в обработку','data-process aria-label="Передать в обработку"','crm-primary')}${demoBtn('⊗ Отменить','crm-red','Отменить')}${demoBtn('⊗ Получить пакет (отладка)','crm-blue','Получить пакет (отладка)')}</div></div>
+ <div class="crm-scroll"><div class="crm-order-meta"><h2>Заказ №:<br>100001</h2><strong>Тип заказа:<br>Установка<br>Статус заказа:<br>Новый</strong><dl class="crm-info"><dt>Текущее продуктовое предложение</dt><dd style="color:#478e50">Нет</dd></dl><dl class="crm-info"><dt>Новое продуктовое предложение</dt><dd>${product}</dd></dl></div></div>
+ ${tabs(detailsTabs,'Основная информация')}<div class="crm-form-block"><div class="crm-layout-line crm-form-header"><h2><span class="crm-toggle">◢</span>Информация о клиенте</h2>${demoBtn('❯ Сохранить','','Сохранить')}</div>
+ <div class="crm-columns">${customerColumn}${installmentColumn}${dealerColumn}</div>${positionItems}</div>${dealerDialog}${contactDialog}`;
+ const screens={home,orders,account:accountView(false),offer:accountView(true)+offerDialog+addressDialog,review:accountView(true)+offerDialog+addressDialog+reviewDialog,details};
  if(!Object.hasOwn(screens,screen))return false;
+ const navItems=[
+  ['Главная','M1 11 12 1l11 10-2 2-9-8-9 8zm4 1 7-6 7 6v10h-5v-7h-4v7H5z'],
+  ['Физ.лица','M12 1a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 11h4l4 5 4-5h4v12H4z'],
+  ['Юр.лица','M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6M4 6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5m16 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M7 12h10v9H7zM1 13h5v7H1zm17 0h5v7h-5z'],
+  ['Заказы','M5 1h16v21H5v-3H2v-2h3v-3H2v-2h3V9H2V7h3zm2 2v17h12V3zM8 4h10v15H8z'],
+  ['Сделки','M1 1h6v6H1zm8 0h6v6H9zm8 0h6v6h-6zM1 9h6v6H1zm8 0h6v6H9zm8 0h6v6h-6zM1 17h6v6H1zm8 0h6v6H9zm8 0h6v6h-6z'],
+  ['База знаний','M6 1h12v7l-6 5-6-5zM3 9h4l5 6 5-6h4v14H3z']
+ ];
+ const icon=path=>`<svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+ const navigation=navItems.map(([label,path],i)=>{
+  const text=`${icon(path)}${label}${i===4?'<b class="crm-badge">0</b>':''}`;
+  const active=(screen==='home'?i===0:i===3)?'crm-current':'';
+  return screen==='home'&&i===3?button(text,'data-next aria-label="Заказы"'):demoBtn(text,active,label);
+ }).join('');
  const panel=document.createElement('section');
  panel.className='crm-work';
- panel.innerHTML=style+`<header><strong>CRM 2.0 · Учебная среда</strong><nav aria-label="Разделы CRM"><span class="${screen==='home'?'crm-active':''}">Главная</span><span>Физ.лица</span><span>Юр.лица</span>${screen==='home'?'<button type="button" data-next>Заказы</button>':'<span class="crm-active">Заказы</span>'}<span>Сделки</span><span>База знаний</span></nav></header><div class="crm-content">${screens[screen]}</div>`;
+ panel.innerHTML=style+`<header><nav aria-label="Разделы CRM">${navigation}</nav><div class="crm-header-right">${demoBtn(icon('M12 2a2 2 0 0 1 2 2c4 1 5 4 5 9l2 4v2H3v-2l2-4c0-5 1-8 5-9a2 2 0 0 1 2-2m-3 18h6a3 3 0 0 1-6 0'),'crm-quiet','Уведомления')}${demoBtn(user+' ▾','crm-quiet','Меню пользователя')}</div></header><div class="crm-content">${screens[screen]}</div>`;
  parent.append(panel);
+ const editor=!!parent.closest('[inert]');
  const find=selector=>panel.querySelector(selector);
  const field=name=>find('[name="'+name+'"]');
  const value=name=>field(name)?.value||'';
- if(screen==='details')field('orderAddress').value=typeof address==='string'?address.slice(0,120):'';
  const checked=name=>find('[name="'+name+'"]:checked');
- const setHint=selector=>{panel.querySelector('[data-hint]')?.removeAttribute('data-hint');if(learn)find(selector)?.setAttribute('data-hint','');};
- const addressFields=[
-  ['branch',v=>v==='г.Семей','Выберите подразделение «г.Семей».'],
-  ['district',Boolean,'Выберите район.'],
-  ['townType',v=>v==='Город','Выберите тип населённого пункта «Город».'],
-  ['town',Boolean,'Укажите населённый пункт.'],
-  ['streetType',v=>v==='Улица','Выберите тип «Улица».'],
-  ['street',Boolean,'Укажите улицу.'],
-  ['house',v=>/^\d{1,4}$/.test(v)&&Number(v)>0,'Введите номер дома от 1 до 9999.']
- ];
- const updateAddress=()=>{
-  let enabled=true;
-  const firstInvalid=addressFields.findIndex(([name,valid])=>!valid(value(name)));
-  addressFields.forEach(([name,valid])=>{field(name).disabled=!enabled;enabled=enabled&&valid(value(name));});
-  field('tariff').value=value('town')&&firstInvalid!==0?'Семей (ГТС)':'';
-  setHint(firstInvalid<0?'[data-address-confirm]':'[name="'+addressFields[firstInvalid][0]+'"]');
+ const findDialog=name=>find('[data-dialog="'+name+'"]');
+ const showDialog=name=>{
+  const dialog=findDialog(name);
+  if(!dialog||dialog.open)return;
+  if(editor||typeof dialog.showModal!=='function'){
+   dialog.classList.add('crm-editor-modal');
+   dialog.setAttribute('open','');
+  }else dialog.showModal();
  };
+ const setHint=selector=>{
+  panel.querySelector('[data-hint]')?.removeAttribute('data-hint');
+  if(learn)find(selector)?.setAttribute('data-hint','');
+ };
+ const addressFields=[
+  ['branch',value=>value==='г.Семей','Выберите подразделение «г.Семей».'],
+  ['district',Boolean,'Выберите район.'],
+  ['townType',value=>value==='Город','Выберите тип населённого пункта «Город».'],
+  ['town',Boolean,'Укажите населённый пункт.'],
+  ['streetType',value=>value==='Улица','Выберите тип «Улица».'],
+  ['street',Boolean,'Укажите улицу.'],
+  ['house',value=>/^\d{1,4}$/.test(value)&&Number(value)>0,'Введите номер дома от 1 до 9999.']
+ ];
+ const showError=(message,dialog)=>{
+  const feedback=dialog?.querySelector('[data-feedback]');
+  if(feedback)feedback.textContent=learn?message:'Неверное действие. Попробуйте ещё раз.';
+  wrong(message);
+ };
+ const updateAddress=()=>{
+  const first=addressFields.findIndex(([name,valid])=>!valid(value(name)));
+  field('tariff').value=value('town')?'Семей (ГТС)':'';
+  setHint(first<0?'[data-address-confirm]':'[name="'+addressFields[first][0]+'"]');
+ };
+ const openCatalog=()=>{
+  find('[data-catalog]').hidden=false;
+  find('[data-recommend-content]').hidden=true;
+  find('[data-recommend]').classList.remove('crm-current');
+  find('[data-simple]').classList.add('crm-current');
+  setHint('[data-open="address"]');
+ };
+ let selectedOffer=-1;
+ let variantSelected=false;
  let contactType='';
+ let calendarMonth=10;
+ const changeCalendar=increment=>{
+  calendarMonth=Math.max(10,Math.min(24,calendarMonth+increment));
+  const month=new Date(2026,calendarMonth,1);
+  find('[data-calendar-title]').textContent=month.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}).replace(' г.','');
+  const offset=(month.getDay()+6)%7;
+  const days=new Date(2026,calendarMonth+1,0).getDate();
+  const monthLabel=String(month.getMonth()+1).padStart(2,'0');
+  const yearLabel=String(month.getFullYear()).slice(-2);
+  const headings=['П','В','С','Ч','П','С','В'].map(day=>'<span>'+day+'</span>').join('');
+  const buttons=Array.from({length:days},(_,index)=>{
+   const day=index+1;
+   const dayValue=String(day).padStart(2,'0')+'.'+monthLabel+'.'+yearLabel;
+   const attrs='data-calendar-day="'+dayValue+'" aria-label="'+dayValue+'"';
+   return button(day,attrs+(calendarMonth===10?(day<30?' disabled':' aria-current="date"'):''));
+  }).join('');
+  find('[data-calendar-grid]').innerHTML=headings+'<span></span>'.repeat(offset)+buttons;
+  find('[data-calendar-month="-1"]').disabled=calendarMonth===10;
+  find('[data-calendar-month="1"]').disabled=calendarMonth===24;
+ };
+ const toggleCalendar=open=>{
+  const calendar=find('[data-calendar]');
+  calendar.hidden=!open;
+  find('[data-calendar-toggle]').setAttribute('aria-expanded',String(open));
+  if(open){
+   changeCalendar(0);
+   calendar.classList.toggle('crm-calendar-up',find('[data-calendar-toggle]').getBoundingClientRect().bottom>window.innerHeight-315);
+  }
+ };
  if(screen==='home'||screen==='orders')setHint('[data-next]');
  if(screen==='account')setHint('[data-account-orders]');
- if(screen==='offer')setHint('[data-simple]');
- if(screen==='review')setHint('[name="variant"]');
+ if(screen==='offer'){
+  showDialog('offer');
+  setHint('[data-simple]');
+ }
+ if(screen==='review'){
+  showDialog('offer');
+  openCatalog();
+  selectedOffer=0;
+  field('connection').value=address;
+  find('[data-offer="0"]').setAttribute('aria-pressed','true');
+  find('[data-proposal]').disabled=false;
+  showDialog('review');
+  setHint('[data-variant-select]');
+ }
+ if(screen==='details'){
+  field('orderAddress').value=field('newAddress').value=typeof address==='string'?address.slice(0,120):'';
+  setHint('[name="date"]');
+ }
  panel.addEventListener('change',event=>{
-  const changed=event.target.name;
-  if(event.target.closest('[data-dialog="address"]')){
-   const i=addressFields.findIndex(([name])=>name===changed);
-   if(i>=0&&changed!=='house')for(const [name] of addressFields.slice(i+1))field(name).value='';
-   updateAddress();
+  if(!event.target.closest('[data-dialog="address"]'))return;
+  const i=addressFields.findIndex(([name])=>name===event.target.name);
+  if(i>=0&&event.target.name!=='house')for(const [name] of addressFields.slice(i+1))field(name).value='';
+  updateAddress();
+ });
+ panel.addEventListener('keydown',event=>{
+  if(screen!=='details')return;
+  if(event.target===field('date')&&event.key==='ArrowDown'){
+   event.preventDefault();
+   toggleCalendar(true);
+  }else if(event.key==='Escape'&&!find('[data-calendar]').hidden){
+   toggleCalendar(false);
+   field('date').focus();
   }
-  if(changed==='offer'){find('[data-proposal]').disabled=false;setHint('[data-proposal]');}
-  if(changed==='variant'){find('[data-variant]').disabled=false;setHint('[data-variant]');}
  });
  panel.addEventListener('click',event=>{
-  const button=event.target.closest('button');
-  if(!button||!panel.contains(button)||button.disabled)return;
-  const data=button.dataset;
-  const dialog=button.closest('dialog');
-  const feedback=dialog?.querySelector('[data-feedback]');
-  const showError=message=>{
-   if(feedback)feedback.textContent=learn?message:'Неверное действие. Попробуйте ещё раз.';
-   wrong(message);
-  };
+  const target=event.target;
+  if(screen==='details'&&!target.closest('.crm-calendar-anchor'))toggleCalendar(false);
+  const radio=target.closest('[data-radio-row]')?.querySelector('input[type="radio"]');
+  if(radio)radio.checked=true;
+  const control=target.closest('button')||target.closest('[data-product-row]')?.querySelector('[data-offer],[data-variant-select]');
+  if(!control||!panel.contains(control)||control.disabled||control.getAttribute('aria-disabled')==='true')return;
+  const data=control.dataset;
+  const dialog=control.closest('dialog');
   if('next' in data){next();return;}
   if('close' in data){dialog.close();return;}
   if('accountOrders' in data){
    find('[data-account-summary]').hidden=true;
    find('[data-account-order-list]').hidden=false;
-   find('[data-account-tab]').classList.remove('crm-active');
-   button.classList.add('crm-active');
+   find('[data-account-tab]').classList.remove('crm-current');
+   control.classList.add('crm-current');
    setHint('[data-next]');
    return;
   }
-  if('simple' in data){
-   find('[data-catalog]').hidden=false;
-   find('[data-recommend]').classList.remove('crm-active');
-   button.classList.add('crm-active');
-   find('[data-open="address"]').disabled=false;
-   setHint('[data-open="address"]');
-   return;
-  }
+  if('simple' in data){openCatalog();return;}
   if('open' in data){
-   find('[data-dialog="'+data.open+'"]').showModal();
+   showDialog(data.open);
    if(data.open==='address')updateAddress();
    return;
   }
   if('addressConfirm' in data){
    const missing=addressFields.find(([name,valid])=>!valid(value(name)));
-   if(missing){showError(missing[2]);return;}
-   feedback.textContent='';
-   field('connection').value=`г.Семей, ул. ${value('street')}, д. ${value('house')}`;
-   panel.querySelectorAll('[name="offer"]').forEach(input=>{input.disabled=false;});
-   dialog.close();setHint('[name="offer"][value="top"]');return;
+   if(missing){showError(missing[2],dialog);return;}
+   dialog.querySelector('[data-feedback]').textContent='';
+   const flat=Number(value('flat'))>0?'кв. '+value('flat'):'кв. /';
+   field('connection').value=`Город г.Семей Улица ${value('street')} дом ${value('house')}/ ${flat}`;
+   dialog.close();
+   setHint('[data-offer="0"]');
+   return;
+  }
+  if('offer' in data){
+   if(!value('connection')){showError('Сначала укажите адрес подключения.',dialog);return;}
+   find('[data-offer][aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+   control.setAttribute('aria-pressed','true');
+   selectedOffer=Number(data.offer);
+   find('[data-proposal]').disabled=false;
+   setHint('[data-proposal]');
+   return;
   }
   if('proposal' in data){
-   if(checked('offer')?.value!=='top'){wrong('Выберите верхнее продуктовое предложение.');return;}
+   if(selectedOffer!==0){showError('Выберите верхнее продуктовое предложение.',dialog);return;}
+   if(screen==='review')showDialog('review');
+   else next(value('connection'));
+   return;
+  }
+  if('variantSelect' in data){
+   variantSelected=true;
+   control.setAttribute('aria-pressed','true');
+   setHint('[data-variant]');
+   return;
+  }
+  if('variant' in data){
+   if(!variantSelected){showError('Выберите строку предложения.',dialog);return;}
    next(value('connection'));return;
   }
-  if('variant' in data){next();return;}
-  if('searchDealer' in data){
+  if('calendarToggle' in data){toggleCalendar(find('[data-calendar]').hidden);return;}
+  if('calendarMonth' in data){changeCalendar(Number(data.calendarMonth));return;}
+  if('calendarDay' in data){field('date').value=data.calendarDay;toggleCalendar(false);field('date').focus();setHint('[name="time"]');return;}
+  if('searchDealer' in data||'clearDealer' in data){
+   if('clearDealer' in data)field('dealerSearch').value='';
    const term=value('dealerSearch').trim().toLowerCase();
-   dialog.querySelectorAll('tbody tr').forEach(row=>{row.hidden=!row.textContent.toLowerCase().includes(term);});
+   const rows=[...dialog.querySelectorAll('[data-radio-row]')];
+   rows.forEach(row=>{
+    row.hidden=!row.textContent.toLowerCase().includes(term);
+    if(row.hidden)row.querySelector('input').checked=false;
+   });
+   find('[data-no-dealer]').hidden=rows.some(row=>!row.hidden);
    return;
   }
   if('choose' in data){
    if(data.choose==='dealer'){
-    if(!checked('dealerOption')){showError('Выберите дилера.');return;}
+    if(!checked('dealerOption')){showError('Выберите дилера.',dialog);return;}
     field('dealer').value=checked('dealerOption').value;
    }else{
-    if(!checked('contactOption')){showError('Выберите контакт.');return;}
+    if(!checked('contactOption')){showError('Выберите контакт.',dialog);return;}
     contactType=checked('contactOption').value;
-    field('contact').value=contactType==='director'?'+7 (000) 000-00-01':'+7 (000) 000-00-02';
+    field('contact').value=phone(contactRows.findIndex(([, ,key])=>key===contactType));
    }
-   feedback.textContent='';
+   dialog.querySelector('[data-feedback]').textContent='';
    dialog.close();return;
   }
   if('process' in data){
-   const date=value('date').trim();
    const checks=[
-    [date==='2026-12-10','Укажите дату инсталляции 10.12.2026.'],
+    [/^10\.12\.(?:20)?26$/.test(value('date').trim()),'Укажите дату инсталляции 10.12.2026.'],
     [value('time')==='До обеда','Выберите время «До обеда».'],
     [value('visit')==='Требуется','Укажите, что выезд инсталлятора требуется.'],
     [value('reason')==='Клиентский заказ','Выберите причину «Клиентский заказ».'],
     [value('dealer'),'Выберите любого дилера из учебного списка.'],
-    [contactType==='director','Выберите контакт «1-й Руководитель».']
+    [contactType.startsWith('director-'),'Выберите контакт «1-й Руководитель».']
    ];
    const failed=checks.find(([valid])=>!valid);
-   if(failed){wrong(failed[1]);return;}
+   if(failed){showError(failed[1]);return;}
    next();
   }
  });
