@@ -228,7 +228,9 @@ function renderInspector(){
  if(n.template==='section-end')content='<p class="small">Раздел: '+h(M.sectionTitle(p,n))+'</p>'+textarea('Текст завершения раздела','body',n.body);
  if(n.template==='crm')content='<p class="small">Откройте предпросмотр, чтобы поработать с полями и окнами CRM.</p>';
  if(n.type==='message'&&!['sections','section-end','crm'].includes(n.template)){
-  if(n.template==='guide')content+='<p class="small">Каждая строка — «Название|Пояснение» для одного пункта инструкции.</p>';
+  if(n.template==='guide')content+=n.guideVariant==='crm'
+   ?'<p class="small">Иллюстрации и основные пояснения добавляются автоматически. Для дополнительного пояснения введите строку «Название|Пояснение».</p>'
+   :'<p class="small">Каждая строка — «Название|Пояснение» для одного пункта инструкции.</p>';
   content+=textarea('Текст страницы','body',n.body)+input('Подпись кнопки','button',n.button);
  }
  if(n.type==='end')content=textarea('Текст завершения','body',n.body);

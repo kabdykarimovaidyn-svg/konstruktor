@@ -64,6 +64,22 @@ assert.deepEqual(illustrationMarkers,[1,2,3,4,5,6,7,8,9]);
 const legendTitles=all('strong').map(e=>e.textContent);
 assert.deepEqual(legendTitles,['Прогресс','Счётчик ошибок','Задание','Поле ввода','Выпадающий список','Активная область','Галочка','Сообщение об ошибке','Увеличить']);
 console.log('Номера на иллюстрации и пояснения следуют одному порядку сверху вниз.');
+require('../assets/js/author/crm-sample.js');
+const crmGuideCourse=ScenaModel.exportCourse(ScenaSamples.createCRM(),'guided');
+const crmGuideStep=crmGuideCourse.steps.find(step=>step.template==='guide');
+crmGuideStep.body='Поля и окна|Вводите только учебные данные.';
+crmGuideStep.button='К выбору раздела'; // Existing projects still use this label.
+const crmGuidePlayer=window.ScenaPlayer.run(crmGuideCourse,()=>bridge);
+click('Начать');
+assert.equal(crmGuidePlayer.getState().step,crmGuideStep.id);
+for(const cls of ['guide-marker','guide-number']){
+ assert.deepEqual(nodes.screen.all().filter(e=>e.className===cls).map(e=>Number(e.textContent)),[1,2,3,4,5,6,7]);
+}
+assert.ok(all('p').some(e=>e.textContent.includes('5 секунд')));
+assert.ok(all('p').some(e=>e.textContent==='Вводите только учебные данные.'));
+click('К выбору разделов');
+assert.equal(crmGuidePlayer.getState().step,crmGuideStep.next);
+assert.ok(all('button').some(e=>e.disabled&&e.children.some(child=>child.textContent==='Экзамен')));
 const coverPlayer=window.ScenaPlayer.run(guideCourse,()=>bridge);
 const coverLogo=all('img').find(e=>e.className==='business-logo');
 assert.ok(coverLogo.src.startsWith('data:image/svg+xml;base64,'));

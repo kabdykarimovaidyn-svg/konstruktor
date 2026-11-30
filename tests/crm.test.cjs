@@ -220,7 +220,7 @@ async function test(){
  ]);
  const guide = course.steps.find(step=>step.template==='guide');
  assert.equal(guide.guideVariant,'crm');
- assert.match(guide.body,/Задание над CRM/);
+ assert.equal(guide.button,'К выбору разделов');
  verifyDialogBounds();
  verifyAddressRules();
  verifyOrderRules();

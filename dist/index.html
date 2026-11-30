@@ -908,7 +908,8 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   if(!nav)return;
   const current=byId[state.step];
   const previewMenu=course.preview&&course.previewSectionMenu;
-  const canReturn=menu&&!sectionPreview&&!['intro','end'].includes(current.type)&&current.template!=='sections';
+  const crmGuide=current.template==='guide'&&current.guideVariant==='crm';
+  const canReturn=menu&&!sectionPreview&&!crmGuide&&!['intro','end'].includes(current.type)&&current.template!=='sections';
   nav.hidden=!learning||!(previewMenu||canReturn);
   nav.onclick=nav.hidden?null:previewMenu
    ?()=>window.parent?.postMessage({type:'scena-preview-sections',token:course.previewToken},'*')
@@ -1047,30 +1048,100 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   return nav;
  }
  function decorateOptions(step,parent){const positioned=step.options.some(o=>o.rect);if(positioned){parent.classList.add('positioned-options');}for(const o of step.options){const b=button(o.label,()=>o.wrong?wrong(o.error):go(o.next),parent,'choice-button');if(o.rect)overlay(b,o.rect);if(/^#[a-f0-9]{6}$/i.test(o.color||'')){b.style.background=o.color;b.style.borderColor=o.color;}if(/^#[a-f0-9]{6}$/i.test(o.textColor||''))b.style.color=o.textColor;if(Number(o.fontSize)>=10&&Number(o.fontSize)<=32)b.style.fontSize=o.fontSize+'px';b.style.borderRadius=o.rounded===false?'0':'6px';}}
+ function marker(element,number){
+  element.classList.add('guide-marked');
+  el('span',number,element,'guide-marker');
+  return element;
+ }
+ function renderCRMGuide(step,guide){
+  const oldBody=[
+  'Задание над CRM|Прочитайте задание и выполните указанные действия в интерфейсе. Строка остаётся видна, когда открывается окно.',
+  'Поля и окна|Нажимайте кнопки и строки таблиц, выбирайте значения из списков и вводите данные в поля. Подтверждайте выбор кнопкой «ОК» там, где этого требует задание.',
+  'Кнопки CRM|Для перехода используйте кнопку, указанную в задании, например «Перейти к заказу» или «Далее». Другие элементы видны, как в CRM, и могут быть недоступны в этом сценарии.',
+  'Подсказки и ошибки|В режиме обучения подсветка помогает найти нужный элемент. Если действие неверное, прочитайте сообщение, исправьте данные и попробуйте снова.',
+  'Разделы и повтор|Пройденный раздел можно открыть снова на странице выбора разделов кнопкой «Пройти заново».'
+ ].join('\n');
+  const body=step.body===oldBody?'':step.body;
+  const notes=new Map((body||'').split('\n').map(line=>{
+   const split=line.indexOf('|');
+   return split<0?[line.trim(),'']:[line.slice(0,split).trim(),line.slice(split+1).trim()];
+  }).filter(([title])=>title));
+  function panel(title){
+   const section=el('section',undefined,guide,'crm-guide-panel');
+   el('h3',title,section);
+   const layout=el('div',undefined,section,'guide-layout');
+   const demo=el('div',undefined,layout,'guide-demo crm-guide-demo');
+   demo.setAttribute('aria-hidden','true');
+   const list=el('div',undefined,layout,'guide-list');
+   return {demo,list};
+  }
+  function explain(list,num,previousTitle,title,description){
+   const item=el('div',undefined,list,'guide-item');
+   el('span',num,item,'guide-number');
+   const message=el('div',undefined,item);
+   el('strong',title,message);
+   el('p',description,message);
+   const extra=notes.get(previousTitle);
+   if(extra)el('p',extra,message,'crm-guide-extra');
+   notes.delete(previousTitle);
+  }
+  const flow=panel('Выбор режима и раздела');
+  el('div','Выберите раздел',flow.demo,'crm-guide-demo-header');
+  const modes=marker(el('div',undefined,flow.demo,'crm-guide-modes'),1);
+  if(learning||guided)el('span','Обучение',modes);
+  if(exam||guided)el('span','Экзамен',modes);
+  explain(flow.list,1,'',guided?'Выберите режим':'Режим прохождения',guided
+   ?'Начните с «Обучения». Когда пройдёте все разделы, на этом же экране станет доступен «Экзамен». В экзамене подсветки нет, ошибки влияют на результат.'
+   :exam?'В экзамене подсветки нет, ошибки влияют на результат.':'В обучении подсветка помогает найти нужные элементы, ошибки не влияют на оценку.');
+  marker(el('div','Создание заказа в CRM  →',flow.demo,'crm-guide-card'),2);
+  const repeated=el('div',undefined,flow.demo,'crm-guide-completed');
+  el('span','✓ Пройдено',repeated);
+  marker(el('span','↻ Пройти заново',repeated,'crm-guide-retry'),3);
+  explain(flow.list,2,'','Откройте карточку','Нажмите на доступную карточку раздела. Если разделов несколько, они открываются по порядку.');
+  explain(flow.list,3,'Разделы и повтор','Вернитесь к разделам','В обучении кнопка «Перейти к выбору разделов» находится в верхней панели. Незавершённый раздел начнётся сначала. Для пройденного раздела используйте кнопку со стрелкой «Пройти заново».');
+
+  const work=panel('Работа в учебной CRM');
+  const header=el('div',undefined,work.demo,'crm-guide-work-header');
+  el('span','Обучение · без оценки',header);
+  if(learning)el('span','Перейти к выбору разделов',header,'crm-guide-retry');
+  const progress=el('div',undefined,work.demo,'guide-progress crm-guide-progress');
+  for(let i=0;i<6;i++)el('i',undefined,progress,i<2?'complete':'');
+  const task=marker(el('div','Задание · Укажите адрес подключения',work.demo,'guide-task'),4);
+  el('div','Ошибка · Проверьте номер дома',task,'crm-guide-task-error');
+  const dialog=el('div',undefined,work.demo,'crm-guide-dialog');
+  el('div','Адрес подключения',dialog,'crm-guide-demo-header');
+  const fields=marker(el('div',undefined,dialog,'crm-guide-fields'),5);
+  el('div','Улица',fields);
+  el('div','Выбрать  ▾',fields,'guide-field');
+  el('div','Дом',fields);
+  el('div','Введите номер',fields,'guide-field');
+  marker(el('div','ОК',dialog,'crm-guide-confirm'),6);
+  marker(el('div','⛶ На весь экран',work.demo,'crm-guide-fullscreen'),7);
+  explain(work.list,4,'Задание над CRM','Читайте задание над экраном','Синяя шкала показывает прогресс. При ошибке строка задания на 5 секунд сменится красным сообщением. Прочитайте его, исправьте действие и попробуйте снова.');
+  explain(work.list,5,'Поля и окна','Заполняйте поля и списки','В поле введите данные, а в списке нажмите на стрелку и выберите строку. В обучении тонкая синяя обводка подсказывает, куда нажать.');
+  explain(work.list,6,'Кнопки CRM','Продолжайте внутри CRM','Подтвердите адрес кнопкой «ОК» внутри окна. Дальше нажимайте кнопку, названную в задании, например «Перейти к заказу» или «Далее».');
+  explain(work.list,7,'','Разверните экран при необходимости','Кнопка «На весь экран» находится внизу справа. Чтобы вернуться к обычному виду, нажмите «Свернуть».');
+  if(notes.size){
+   const extra=el('div',undefined,guide,'crm-guide-custom');
+   for(const [title,description] of notes){
+    el('strong',title,extra);
+    if(description)el('p',description,extra);
+   }
+  }
+ }
  function renderGuide(step,parent){
   const guide=el('section',undefined,parent,'learner-guide');
   el('h2',step.title||'Как проходить тренажёр',guide);
   if(learning)el('p',guided?'Ошибки объясняются без штрафов. Экзамен откроется после всех разделов обучения.':'Ошибки объясняются без штрафов. После завершения можно пройти обучение заново.',guide,'guide-note');
   if(exam)el('p',guided?'Экзамен проходит без подсказок. Для сдачи раздела нужно '+passingScore+' баллов. При провале можно повторить раздел или вернуться к обучению.':'Экзамен: без подсветки и подсказок. Ошибки влияют на оценку. Кнопки повторного прохождения нет.',guide,'guide-note');
   if(step.guideVariant==='crm'){
-   const notes=el('div',undefined,guide,'crm-guide-notes');
-   for(const line of (step.body||'').split('\n').map(text=>text.trim()).filter(Boolean)){
-    const separator=line.indexOf('|');
-    const item=el('section',undefined,notes,'crm-guide-note');
-    el('h3',separator<0?line:line.slice(0,separator),item);
-    if(separator>=0)el('p',line.slice(separator+1),item);
-   }
+   renderCRMGuide(step,guide);
    return;
   }
   el('p','Посмотрите, что означают элементы на экране.',guide,'guide-subtitle');
   const grid=el('div',undefined,guide,'guide-layout');
   const demo=el('div',undefined,grid,'guide-demo');
   demo.setAttribute('aria-hidden','true');
-  function marker(element,number){
-   element.classList.add('guide-marked');
-   el('span',number,element,'guide-marker');
-   return element;
-  }
   const progress=marker(el('div',undefined,demo,'guide-progress'),1);
   for(let i=0;i<6;i++)el('i',undefined,progress,i<3?'complete':'');
   const top=el('div',undefined,demo,'guide-demo-top');
@@ -1233,7 +1304,13 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   }
   if(s.type==='slide'){if(!s.background)el('p','Слайд не найден.',controls);button('Далее',()=>go(s.next),navigation(navSlot));return;}
   if(s.type==='message'){
-   if(s.template==='guide'){renderGuide(s,controls);}else if(s.template==='cards'){const cards=el('div',undefined,controls,'template-cards');(s.body||'').split('\n').filter(Boolean).forEach(t=>el('p',t,cards));}else if(s.template==='dialog'){(s.body||'').split('\n').filter(Boolean).forEach((t,i)=>el('p',t,controls,'dialog-bubble '+(i%2?'reply':'')));}else el('p',s.body||'',controls,'message');button(s.button||'Далее',()=>go(s.next),navigation(navSlot));return;
+   if(s.template==='guide'){
+    renderGuide(s,controls);
+    const label=s.guideVariant==='crm'&&s.button==='К выбору раздела'?'К выбору разделов':s.button;
+    button(label||'Далее',()=>go(s.next),navigation(navSlot));
+    return;
+   }
+   if(s.template==='cards'){const cards=el('div',undefined,controls,'template-cards');(s.body||'').split('\n').filter(Boolean).forEach(t=>el('p',t,cards));}else if(s.template==='dialog'){(s.body||'').split('\n').filter(Boolean).forEach((t,i)=>el('p',t,controls,'dialog-bubble '+(i%2?'reply':'')));}else el('p',s.body||'',controls,'message');button(s.button||'Далее',()=>go(s.next),navigation(navSlot));return;
   }
   if(s.type==='video'){
    stage.classList.add('video-stage');watchMedia(stage,viewport);stage.replaceChildren();const v=el('video',undefined,stage);v.controls=true;v.setAttribute('controlsList','nofullscreen');v.playsInline=true;v.preload='metadata';v.src=s.src;currentVideo=v;v.addEventListener('loadedmetadata',()=>{if(version!==generation)return;mediaRatio=v.videoWidth/v.videoHeight||16/9;requestFit();});
@@ -1365,11 +1442,29 @@ html{overflow:auto}body{overflow:auto}.task-banner{position:relative;align-items
 .guide-item strong{font-size:15px;color:var(--heading-color)}
 .guide-item p{margin:3px 0 0;line-height:1.45}
 .guide-note{margin:20px 0 0;font-size:12px;color:#51677e}
-.crm-guide-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:18px}
-.crm-guide-note{padding:12px 14px;border:1px solid #dbe5ef;border-left:3px solid var(--accent);border-radius:4px;background:#f8fbfe}
-.crm-guide-note h3{margin:0 0 5px;color:var(--heading-color);font-size:15px}
-.crm-guide-note p{margin:0;font-size:13px;line-height:1.5}
-
+.crm-guide-panel{margin-top:18px}
+.crm-guide-panel>h3{margin:0 0 9px;color:var(--heading-color);font-size:17px}
+.crm-guide-panel .guide-layout{gap:16px 22px;grid-template-columns:minmax(220px,.9fr) minmax(260px,1.1fr)}
+.crm-guide-demo{position:static;padding:12px 12px 12px 24px;font-size:12px}
+.crm-guide-demo-header{font-weight:700;color:#17456d;margin-bottom:8px}
+.crm-guide-modes,.crm-guide-work-header,.crm-guide-completed{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.crm-guide-modes span:not(.guide-marker),.crm-guide-retry,.crm-guide-fullscreen{border:1px solid #a9c4db;background:white;color:#17456d;border-radius:4px;padding:4px 8px}
+.crm-guide-modes span:first-child{background:#e6f1ff;border-color:#709ac2}
+.crm-guide-card{background:var(--accent);color:white;border-radius:4px;padding:8px 14px;margin:8px 0}
+.crm-guide-completed{padding:4px 7px;background:#edf6f1;color:#236346;border:1px solid #b2d1be;border-radius:4px;justify-content:space-between}
+.crm-guide-retry{padding-left:14px}
+.crm-guide-work-header{justify-content:space-between;margin-bottom:6px}
+.crm-guide-demo .crm-guide-progress{margin:6px 0!important}
+.crm-guide-demo .guide-task{padding:6px 12px;font-weight:600}
+.crm-guide-task-error{border-radius:3px;padding:4px 7px;margin-top:4px;color:#8d2922;background:#fff0ed;font-weight:400}
+.crm-guide-dialog{background:#fff;margin:7px 0;padding:7px 9px;border:1px solid #c9d9e9;border-radius:5px}
+.crm-guide-fields{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:center;padding-left:10px}
+.crm-guide-fields .guide-field{padding:4px 6px}
+.crm-guide-confirm{width:64px;text-align:center;background:#e6f1ff;border:1px solid #709ac2;color:#17456d;border-radius:4px;padding:4px;margin:8px 0 0 auto}
+.crm-guide-fullscreen{width:fit-content;margin-left:auto;padding-left:13px}
+.crm-guide-extra,.crm-guide-custom{color:#51677e}
+.crm-guide-custom{margin-top:14px}
+@media(max-width:650px){.crm-guide-panel .guide-layout{grid-template-columns:1fr}}
 @media(max-width:650px){.guide-layout{grid-template-columns:1fr}.guide-demo{position:static}.guide-list{gap:12px}}
 @media(prefers-reduced-motion:reduce){.guide-active{animation:none}}
 
@@ -2128,14 +2223,8 @@ function createCRM(){
  intro.body='Откройте лицевой счёт, выберите предложение и заполните параметры инсталляции в учебной CRM.';
  const guide=model.guideNode(group.id);
  guide.guideVariant='crm';
- guide.body=[
-  'Задание над CRM|Прочитайте задание и выполните указанные действия в интерфейсе. Строка остаётся видна, когда открывается окно.',
-  'Поля и окна|Нажимайте кнопки и строки таблиц, выбирайте значения из списков и вводите данные в поля. Подтверждайте выбор кнопкой «ОК» там, где этого требует задание.',
-  'Кнопки CRM|Для перехода используйте кнопку, указанную в задании, например «Перейти к заказу» или «Далее». Другие элементы видны, как в CRM, и могут быть недоступны в этом сценарии.',
-  'Подсказки и ошибки|В режиме обучения подсветка помогает найти нужный элемент. Если действие неверное, прочитайте сообщение, исправьте данные и попробуйте снова.',
-  'Разделы и повтор|Пройденный раздел можно открыть снова на странице выбора разделов кнопкой «Пройти заново».'
- ].join('\n');
- guide.button='К выбору раздела';
+ guide.body='';
+ guide.button='К выбору разделов';
 
  const screens=[
   ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
@@ -2817,7 +2906,9 @@ function renderInspector(){
  if(n.template==='section-end')content='<p class="small">Раздел: '+h(M.sectionTitle(p,n))+'</p>'+textarea('Текст завершения раздела','body',n.body);
  if(n.template==='crm')content='<p class="small">Откройте предпросмотр, чтобы поработать с полями и окнами CRM.</p>';
  if(n.type==='message'&&!['sections','section-end','crm'].includes(n.template)){
-  if(n.template==='guide')content+='<p class="small">Каждая строка — «Название|Пояснение» для одного пункта инструкции.</p>';
+  if(n.template==='guide')content+=n.guideVariant==='crm'
+   ?'<p class="small">Иллюстрации и основные пояснения добавляются автоматически. Для дополнительного пояснения введите строку «Название|Пояснение».</p>'
+   :'<p class="small">Каждая строка — «Название|Пояснение» для одного пункта инструкции.</p>';
   content+=textarea('Текст страницы','body',n.body)+input('Подпись кнопки','button',n.button);
  }
  if(n.type==='end')content=textarea('Текст завершения','body',n.body);
