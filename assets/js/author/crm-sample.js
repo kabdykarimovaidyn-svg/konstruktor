@@ -62,13 +62,33 @@ function createCRM(){
  amendmentFinish.template='section-end';
  amendmentFinish.title='Раздел завершён';
  amendmentFinish.body='Изменённый учебный заказ передан в обработку.';
- const end=model.node('end',amendment.id);
- end.body='Вы прошли разделы создания и дополнения заказа в CRM.';
+ const trunkGroup={id:model.uid('section'),title:'Дополнение заказа — продолжение'};
+ project.groups.push(trunkGroup);
+ const trunkScreens=[
+  ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
+  ['orders','Список заказов','Нажмите на первый лицевой счёт в таблице.'],
+  ['account-trunk','Продуктовые предложения Trunk','Откройте «Продуктовые предложения». В строке «Trunk» нажмите зелёную кнопку «Добавить» (+).'],
+  ['trunk-client','Информация о клиенте и позиция заказа','Выберите контактный телефон, выезд инсталлятора и причину заказа. Проверьте дату и время. В блоке «Позиции заказа» нажмите «Добавить», выберите «Номер Business Trunk» и нажмите «ОК».'],
+  ['trunk-number','Модификация и номер продукта','Выберите любую модификацию в колонке «Продуктовое предложение». Нажмите зелёную кнопку: она автоматически подставит доступный номер продукта. Синяя кнопка открывает список для ручного выбора. Затем нажмите «Сохранить».'],
+  ['trunk-submit','Передача заказа Trunk в обработку','Нажмите «Передать в обработку» в верхней части карточки.']
+ ].map(([crmScreen,title,instruction])=>({
+  ...model.node('message',trunkGroup.id),template:'crm',crmScreen,title,instruction
+ }));
+ const trunkNumber=trunkScreens.find(step=>step.crmScreen==='trunk-number');
+ trunkNumber.examInstruction='В колонке «Продуктовое предложение» выберите «Номер Trunk». Откройте список номеров синей кнопкой, вручную выберите любой доступный номер продукта и подтвердите выбор кнопкой «ОК». Затем нажмите «Сохранить».';
+ trunkNumber.examCrmRules={trunkModification:'Номер Trunk',trunkMethod:'manual'};
+ const trunkFinish=model.node('message',trunkGroup.id);
+ trunkFinish.template='section-end';
+ trunkFinish.title='Раздел завершён';
+ trunkFinish.body='Учебный заказ Trunk передан в обработку.';
+ const end=model.node('end',trunkGroup.id);
+ end.body='Вы прошли все три раздела тренажёра CRM.';
  const menu=model.sectionMenu(group.id,[
   model.sectionCard(title,screens[0].id,finish.id,'browser'),
-  model.sectionCard(amendment.title,amendmentScreens[0].id,amendmentFinish.id,'workflow')
+  model.sectionCard(amendment.title,amendmentScreens[0].id,amendmentFinish.id,'workflow'),
+  model.sectionCard(trunkGroup.title,trunkScreens[0].id,trunkFinish.id,'tools')
  ]);
- project.steps=[intro,guide,menu,...screens,finish,...amendmentScreens,amendmentFinish,end];
+ project.steps=[intro,guide,menu,...screens,finish,...amendmentScreens,amendmentFinish,...trunkScreens,trunkFinish,end];
  project.start=intro.id;
  intro.next=guide.id;
  guide.next=menu.id;
@@ -77,6 +97,8 @@ function createCRM(){
  finish.next=menu.id;
  amendmentScreens.forEach((step,index)=>{step.next=amendmentScreens[index+1]?.id||amendmentFinish.id;});
  amendmentFinish.next=menu.id;
+ trunkScreens.forEach((step,index)=>{step.next=trunkScreens[index+1]?.id||trunkFinish.id;});
+ trunkFinish.next=menu.id;
  project.layout=Object.fromEntries(project.steps.map((step,index)=>[step.id,{x:60,y:50+index*280}]));
  return project;
 }

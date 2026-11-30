@@ -217,7 +217,7 @@ function verifyAmendment(course){
  function mount(screen,rules,amendment){
   let checks={};
   const errors=[],next=[],handlers={},dialog={
-   open:false,showModal(){this.open=true;},close(){this.open=false;}
+   open:false,showModal(){this.open=true;},close(){this.open=false;},querySelector:()=>({textContent:''})
   };
   const elements=new Map();
   const panel={
@@ -229,7 +229,7 @@ function verifyAmendment(course){
     return (checks[key]||[]).map(i=>({value:String(i),checked:true}));
    },
    querySelector(selector){
-    if(selector==='[data-dialog="amend-once"]')return dialog;
+    if(/^\[data-dialog=/.test(selector))return dialog;
     if(!elements.has(selector))elements.set(selector,{setAttribute(){},removeAttribute(){},classList:{add(){},remove(){}},querySelector(){return null;}});
     return elements.get(selector);
    }
@@ -238,7 +238,7 @@ function verifyAmendment(course){
   const window={innerHeight:720};
   vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/crm.js'),'utf8'),{window,document});
   assert.ok(window.ScenaCRM.mountCRM({append(){},closest:()=>null},screen,{rules,amendment,wrong:message=>errors.push(message),next:(address,state)=>next.push(JSON.stringify(state))}));
-  return {panel,errors,next,elements,dialog,choose:(key,indices)=>{checks[key]=indices;},click(data){
+  return {panel,errors,next,elements,dialog,field:(name,suffix='')=>panel.querySelector('[name="'+name+'"]'+suffix),choose:(key,indices)=>{checks[key]=indices;},click(data){
    const control={dataset:data,classList:{add(){}},closest:selector=>selector==='dialog'?dialog:null,getAttribute:()=>null};
    handlers.click({target:{closest:selector=>selector==='button'?control:null}});
   }};
@@ -292,6 +292,71 @@ function verifyAmendment(course){
  assert.match(submit.panel.innerHTML,/Тип заказа:<br>Изменение/);
  submit.click({amendProcess:''});
  assert.deepEqual(submit.next,['{}']);
+
+ const setup=mount('account-trunk');
+ const trunkRow=setup.panel.innerHTML.match(/<tr><td>▸<\/td><td>700100<\/td><td>Trunk<\/td>[\s\S]*?<\/tr>/)[0];
+ assert.match(trunkRow,/data-amend-edit aria-label="Добавить"/);
+ assert.doesNotMatch(trunkRow,/⋮/);
+ setup.click({accountProducts:''});
+ setup.click({amendEdit:''});
+ assert.deepEqual(setup.next,['{}']);
+
+ const client=mount('trunk-client');
+ assert.match(client.panel.innerHTML,/Нет данных для отображения/);
+ client.click({open:'trunk-position'});
+ assert.equal(client.dialog.open,false);
+ assert.match(client.errors.at(-1),/контактный телефон/);
+ client.field('contactOption',':checked').value='director-1';
+ client.click({choose:'contact'});
+ client.field('visit').value='Не требуется';
+ client.field('reason').value='Клиентский заказ';
+ client.click({open:'trunk-position'});
+ assert.ok(client.dialog.open);
+ client.field('trunkPosition').value='Номер Business Trunk';
+ client.click({trunkAddPosition:''});
+ assert.equal(client.dialog.open,false);
+ const trunkCustomer=JSON.parse(client.next[0]).trunk;
+ assert.equal(trunkCustomer.contactId,'director-1');
+
+ const trunkRules=course.steps.find(step=>step.crmScreen==='trunk-number').examCrmRules;
+ const trunkExam=mount('trunk-number',trunkRules,{trunk:trunkCustomer});
+ assert.match(trunkExam.panel.innerHTML,/title="Автоматически подставляет первый доступный номер продукта"/);
+ assert.match(trunkExam.panel.innerHTML,/title="Открывает список доступных номеров для ручного выбора"/);
+ trunkExam.field('trunkModification').value='Номер Trunk';
+ trunkExam.click({trunkAuto:''});
+ assert.ok(ScenaCRM.productNumbers.includes(trunkExam.field('productNumber').value));
+ trunkExam.click({amendSave:''});
+ assert.match(trunkExam.errors.at(-1),/вручную/);
+ trunkExam.click({open:'number'});
+ trunkExam.field('productNumberOption').value='000002';
+ trunkExam.click({choose:'number'});
+ trunkExam.field('trunkModification').value=catalog.trunk[0];
+ trunkExam.click({amendSave:''});
+ assert.match(trunkExam.errors.at(-1),/модификацию/);
+ trunkExam.field('trunkModification').value='Номер Trunk';
+ trunkExam.click({amendSave:''});
+ const savedTrunk=JSON.parse(trunkExam.next[0]).trunk;
+ assert.equal(savedTrunk.modification,'Номер Trunk');
+ assert.equal(savedTrunk.number,'000002');
+ assert.equal(savedTrunk.method,'manual');
+
+ const trunkTraining=mount('trunk-number',{}, {trunk:trunkCustomer});
+ trunkTraining.field('trunkModification').value=catalog.trunk[0];
+ trunkTraining.click({open:'number'});
+ trunkTraining.field('productNumberOption').value='000001';
+ trunkTraining.click({choose:'number'});
+ trunkTraining.click({amendSave:''});
+ assert.match(trunkTraining.errors.at(-1),/автоматическое/);
+ trunkTraining.click({trunkAuto:''});
+ trunkTraining.click({amendSave:''});
+ assert.equal(JSON.parse(trunkTraining.next[0]).trunk.method,'auto');
+
+ const trunkSubmit=mount('trunk-submit',{}, {trunk:savedTrunk});
+ assert.equal(trunkSubmit.field('productNumber').value,'000002');
+ assert.equal(trunkSubmit.field('trunkModification').value,'Номер Trunk');
+ trunkSubmit.click({amendProcess:''});
+ assert.deepEqual(trunkSubmit.next,['{}']);
+
 }
 async function test(){
  const project = ScenaSamples.createCRM();
@@ -308,7 +373,8 @@ async function test(){
  assert.deepEqual(ScenaModel.inspect(imported),{problems:[],warnings:[]});
  assert.deepEqual(course.steps.filter(step=>step.template==='crm').map(step=>step.crmScreen),[
   'home','orders','account','offer','review','details',
-  'home','orders','account-amend','amend-services','amend-once','amend-submit'
+  'home','orders','account-amend','amend-services','amend-once','amend-submit',
+  'home','orders','account-trunk','trunk-client','trunk-number','trunk-submit'
  ]);
  const guide = course.steps.find(step=>step.template==='guide');
  assert.equal(guide.guideVariant,'crm');
@@ -319,7 +385,9 @@ async function test(){
  verifyTimedErrors();
  const menu = course.steps.find(step=>step.template==='sections');
  const details = course.steps.find(step=>step.crmScreen==='details');
- assert.equal(menu.sections.length,2);
+ assert.equal(menu.sections.length,3);
+ assert.equal(menu.sections[2].label,'Дополнение заказа — продолжение');
+ assert.equal(course.steps.find(step=>step.crmScreen==='trunk-submit').next,menu.sections[2].finish);
  assert.equal(menu.sections[1].label,'Дополнение заказа');
  assert.equal(course.steps.find(step=>step.id===menu.sections[1].next).crmScreen,'home');
  assert.equal(course.steps.find(step=>step.crmScreen==='amend-submit').next,menu.sections[1].finish);

@@ -31,6 +31,10 @@ function renderList(){ScenaOutline.render();}
 const inspectorSections=new Map();
 const taskModes=new Map();
 const crmTaskChecks={
+ 'trunk-number':[
+  ['trunkModification','Модификация','', 'trunk'],
+  ['productNumber','Номер продукта','']
+ ],
  'amend-services':[
   ['services1','Первый дополнительный сервис','','services'],
   ['services2','Второй дополнительный сервис','','services']
