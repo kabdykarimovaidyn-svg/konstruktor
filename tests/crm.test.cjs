@@ -42,6 +42,58 @@ function verifyDialogBounds(){
  assert.equal(values['--crm-dialog-top'],'180px');
  assert.equal(values['--crm-dialog-space'],'370px');
  assert.match(backdrop.textContent,/inset\(170px 0 40px\)/);
+ assert.match(panel.innerHTML,/class="crm-address-footer">[^<]*<button[^>]+data-address-confirm/);
+ assert.ok(window.ScenaCRM.mountCRM({append(){},closest:()=>null},'account'));
+ const accounts=panel.innerHTML.match(/<table class="crm-account-table"[\s\S]*?<\/table>/)[0];
+ assert.equal([...accounts.matchAll(/<th>/g)].length,11);
+ assert.equal([...accounts.matchAll(/<tbody[^>]*>[\s\S]*?<\/tbody>/g)][0][0].match(/<tr /g).length,5);
+ assert.match(panel.innerHTML,/1 – 5 из 15/);
+
+}
+
+function verifyTimedErrors(){
+ const parts={};
+ const element=()=>({
+  children:[],style:{},classList:{add(){},toggle(){}},hidden:false,
+  append(...children){this.children.push(...children);},
+  replaceChildren(...children){this.children=children;},
+  setAttribute(){},addEventListener(){}
+ });
+ for(const id of ['title','step','task','task-banner','task-error','task-error-message','screen','feedback','errors']){
+  parts[id]=element();
+ }
+ const document={getElementById:id=>parts[id],createElement:element,addEventListener(){}};
+ const window={addEventListener(){}};
+ const timers=new Map();
+ let timeouts=0;
+ const setTimeout=(fn,delay)=>{
+  assert.equal(delay,5000);
+  timers.set(++timeouts,fn);
+  return timeouts;
+ };
+ const clearTimeout=id=>timers.delete(id);
+ vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/player.js'),'utf8'),{window,document,setTimeout,clearTimeout});
+ let actions;
+ const course={id:'crm-check',title:'CRM',mode:'learn',preview:true,start:'address',steps:[
+  {id:'address',type:'message',template:'crm',crmScreen:'offer',instruction:'Заполните адрес.',next:'finish'},
+  {id:'finish',type:'message',body:'Готово'}
+ ]};
+ window.ScenaPlayer.run(course,null,undefined,undefined,(area,screen,controls)=>{actions=controls;return true;});
+ actions.wrong('Укажите район.');
+ assert.equal(parts['task-error'].hidden,false);
+ assert.equal(parts['task-error-message'].textContent,'Укажите район.');
+ assert.equal(parts.task.textContent,'Заполните адрес.');
+ assert.equal(parts.feedback.textContent,'');
+ actions.wrong('Укажите улицу.');
+ assert.equal(timers.size,1);
+ assert.equal(parts['task-error-message'].textContent,'Укажите улицу.');
+ timers.get(timeouts)();
+ assert.equal(parts['task-error'].hidden,true);
+ assert.equal(parts.task.textContent,'Заполните адрес.');
+ actions.wrong('Укажите дом.');
+ actions.next();
+ assert.equal(parts['task-error'].hidden,true);
+ assert.equal(timers.size,0);
 }
 
 async function test(){
@@ -56,6 +108,7 @@ async function test(){
  assert.equal(guide.guideVariant,'crm');
  assert.match(guide.body,/Задание над CRM/);
  verifyDialogBounds();
+ verifyTimedErrors();
  const menu = course.steps.find(step=>step.template==='sections');
  const details = course.steps.find(step=>step.crmScreen==='details');
  assert.equal(menu.sections.length,1);
