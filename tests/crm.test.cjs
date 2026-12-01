@@ -502,17 +502,55 @@ function verifyAmendment(course){
   submit.click({amendProcess:''});
   assert.equal(submit.next.length,1);
  }
+ const removeAccount=mount('account-remove');
+ assert.equal((removeAccount.panel.innerHTML.match(/data-offer-remove/g)||[]).length,1);
+ assert.match(removeAccount.panel.innerHTML,/Телефон ЮЛ[\s\S]*class="crm-offer-trash crm-red"[^>]+data-offer-remove aria-label="Удалить"/);
+ removeAccount.click({offerRemove:''});
+ assert.deepEqual(removeAccount.next,['{}']);
+ const removeOrder=course.steps.find(step=>step.crmScreen==='remove-order');
+ for(const rules of [removeOrder.crmRules,{...removeOrder.crmRules,...removeOrder.examCrmRules}]){
+  const order=mount('remove-order',rules);
+  assert.match(order.panel.innerHTML,/Тип заказа:<br>Снятие/);
+  order.click({amendProcess:''});
+  assert.equal(order.next.length,0);
+  order.field('contactOption',':checked').value='system';
+  order.click({choose:'contact'});
+  assert.match(order.errors.at(-1),/Выберите контакт/);
+  order.field('contactOption',':checked').value=rules.contactId;
+  order.click({choose:'contact'});
+  const {contactId,...fields}=rules;
+  for(const [key,value] of Object.entries(fields))order.field(key).value=value;
+  for(const [key,value] of Object.entries(fields)){
+   order.field(key).value='';
+   order.click({amendSave:''});
+   assert.equal(order.next.length,0,key);
+   order.field(key).value=value;
+  }
+  order.field('refusal').value='Закрытие офиса/ликвидация компании';
+  order.click({amendSave:''});
+  assert.match(order.errors.at(-1),/причину отказа/);
+  order.field('refusal').value=fields.refusal;
+  order.click({amendSave:''});
+  const saved=JSON.parse(order.next[0]);
+  assert.deepEqual(saved.removal,{contactId,...fields});
+  const submit=mount('remove-submit',{},saved);
+  assert.equal(submit.field('refusal').value,fields.refusal);
+  assert.equal(submit.field('cancelService').value,fields.cancelService);
+  assert.match(submit.panel.innerHTML,/Сохранён/);
+  submit.click({amendProcess:''});
+  assert.equal(submit.next.length,1);
+ }
 }
 async function test(){
  const project = ScenaSamples.createCRM();
- for(const originalLength of [3,4]){
+ for(const originalLength of [3,4,5]){
   const legacy=structuredClone(project);
   const removed=legacy.groups.splice(originalLength);
   legacy.steps=legacy.steps.filter(step=>!removed.some(group=>group.id===step.group));
   legacy.steps.find(step=>step.template==='sections').sections.splice(originalLength);
   assert.equal(ScenaSamples.upgradeCRM(legacy),true);
   assert.equal(ScenaSamples.upgradeCRM(legacy),false);
-  assert.equal(legacy.groups.length,5);
+  assert.equal(legacy.groups.length,6);
   assert.equal(ScenaModel.inspect(legacy).problems.length,0);
  }
  const savedOffer=project.steps.find(step=>step.crmScreen==='offer');
@@ -531,7 +569,8 @@ async function test(){
   'home','orders','account-amend','amend-services','amend-once','amend-submit',
   'home','orders','account-trunk','trunk-client','trunk-number','trunk-submit',
   'home','orders','account-amend','change-order','change-submit',
-  'home','orders','account-replace','replace-offer','replace-review','replace-order','replace-submit'
+  'home','orders','account-replace','replace-offer','replace-review','replace-order','replace-submit',
+  'home','orders','account-remove','remove-order','remove-submit'
  ]);
  const guide = course.steps.find(step=>step.template==='guide');
  assert.equal(guide.guideVariant,'crm');
@@ -542,7 +581,9 @@ async function test(){
  verifyTimedErrors();
  const menu = course.steps.find(step=>step.template==='sections');
  const details = course.steps.find(step=>step.crmScreen==='details');
- assert.equal(menu.sections.length,5);
+ assert.equal(menu.sections.length,6);
+ assert.equal(menu.sections[5].label,'Снятие продуктового предложения');
+ assert.equal(course.steps.find(step=>step.crmScreen==='remove-submit').next,menu.sections[5].finish);
  assert.equal(menu.sections[4].label,'Замена продуктового предложения');
  assert.equal(course.steps.find(step=>step.crmScreen==='replace-submit').next,menu.sections[4].finish);
  assert.equal(menu.sections[3].label,'Изменение действующего предложения');

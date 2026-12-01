@@ -31,6 +31,18 @@ function renderList(){ScenaOutline.render();}
 const inspectorSections=new Map();
 const taskModes=new Map();
 const crmTaskChecks={
+ 'remove-order':[
+  ['contactId','Контактное лицо',''],
+  ['refusal','Причина отказа','','removalReasons'],
+  ['email','Контактный email',''],
+  ['date','Дата (ДД.ММ.ГГГГ)',''],
+  ['time','Время','',['До обеда','После обеда']],
+  ['cancelService','Услуга при отмене','','cancellationServices'],
+  ['visit','Выезд инсталлятора','',['Требуется','Не требуется','Ожидание ВО 15 дней']],
+  ['reason','Причина создания заказа','',['Клиентский заказ','Дебиторская задолженность']],
+  ['dealer','Инсталляция дилером','',['Учебный Первый','Учебный Партнёр','Учебный Третий']],
+  ['comment','Комментарий','']
+ ],
  'replace-order':[
   ['productNumber','Номер нового продукта',''],
   ['contactId','Контактное лицо','']

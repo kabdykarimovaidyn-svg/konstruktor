@@ -101,6 +101,7 @@ function createCRM(){
  trunkFinish.next=menu.id;
  addOfferChangeSection(project,menu,end);
  addReplacementSection(project,menu,end);
+ addRemovalSection(project,menu,end);
  project.layout=Object.fromEntries(project.steps.map((step,index)=>[step.id,{x:60,y:50+index*280}]));
  return project;
 }
@@ -134,6 +135,19 @@ function addReplacementSection(project,menu,end){
  order.examInstruction='Зарезервируйте номер нового продукта 000002. В списке контактов выберите «Учебный Руководитель» (7000000005). Сохраните заказ.';
  order.examCrmRules={productNumber:'000002',contactId:'director-3'};
 }
+function addRemovalSection(project,menu,end){
+ const steps=appendSection(project,menu,end,'Снятие продуктового предложения','clipboard','Заказ на снятие «Телефон ЮЛ» передан в обработку.',[
+  ['home','Главная CRM','Откройте «Заказы» в верхнем меню.'],
+  ['orders','Список заказов','Откройте первый лицевой счёт.'],
+  ['account-remove','Действующие продуктовые предложения','Откройте «Продуктовые предложения». Во второй строке «Телефон ЮЛ» нажмите красную корзину «Удалить».'],
+  ['remove-order','Информация о клиенте и причина отказа','Выберите контакт «Контакт Учебный» (7000000002) и причину отказа «Переезд (отсутствует техническая возможность переноса услуг по новому адресу)». Укажите контактный email move@example.test. Назначьте дату 22.12.2026, время «До обеда» и выезд «Требуется». В поле «Услуга при отмене» выберите «Снятие услуги по инициативе ГТС». Причина создания заказа — «Клиентский заказ», дилер — «Учебный Первый». В комментарии напишите «Снятие в связи с переездом.» и сохраните заказ.'],
+  ['remove-submit','Передача заказа на снятие','Проверьте сохранённую информацию о клиенте и причину отказа. Нажмите «Передать в обработку».']
+ ]);
+ const order=steps.find(step=>step.crmScreen==='remove-order');
+ order.crmRules={contactId:'director-2',refusal:'Переезд (отсутствует техническая возможность переноса услуг по новому адресу)',email:'move@example.test',date:'22.12.2026',time:'До обеда',cancelService:'Снятие услуги по инициативе ГТС',visit:'Требуется',reason:'Клиентский заказ',dealer:'Учебный Первый',comment:'Снятие в связи с переездом.'};
+ order.examInstruction='Выберите контакт «Учебный Руководитель» (7000000005) и причину отказа «Нет потребности». Укажите контактный email office@example.test. Назначьте дату 24.12.2026, время «После обеда» и выезд «Требуется». В поле «Услуга при отмене» выберите «Снятие параллельного телефона». Причина создания заказа — «Клиентский заказ», дилер — «Учебный Партнёр». В комментарии напишите «Клиент прекратил использовать телефон.» и сохраните заказ.';
+ order.examCrmRules={contactId:'director-3',refusal:'Нет потребности',email:'office@example.test',date:'24.12.2026',time:'После обеда',cancelService:'Снятие параллельного телефона',dealer:'Учебный Партнёр',comment:'Клиент прекратил использовать телефон.'};
+}
 function appendSection(project,menu,end,title,icon,body,rows){
  const model=root.ScenaModel;
  const group={id:model.uid('section'),title};
@@ -152,8 +166,8 @@ function upgradeCRM(project){
  const menu=project.steps.find(step=>step.template==='sections');
  const end=project.steps.find(step=>step.id===menu?.next&&step.type==='end');
  const savedOffer=project.steps.find(step=>step.crmScreen==='replace-offer');
+ let updated=false;
  if(savedOffer){
-  let updated=false;
   for(const field of ['instruction','examInstruction']){
    const previous=savedOffer[field];
    if(!previous)continue;
@@ -163,14 +177,14 @@ function upgradeCRM(project){
    savedOffer[field]=current;
    updated=true;
   }
-  return updated;
  }
- if(!end||menu.sections.length!==project.groups.length||![3,4].includes(menu.sections.length))return false;
+ if(!end||menu.sections.length!==project.groups.length||![3,4,5].includes(menu.sections.length))return updated;
  const hasScreen=screen=>project.steps.some(step=>step.crmScreen===screen);
- if(!hasScreen('trunk-submit')||hasScreen('replace-order')||hasScreen('change-order')!==(menu.sections.length===4))return false;
+ if(!hasScreen('trunk-submit')||hasScreen('remove-order')||hasScreen('replace-order')!==(menu.sections.length===5)||hasScreen('change-order')!==(menu.sections.length>=4))return updated;
  const before=new Set(project.steps.map(step=>step.id));
  if(menu.sections.length===3)addOfferChangeSection(project,menu,end);
- addReplacementSection(project,menu,end);
+ if(menu.sections.length===4)addReplacementSection(project,menu,end);
+ addRemovalSection(project,menu,end);
  const bottom=Math.max(0,...Object.values(project.layout).map(point=>Number(point?.y)||0));
  project.steps.filter(step=>!before.has(step.id)).forEach((step,index)=>{
   project.layout[step.id]={x:60,y:bottom+280*(index+1)};
