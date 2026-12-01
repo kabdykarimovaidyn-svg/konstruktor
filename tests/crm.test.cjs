@@ -508,9 +508,13 @@ function verifyAmendment(course){
  removeAccount.click({offerRemove:''});
  assert.deepEqual(removeAccount.next,['{}']);
  const removeOrder=course.steps.find(step=>step.crmScreen==='remove-order');
+ assert.equal(catalog.removalReasons.length,22);
+ assert.equal(catalog.cancellationServices.length,1744);
+ assert.deepEqual(catalog.removalChannels,['ЦКП B2B','OЦП','Сайт(telecom.kz)']);
  for(const rules of [removeOrder.crmRules,{...removeOrder.crmRules,...removeOrder.examCrmRules}]){
   const order=mount('remove-order',rules);
   assert.match(order.panel.innerHTML,/Тип заказа:<br>Снятие/);
+  assert.match(order.panel.innerHTML,/Плата за КИЗ маркировки &quot;Моторные масла&quot;/);
   order.click({amendProcess:''});
   assert.equal(order.next.length,0);
   order.field('contactOption',':checked').value='system';
