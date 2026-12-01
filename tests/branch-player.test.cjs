@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 class E{constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.style={};this.handlers={};this.classList={add(){}};this.value='';this.currentTime=0;this.duration=10;}append(...c){this.children.push(...c);}replaceChildren(...c){this.children=c;}setAttribute(k,v){this[k]=v;}removeAttribute(k){delete this[k];}addEventListener(k,v){this.handlers[k]=v;}focus(){}pause(){}play(){this.playCount=(this.playCount||0)+1;return Promise.resolve();}all(){return this.children.filter(c=>typeof c==='object').flatMap(c=>[c,...c.all()]);}}
-const nodes=Object.fromEntries(['title','step','task','screen','feedback','lms','errors','save'].map(k=>[k,new E('div')]));const document={getElementById:k=>nodes[k],createElement:t=>new E(t),createTextNode:s=>s,addEventListener(){}};const window={addEventListener(){}};const ctx={window,document,console,Date};vm.createContext(ctx);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../modules/scorm/player.js'),'utf8'),ctx);
+const nodes=Object.fromEntries(['title','step','task','screen','feedback','lms','errors','save','course-progress'].map(k=>[k,new E('div')]));const document={getElementById:k=>nodes[k],createElement:t=>new E(t),createTextNode:s=>s,addEventListener(){}};const window={addEventListener(){}};const ctx={window,document,console,Date};vm.createContext(ctx);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../modules/scorm/player.js'),'utf8'),ctx);
 const course={id:'branches',title:'Branches',start:'intro',steps:[{id:'intro',type:'video',src:'media/i.mp4',next:'choose'},{id:'choose',type:'choice',video:'intro',options:[{label:'Bad',next:'bad'},{label:'Good',next:'good'}]},{id:'bad',type:'video',src:'media/b.mp4',next:'explain'},{id:'explain',type:'message',body:'Reason',next:'retry'},{id:'retry',type:'return',next:'choose',penalty:true},{id:'good',type:'video',src:'media/g.mp4',next:'form'},{id:'form',type:'form',fields:[{id:'a',label:'URL',rule:'url',expected:'gmail.com'},{id:'b',label:'Name',rule:'any'}],next:'end'},{id:'end',type:'end'}]};let saved;const bridge={connected:true,warnings:[],get:()=>'',save:s=>{saved={...s};return true;},finish(){}};const player=window.ScenaPlayer.run(course,()=>bridge),all=t=>nodes.screen.all().filter(e=>e.tagName===t.toUpperCase()),click=t=>all('button').find(e=>e.textContent===t).onclick();const intro=all('video')[0];assert.equal(player.getState().step,'intro');intro.onended();assert.equal(player.getState().step,'choose');click('Bad');all('video')[0].onended();assert.equal(player.getState().errors,0);click('Далее');assert.equal(player.getState().step,'choose');assert.equal(player.getState().errors,1);assert.equal(intro.playCount,1);click('Good');all('video')[0].onended();const form=all('form')[0],inputs=all('input');inputs[0].value='gmai.com';inputs[1].value='';form.onsubmit({preventDefault(){}});assert.equal(player.getState().step,'form');assert.equal(player.getState().errors,2);inputs[0].value='HTTPS://GMAIL.COM/';inputs[1].value='Practice';form.onsubmit({preventDefault(){}});assert.equal(player.getState().done,true);assert.equal(saved.score,80);
 const bridge2={...bridge,get:()=>JSON.stringify({v:2,course:'branches',step:'intro',errors:2,score:0,done:false,time:6})};const reopened=window.ScenaPlayer.run(course,()=>bridge2);const video=all('video')[0];video.onloadedmetadata();assert.equal(video.currentTime,6);assert.equal(reopened.getState().errors,2);
 console.log('Проигрыватель v2: отложенные последствия, возврат без повтора, несколько полей и восстановление видео проверены.');
@@ -425,6 +425,70 @@ attempt('123');
 click('К выбору разделов');
 assert.equal(freePlayer.getState().progress,originalProgress);
 console.log('Свободный просмотр открывает любой раздел, не учитывает прогресс и возвращает проверку порядка по переключателю.');
+
+const crmProgressCourse={...crmGuideCourse,preview:true};
+const crmMenu=crmProgressCourse.steps.find(step=>step.template==='sections');
+const lastCrmSection=crmMenu.sections[2];
+let nextCrmStep,advanceCrmStep;
+const crmProgressPlayer=window.ScenaPlayer.run(crmProgressCourse,()=>bridge,undefined,undefined,(_host,_screen,actions)=>{
+ if(actions)({next:nextCrmStep,advance:advanceCrmStep}=actions);
+ return true;
+});
+const progressBar=nodes['course-progress'];
+assert.equal(progressBar.hidden,true);
+click('Начать');
+assert.equal(progressBar.hidden,true);
+click('К выбору разделов');
+assert.equal(progressBar.hidden,true);
+const beforePreview=crmProgressPlayer.getState().progress;
+cards()[2].onclick();
+assert.equal(crmProgressPlayer.getState().step,lastCrmSection.next);
+const segments=()=>nodes['course-progress'].children.map(segment=>segment.className);
+const assertSegments=completed=>{
+ assert.equal(progressBar.hidden,false);
+ assert.deepEqual(segments(),[
+  ...Array(completed).fill('complete'),...(completed===6?[]:['current']),
+  ...Array(Math.max(0,5-completed)).fill('pending')
+ ]);
+};
+assertSegments(0);
+nextCrmStep();
+assertSegments(1);
+for(let i=0;i<5;i++)nextCrmStep();
+assert.equal(crmProgressPlayer.getState().step,lastCrmSection.finish);
+assertSegments(6);
+click('К выбору разделов');
+assert.equal(crmProgressPlayer.getState().progress,beforePreview);
+assert.equal(progressBar.hidden,true);
+cards()[2].onclick();
+assertSegments(0);
+
+const sequentialCrmProgress=window.ScenaPlayer.run(crmGuideCourse,()=>bridge,undefined,undefined,(_host,_screen,actions)=>{
+ if(actions)({next:nextCrmStep,advance:advanceCrmStep}=actions);
+ return true;
+});
+click('Начать');
+click('К выбору разделов');
+cards()[0].onclick();
+for(let i=0;i<6;i++)nextCrmStep();
+click('К выбору разделов');
+cards()[1].onclick();
+assertSegments(0);
+for(let i=0;i<3;i++)nextCrmStep();
+assertSegments(3);
+for(const [index,action] of ['services-tab','services-selected','back-to-order'].entries()){
+ advanceCrmStep(action);
+ advanceCrmStep(action);
+ assertSegments(3);
+ assert.match(progressBar.children[3].style.backgroundImage,new RegExp(' '+(index+1)*25+'%'));
+}
+nextCrmStep();
+assertSegments(4);
+back.onclick();
+assert.equal(sequentialCrmProgress.getState().step,crmMenu.id);
+assert.equal(progressBar.hidden,true);
+cards()[1].onclick();
+assertSegments(0);
 
 const stepPreview={...sectionCourse,start:'first',mode:'learn',preview:true,previewScope:'step',previewSectionMenu:true,previewToken:'test-preview'};
 let previewMessage;

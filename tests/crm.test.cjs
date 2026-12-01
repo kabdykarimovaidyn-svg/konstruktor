@@ -216,29 +216,35 @@ function verifyAmendment(course){
  assert.ok([...servicePair,...oncePair].every(i=>i>=0));
  function mount(screen,rules,amendment){
   let checks={};
-  const errors=[],next=[],handlers={},dialog={
+  const errors=[],next=[],actions=[],changeHandlers=[],handlers={},dialog={
    open:false,showModal(){this.open=true;},close(){this.open=false;},querySelector:()=>({textContent:''})
   };
   const elements=new Map();
   const panel={
    classList:{add(){}},style:{setProperty(){}},contains:()=>true,append(){},
    getBoundingClientRect:()=>({top:100,bottom:600}),
-   addEventListener:(name,handler)=>{if(name==='click')handlers.click=handler;},
+   addEventListener:(name,handler)=>{
+    if(name==='click')handlers.click=handler;
+    if(name==='change')changeHandlers.push(handler);
+   },
    querySelectorAll(selector){
     const key=/amend-(services|once)/.exec(selector)?.[1];
     return (checks[key]||[]).map(i=>({value:String(i),checked:true}));
    },
    querySelector(selector){
     if(/^\[data-dialog=/.test(selector))return dialog;
-    if(!elements.has(selector))elements.set(selector,{setAttribute(){},removeAttribute(){},classList:{add(){},remove(){}},querySelector(){return null;}});
+    if(!elements.has(selector))elements.set(selector,{setAttribute(){},removeAttribute(){},classList:{add(){},remove(){}},querySelector(){return null;},insertAdjacentHTML(_where,html){this.inserted=html;}});
     return elements.get(selector);
    }
   };
   const document={createElement:tag=>tag==='section'?panel:{},getElementById:()=>null};
   const window={innerHeight:720};
   vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/crm.js'),'utf8'),{window,document});
-  assert.ok(window.ScenaCRM.mountCRM({append(){},closest:()=>null},screen,{rules,amendment,wrong:message=>errors.push(message),next:(address,state)=>next.push(JSON.stringify(state))}));
-  return {panel,errors,next,elements,dialog,field:(name,suffix='')=>panel.querySelector('[name="'+name+'"]'+suffix),choose:(key,indices)=>{checks[key]=indices;},click(data){
+  assert.ok(window.ScenaCRM.mountCRM({append(){},closest:()=>null},screen,{rules,amendment,advance:action=>actions.push(action),wrong:message=>errors.push(message),next:(address,state)=>next.push(JSON.stringify(state))}));
+  return {panel,errors,next,actions,elements,dialog,field:(name,suffix='')=>panel.querySelector('[name="'+name+'"]'+suffix),choose:(key,indices)=>{
+   checks[key]=indices;
+   for(const change of changeHandlers)change({target:{name:'amend-'+key,closest:()=>null}});
+  },click(data){
    const control={dataset:data,classList:{add(){}},closest:selector=>selector==='dialog'?dialog:null,getAttribute:()=>null};
    handlers.click({target:{closest:selector=>selector==='button'?control:null}});
   }};
@@ -262,14 +268,20 @@ function verifyAmendment(course){
  assert.deepEqual(account.next,['{}']);
 
  const training=mount('amend-services');
+ training.click({amendTab:'services'});
  training.click({amendProcess:''});
  assert.equal(training.next.length,0);
+ training.choose('services',[0]);
+ assert.deepEqual(training.actions,['services-tab']);
  training.choose('services',[0,1]);
+ training.click({amendTab:'main'});
+ assert.deepEqual(training.actions,['services-tab','services-selected','back-to-order']);
  training.click({amendSave:''});
  assert.deepEqual(training.next,['{"services":[0,1]}']);
 
  const exam=mount('amend-services',services);
  exam.choose('services',[0,1]);
+ assert.deepEqual(exam.actions,[]);
  exam.click({amendSave:''});
  assert.equal(exam.next.length,0);
  exam.choose('services',servicePair.slice().reverse());
@@ -379,9 +391,59 @@ function verifyAmendment(course){
  trunkSubmit.click({amendProcess:''});
  assert.deepEqual(trunkSubmit.next,['{}']);
 
+ const change=course.steps.find(step=>step.crmScreen==='change-order');
+ for(const rules of [change.crmRules,{...change.crmRules,...change.examCrmRules}]){
+  const order=mount('change-order',rules);
+  assert.match(order.panel.innerHTML,/Изменить плательщика/);
+  for(const name of catalog.changeProducts)assert.ok(order.panel.innerHTML.includes(name));
+  order.click({amendProcess:''});
+  order.click({amendSave:''});
+  assert.equal(order.next.length,0);
+  order.field('payerOption',':checked').value='Учебный Плательщик В';
+  order.click({choose:'payer'});
+  assert.equal(order.field('payer').value,'90000001');
+  order.field('payerOption',':checked').value=rules.payer;
+  order.click({choose:'payer'});
+  order.field('contactOption',':checked').value=rules.contactId;
+  order.click({choose:'contact'});
+  order.field('visit').value=rules.visit;
+  order.field('date').value='10.12.2026';
+  order.field('changeProduct').value=catalog.changeProducts[0];
+  order.click({changeAddPosition:''});
+  order.click({amendSave:''});
+  assert.equal(order.next.length,0);
+  order.field('date').value=rules.date;
+  if(rules.changeProduct){
+   order.click({amendSave:''});
+   assert.equal(order.next.length,0);
+  }
+  order.field('changeProduct').value=rules.changeProduct||catalog.changeProducts.at(-1);
+  order.click({changeAddPosition:''});
+  assert.ok(order.elements.get('[data-change-items]').inserted.includes(order.field('changeProduct').value));
+  order.click({amendSave:''});
+  assert.equal(order.next.length,1);
+  const saved=JSON.parse(order.next[0]);
+  assert.deepEqual(saved.offerChange,{payer:rules.payer,contactId:rules.contactId,date:rules.date,visit:rules.visit,product:order.field('changeProduct').value});
+  const submit=mount('change-submit',{},saved);
+  assert.equal(submit.field('payer').value,rules.payer);
+  assert.match(submit.panel.innerHTML,/Сохранён/);
+  assert.ok(submit.panel.innerHTML.includes(saved.offerChange.product));
+  submit.click({amendProcess:''});
+  assert.equal(submit.next.length,1);
+ }
+
 }
 async function test(){
  const project = ScenaSamples.createCRM();
+ const legacy=structuredClone(project);
+ const removed=legacy.groups.pop();
+ legacy.steps=legacy.steps.filter(step=>step.group!==removed.id);
+ legacy.steps.find(step=>step.template==='sections').sections.pop();
+ legacy.steps.find(step=>step.type==='end').body='Вы прошли все три раздела тренажёра CRM.';
+ assert.equal(ScenaSamples.upgradeCRM(legacy),true);
+ assert.equal(ScenaSamples.upgradeCRM(legacy),false);
+ assert.equal(legacy.groups.length,4);
+ assert.equal(ScenaModel.inspect(legacy).problems.length,0);
  const savedOffer=project.steps.find(step=>step.crmScreen==='offer');
  savedOffer.examCrmRules.street='1 АВТОДРОМНАЯ';
  savedOffer.examInstruction=savedOffer.examInstruction.replace('Абая Кунанбаева','1 АВТОДРОМНАЯ');
@@ -396,7 +458,8 @@ async function test(){
  assert.deepEqual(course.steps.filter(step=>step.template==='crm').map(step=>step.crmScreen),[
   'home','orders','account','offer','review','details',
   'home','orders','account-amend','amend-services','amend-once','amend-submit',
-  'home','orders','account-trunk','trunk-client','trunk-number','trunk-submit'
+  'home','orders','account-trunk','trunk-client','trunk-number','trunk-submit',
+  'home','orders','account-amend','change-order','change-submit'
  ]);
  const guide = course.steps.find(step=>step.template==='guide');
  assert.equal(guide.guideVariant,'crm');
@@ -407,7 +470,9 @@ async function test(){
  verifyTimedErrors();
  const menu = course.steps.find(step=>step.template==='sections');
  const details = course.steps.find(step=>step.crmScreen==='details');
- assert.equal(menu.sections.length,3);
+ assert.equal(menu.sections.length,4);
+ assert.equal(menu.sections[3].label,'Изменение действующего предложения');
+ assert.equal(course.steps.find(step=>step.crmScreen==='change-submit').next,menu.sections[3].finish);
  assert.equal(menu.sections[2].label,'Дополнение заказа — продолжение');
  assert.equal(course.steps.find(step=>step.crmScreen==='trunk-submit').next,menu.sections[2].finish);
  assert.equal(menu.sections[1].label,'Дополнение заказа');

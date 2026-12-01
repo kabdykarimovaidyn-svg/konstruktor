@@ -82,7 +82,7 @@ function createCRM(){
  trunkFinish.title='Раздел завершён';
  trunkFinish.body='Учебный заказ Trunk передан в обработку.';
  const end=model.node('end',trunkGroup.id);
- end.body='Вы прошли все три раздела тренажёра CRM.';
+ end.body='Вы прошли все четыре раздела тренажёра CRM.';
  const menu=model.sectionMenu(group.id,[
   model.sectionCard(title,screens[0].id,finish.id,'browser'),
   model.sectionCard(amendment.title,amendmentScreens[0].id,amendmentFinish.id,'workflow'),
@@ -99,9 +99,50 @@ function createCRM(){
  amendmentFinish.next=menu.id;
  trunkScreens.forEach((step,index)=>{step.next=trunkScreens[index+1]?.id||trunkFinish.id;});
  trunkFinish.next=menu.id;
+ addOfferChangeSection(project,menu,end);
  project.layout=Object.fromEntries(project.steps.map((step,index)=>[step.id,{x:60,y:50+index*280}]));
  return project;
 }
+function addOfferChangeSection(project,menu,end){
+ const model=root.ScenaModel;
+ const title='Изменение действующего предложения';
+ const group={id:model.uid('section'),title};
+ const steps=[
+  ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
+  ['orders','Список заказов','Нажмите на первый лицевой счёт в таблице.'],
+  ['account-amend','Продуктовые предложения','Откройте «Продуктовые предложения» и нажмите «Изменить» (⋮) в первой строке «Телефон ЮЛ».'],
+  ['change-order','Изменение заказа','Выберите плательщика «Учебный Плательщик А» и контакт «Контакт Учебный». Укажите выезд «Требуется» и дату 15.12.2026. В блоке «Позиции заказа» нажмите «Добавить», выберите любую позицию, подтвердите выбор и сохраните заказ.'],
+  ['change-submit','Передача в обработку','Проверьте сохранённые изменения и нажмите «Передать в обработку».']
+ ].map(([crmScreen,title,instruction])=>({
+  ...model.node('message',group.id),template:'crm',crmScreen,title,instruction
+ }));
+ const edit=steps.find(step=>step.crmScreen==='change-order');
+ edit.examInstruction='Выберите плательщика «Учебный Плательщик Б» и контакт «Учебный Руководитель». Укажите выезд «Не требуется» и дату 18.12.2026. Добавьте позицию «Подключение к телефонной сети» и сохраните заказ.';
+ edit.crmRules={payer:'Учебный Плательщик А',contactId:'director-2',visit:'Требуется',date:'15.12.2026'};
+ edit.examCrmRules={payer:'Учебный Плательщик Б',contactId:'director-3',visit:'Не требуется',date:'18.12.2026',changeProduct:'Подключение к телефонной сети'};
+ const finish={...model.node('message',group.id),template:'section-end',title:'Раздел завершён',
+  body:'Заказ на изменение действующего предложения передан в обработку.',next:menu.id};
+ steps.forEach((step,index)=>{step.next=steps[index+1]?.id||finish.id;});
+ project.groups.push(group);
+ menu.sections.push(model.sectionCard(title,steps[0].id,finish.id,'clipboard'));
+ project.steps.splice(project.steps.indexOf(end),0,...steps,finish);
+}
+function upgradeCRM(project){
+ if(!project.id.startsWith('crm_')||project.title!=='CRM 2.0 — создание заказа'||project.groups.length!==3)return false;
+ const menu=project.steps.find(step=>step.template==='sections');
+ const end=project.steps.find(step=>step.id===menu?.next&&step.type==='end');
+ const trunk=project.steps.find(step=>step.crmScreen==='trunk-submit');
+ if(!end||menu.sections.length!==3||!trunk||project.steps.some(step=>step.crmScreen==='change-order'))return false;
+ const before=new Set(project.steps.map(step=>step.id));
+ addOfferChangeSection(project,menu,end);
+ const bottom=Math.max(0,...Object.values(project.layout).map(point=>Number(point?.y)||0));
+ project.steps.filter(step=>!before.has(step.id)).forEach((step,index)=>{
+  project.layout[step.id]={x:60,y:bottom+280*(index+1)};
+ });
+ if(end.body==='Вы прошли все три раздела тренажёра CRM.')end.body='Вы прошли все четыре раздела тренажёра CRM.';
+ return true;
+}
 root.ScenaSamples=root.ScenaSamples||{};
 root.ScenaSamples.createCRM=createCRM;
+root.ScenaSamples.upgradeCRM=upgradeCRM;
 })(typeof window!=='undefined'?window:globalThis);

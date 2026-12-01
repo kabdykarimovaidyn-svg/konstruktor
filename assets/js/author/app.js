@@ -31,6 +31,13 @@ function renderList(){ScenaOutline.render();}
 const inspectorSections=new Map();
 const taskModes=new Map();
 const crmTaskChecks={
+ 'change-order':[
+  ['payer','Плательщик','','payers'],
+  ['contactId','Контактное лицо',''],
+  ['visit','Выезд инсталлятора','',['Требуется','Не требуется']],
+  ['date','Дата инсталляции (ДД.ММ.ГГГГ)',''],
+  ['changeProduct','Добавляемая позиция','','changeProducts']
+ ],
  'trunk-number':[
   ['trunkModification','Модификация','', 'trunk'],
   ['productNumber','Номер продукта','']
@@ -74,8 +81,8 @@ function taskSettings(n){
    const options=key==='street'?ScenaCRM.addressStreets:key==='productNumber'?ScenaCRM.productNumbers:typeof choices==='string'?ScenaCRM.amendmentCatalog[choices]:choices;
    const value=n[path]?.[key]??n.crmRules?.[key]??(chooseContact?'':fallback);
    const keyPath=path+'.'+key;
-   if(options){
-    const items=chooseContact?ScenaCRM.contactRows.map(([,name,id])=>[id,name]):options.map(option=>[option,option]);
+   if(options||key==='contactId'){
+    const items=key==='contactId'?ScenaCRM.contactRows.map(([,name,id])=>[id,name]):options.map(option=>[option,option]);
     const empty=chooseContact?'Проверять роль':key==='productNumber'?'Без проверки':'Любое допустимое';
     html+='<label>'+h(label)+'<select data-path="'+h(keyPath)+'">'+
      [['',empty],...items].map(([id,name])=>'<option value="'+h(id)+'" '+(id===value?'selected':'')+'>'+h(name)+'</option>').join('')+'</select></label>';
@@ -615,7 +622,7 @@ $('undo').onclick=()=>restoreHistory(true);$('redo').onclick=()=>restoreHistory(
 
 async function flush(){clearTimeout(saveTimer);await saveChain.catch(()=>{});if(!hasProject||!unsaved)return;const rev=revision;try{const time=await ScenaStorage.save(p);if(rev===revision){p.updatedAt=time;unsaved=false;$('save-status').textContent='Сохранено в браузере';}}catch(error){$('save-status').textContent='Не сохранено · скачайте проект';throw error;}}
 function home(value){if(value)document.body.classList.remove('inspector-open');$('projects-home').classList.toggle('hidden',!value);$('workspace').classList.toggle('hidden',value);document.body.classList.toggle('projects-mode',value);['download-project','preview-course','export-course'].forEach(id=>$(id).disabled=!hasProject);}
-async function activate(next,options={}){await flush();next=M.cleanImport(next);await ScenaStorage.save(next);clearURLs();p=next;hasProject=true;selected=p.start||p.steps[0]?.id;selectedGroup=node()?.group||p.groups[0].id;undo=[];redo=[];revision++;unsaved=false;ScenaMap.reset();if(options.arrange){ScenaMap.arrange();await ScenaStorage.save(p);}$('save-status').textContent='Сохранено в браузере';home(false);setTab('editor');}
+async function activate(next,options={}){await flush();next=M.cleanImport(next);ScenaSamples.upgradeCRM(next);await ScenaStorage.save(next);clearURLs();p=next;hasProject=true;selected=p.start||p.steps[0]?.id;selectedGroup=node()?.group||p.groups[0].id;undo=[];redo=[];revision++;unsaved=false;ScenaMap.reset();if(options.arrange){ScenaMap.arrange();await ScenaStorage.save(p);}$('save-status').textContent='Сохранено в браузере';home(false);setTab('editor');}
 function confirmAction(title,message,action='Продолжить'){if(confirmResolver)confirmResolver(false);$('confirm-title').textContent=title;$('confirm-message').textContent=message;$('confirm-yes').textContent=action;$('confirm-dialog').showModal();return new Promise(resolve=>confirmResolver=resolve);}
 function resolveConfirm(value){const resolve=confirmResolver;confirmResolver=null;$('confirm-dialog').close();if(resolve)resolve(value);}
 $('confirm-no').onclick=()=>resolveConfirm(false);$('confirm-yes').onclick=()=>resolveConfirm(true);$('confirm-dialog').addEventListener('cancel',()=>resolveConfirm(false));
@@ -642,5 +649,5 @@ ScenaCourseUI.init({project:()=>p,url,mutate,changed,render,notice,activate,flus
 ScenaMap.init({project:()=>p,selected:()=>selected,url,mutate,checkpoint,changed,select,notice,render});
 ScenaOutline.init({project:()=>p,selected:()=>selected,group:()=>selectedGroup,setGroup:id=>{selectedGroup=id;},url,select,mutate,checkpoint,changed,notice,render,add:after=>openAdd(after),confirm:confirmAction,remove:removeStep,removeMany:removeSteps,rename:renameStep,duplicate:duplicateStep,afterRemove,arrange:()=>ScenaMap.arrange()});
 document.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')&&!$('workspace').classList.contains('hidden'))e.preventDefault();});document.addEventListener('drop',e=>{if(e.dataTransfer?.files.length&&!$('workspace').classList.contains('hidden')){e.preventDefault();uploadTarget={mode:'materials',id:selected,group:selectedGroup};upload([...e.dataTransfer.files]);}});
-(async()=>{try{const saved=await ScenaStorage.load();if(saved){p=M.cleanImport(saved);selected=p.start;selectedGroup=node()?.group||p.groups[0].id;hasProject=true;}$('save-status').textContent=hasProject?'Сохранено в браузере':'';}catch{$('save-status').textContent='Хранение проектов недоступно';}render();await ScenaProjects.init({active:()=>hasProject?p.id:null,flush,activate,notice,home,preview,confirm:confirmAction,deactivate:()=>{hasProject=false;unsaved=false;home(true);},rename:title=>{mutate(()=>p.title=title||'Без названия');render();}});})();
+(async()=>{try{const saved=await ScenaStorage.load();if(saved){p=M.cleanImport(saved);if(ScenaSamples.upgradeCRM(p))await ScenaStorage.save(p);selected=p.start;selectedGroup=node()?.group||p.groups[0].id;hasProject=true;}$('save-status').textContent=hasProject?'Сохранено в браузере':'';}catch{$('save-status').textContent='Хранение проектов недоступно';}render();await ScenaProjects.init({active:()=>hasProject?p.id:null,flush,activate,notice,home,preview,confirm:confirmAction,deactivate:()=>{hasProject=false;unsaved=false;home(true);},rename:title=>{mutate(()=>p.title=title||'Без названия');render();}});})();
 })();
