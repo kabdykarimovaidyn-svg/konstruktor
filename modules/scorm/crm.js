@@ -12,6 +12,125 @@ const addressStreets=Object.values(legacyStreets);
 const productNumbers=['000001','000002','000003'];
 const contactRows=[['1-й Руководитель','Руководитель Учебный','director-1'],['1-й Руководитель','Контакт Учебный','director-2'],['Системный','Системный контакт','system'],['Не определено','Дополнительный контакт','other'],['1-й Руководитель','Учебный Руководитель','director-3']];
 const amendmentCatalog={
+ replacementPackages:[
+  "2026 KASIPKER Bailanysta iD Phone",
+  "Kazakhtelecom LTE SOHO Light",
+  "NOMAD Bailanysta",
+  "NOMAD Bari bar",
+  "ВЦИ Nomad bari bar OZGE_pr",
+  "ВЦИ Small Business LTE Soyle_pr",
+  "*01.26 2025 SERIKTES NOMAD Bailanysta",
+  "*09.24 Областной IP VPN (расчетный)",
+  "2025 SERIKTES Bailanysta 100 ID Phone",
+  "2025 SERIKTES Bailanysta 100 OTA",
+  "2025 SERIKTES Bailanysta 100 УН",
+  "2025 SERIKTES Qorganysta",
+  "2026 Bastau Call 50",
+  "2026 Bastau Cam 100",
+  "2026 Bastau Cam 50",
+  "2026 KASIPKER Bailanysta ОТА",
+  "2026 KASIPKER Bailanysta УН",
+  "2026 KASIPKER Bari bar УН/iD Phone",
+  "2026 KASIPKER Bari bar УН/ОТА",
+  "2026 KASIPKER Bari bar УН/УН",
+  "2026 KASIPKER Qorganysta",
+  "2026 Kasipker Qorganysta 5G MTC",
+  "2026 Qauipsiz ShymSafe (+ Аренда камеры Itall sm)",
+  "2026 SENIM Halyk",
+  "2026 ВЦИ SERIKTES Bailanysta УН/ID Phone",
+  "2026 ВЦИ SERIKTES Bailanysta УН/ОТА",
+  "2026 ВЦИ SERIKTES Bailanysta УН/УН",
+  "2026 ВЦИ SERIKTES Qorganysta",
+  "2026 Видеонаблюдение для ПВЗ WB",
+  "B2B Wi-Fi Public по LTE",
+  "B2B Wi-Fi Target",
+  "B2B Wi-Fi Target Bank",
+  "B2B АТВ Стандарт для ИП",
+  "B2B временное отключение iDTV",
+  "B2B временное отключение видеонаблюдение (ИП)",
+  "Colocation",
+  "Corporate Colocation_поюнитно",
+  "Corporate Colocation_стойка/шкаф",
+  "Dedicated",
+  "Diplomat 1 iD Phone",
+  "Halyk_доп.пакет(ТЕСТ)",
+  "ID TV Business Hall пакет",
+  "ID TV Business Small пакет",
+  "ID TV Online Business пакет",
+  "ISDN BRI (2B+D)",
+  "ISDN PRI (30B+D) unlim",
+  "KASIPKER Bailanysta iD Phone",
+  "KASIPKER Bailanysta ОТА",
+  "KASIPKER Bailanysta УН",
+  "Kazakhtelecom LTE SOHO",
+  "Kazakhtelecom LTE SOHO Advanced",
+  "Kazakhtelecom LTE SOHO Advanced Light",
+  "Kazakhtelecom LTE SOHO Advanced iD Phone",
+  "Kazakhtelecom LTE SOHO Advanced iD Phone Light",
+  "Kazakhtelecom LTE SOHO Base iD Phone",
+  "Kazakhtelecom LTE SOHO Light iD Phone",
+  "Kazakhtelecom LTE Small Business",
+  "Kazakhtelecom LTE Small Business iD Phone",
+  "Meet Me Conferencing",
+  "NOMAD Qorganysta",
+  "QORGAU 360",
+  "Rent a Rack Аренда стойки до 2-х лет",
+  "Rent a Rack Аренда стойки от 2 до 3 лет",
+  "Rent a Rack Аренда стойки свыше 3 лет",
+  "Rent a Rack Аренда стойки/шкафа",
+  "SERIKTES Bailanysta 30/14 OTA",
+  "SERIKTES Bailanysta 30/14 iD Phone",
+  "SERIKTES Bailanysta 30/14 УН",
+  "TV plus Business (c STB)",
+  "TV plus Business (без STB)",
+  "TV plus Business Hall (c STB)",
+  "TV plus Business Hall (без STB)",
+  "TV plus Business Home (c STB)",
+  "TV plus Business Home (без STB)",
+  "TV plus Business Personal (c STB)",
+  "TV plus Business Personal (без STB)",
+  "TV plus Business Small (c STB)",
+  "TV plus Business Small (без STB)",
+  "TV plus Служебный (IPTV) пакет",
+  "TV plus Служебный (OTT) пакет",
+  "Trunk",
+  "Trunk Special+",
+  "Uzilissiz ОВН Платформа (ВЛ/Ethernet)",
+  "iD Phone",
+  "iD Phone для ИП",
+  "Аренда кабельной канализации 1 км",
+  "Аренда одного места на телефонной опоре",
+  "Аренда прямого провода",
+  "Безопасное онлайн видеонаблюдение для бизнеса (ИП)",
+  "Видеоаналитика на движимых объектах (LTE)",
+  "Видеонаблюдение для бизнеса вне пакета от 1 камеры",
+  "Видеонаблюдение для бизнеса вне пакета_new",
+  "Виртуальный call-center SDP (расчетный)",
+  "Виртуальный дата центр (VDC)",
+  "Виртуальный номер SDP",
+  "Виртуальный номер SIP",
+  "Городской Eth IP VPN (расчетный)",
+  "Городской IP VPN (расчетный)",
+  "ДИС Предоставление права пользования лицензиями",
+  "Международный IP VPN (расчетный)",
+  "ОВН платформа без ИИ",
+  "ОВН платформа с ИИ",
+  "Онлайн-доступ к камерам видеонаблюдения",
+  "Онлайн-доступ к камерам видеонаблюдения 30",
+  "Поток Е1",
+  "Республиканский IP VPN (расчетный)",
+  "Телефон FXS",
+  "Техобслуживание кабеля, за 1 км",
+  "Универсальный номер - BASTAU",
+  "Универсальный номер - KEN",
+  "Универсальный номер - ORTA",
+  "Универсальный номер - OZGE",
+  "Универсальный номер - SOYLE",
+  "Услуги мобильной связи ID Phone Mobile Базовый",
+  "Услуги мобильной связи ID Phone Mobile Премиум",
+  "Услуги мобильной связи ID Phone Mobile Стандарт",
+  "Услуги мобильной связи ID Phone Mobile VIP"
+ ],
  payers:['Учебный Плательщик А','Учебный Плательщик Б','Учебный Плательщик В'],
  trunk:['ТЕСТ Номер Trunk для миграции','Номер Trunk'],
  services:[
@@ -66,13 +185,20 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  const replaceCatalog=screen==='replace-offer'||screen==='replace-review';
  const savedReplacement=amendment?.replacement;
  const previousOffer='B2B Wi-Fi SOHO';
- const replacementOffer='LTE Light SOHO';
+ const replacementOffer='Kazakhtelecom LTE SOHO Light';
+ const targetPackage='package-'+catalog.replacementPackages.indexOf(replacementOffer);
+ const replacementProducts=[
+  ['*10.23 iD Net Business 1','8200001'],
+  ['Wi-Fi SOHO','306001'],['Wi-Fi SOHO','306002'],['Wi-Fi SOHO','306003'],
+  ['Телефон для бизнеса',''],['4G Интернет для бизнеса','']
+ ];
  const account='90000001';
  const client='ИП УЧЕБНЫЙ КЛИЕНТ';
  const user='DEMO_OPERATOR';
  const product='*01.17 iD Net Small Business FTTx';
  const products=[product,'*04.20 Аренда last mile без ВОЛС 192 - 2048Кбит/с','*05.23 Authority Standard-2 ADSL','*05.23 Authority Standard-2а ADSL','*05.23 iD Net Authority Standard-2','*10.23 iD Net Business 1 FTTH'];
  const style=`<style>
+ .crm-work .crm-replacement-remove{background:#fd9191}.crm-work .crm-replacement-install{background:rgba(23,183,65,.25)}
  .crm-work{--crm-blue:#2e69b8;--crm-ink:#333;--crm-border:#d6dfe6;box-sizing:border-box;width:100%;min-width:0;min-height:0;flex:1;overflow:auto;position:relative;background:#f6f6f6;color:var(--crm-ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;border:1px solid #dedede;container-type:inline-size}
  .crm-work *{box-sizing:border-box}.crm-work h2,.crm-work h3,.crm-work p{margin:0}.crm-work h2{font-size:23px;font-weight:400;color:#202020}.crm-work h3{font-size:19px;font-weight:400;color:#202020}.crm-work a,.crm-work .crm-link,.crm-work .crm-tabs>span{color:#245a96}
  .crm-work header{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:45px;border-bottom:1px solid #d9d9d9;background:#f6f6f6;padding:0 9px}.crm-work nav,.crm-work .crm-header-right{display:flex;align-items:center;white-space:nowrap;gap:8px}.crm-work nav button{background:none;border:0;border-radius:0;padding:0 11px;height:38px;gap:9px;display:inline-flex;align-items:center;color:#333}.crm-work nav .crm-current{border-bottom:3px solid #2e69b8;color:#245a96}.crm-work .crm-icon{font:21px/1 Arial,sans-serif;color:inherit}.crm-work .crm-nav-icon{width:22px;height:22px;flex:none;fill:currentColor}.crm-work .crm-header-right .crm-nav-icon{width:20px;height:20px;fill:#82868a}.crm-work :is(input,select)[tabindex="-1"]{pointer-events:none}.crm-work .crm-badge{display:inline-grid;place-items:center;background:#f7ca50;border-radius:20px;width:25px;height:21px;font-weight:700;color:#191919}
@@ -259,13 +385,28 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  const reviewDialog=`<dialog data-dialog="review" class="crm-review-dialog crm-light" aria-label="Предварительный просмотр заказа">${panelTitle('Предварительный просмотр заказа')}<div class="crm-dialog-body">
   <div class="crm-scroll"><table>${columns(['','Наименование','Миним. кол-во','Макс. кол-во'])}<tbody><tr class="crm-review-row crm-table-row" data-product-row><td>${demoBtn('▸','crm-quiet','Развернуть позицию')}</td><td>${button('1001_'+product,'data-variant-select aria-pressed="false"','crm-link')}</td><td>1</td><td>1</td></tr></tbody></table></div>${feedback}
   <div class="crm-actions">${demoBtn('ОК')}${button('Далее　❯','data-variant')}</div></div></dialog>`;
+ const packagePageSize=10;
+ const packages=catalog.replacementPackages.map((name,index)=>({name,index}));
+ let packageMatches=packages, packagePage=0;
+ const offerRow=(name,id,term='Неконтрактный')=>`<tr class="crm-table-row" data-radio-row><td><input type="radio" name="replacementOffer" value="${id}" aria-label="${name}"></td><td>${name}</td><td>${term}</td><td>${demoBtn('Проверка ТВ','crm-blue')}</td></tr>`;
+ const packageRows=()=>packageMatches.slice(packagePage*packagePageSize,(packagePage+1)*packagePageSize)
+  .map(({name,index})=>offerRow(name,'package-'+index,name==='2025 SERIKTES Bailanysta 100 ID Phone'?'1 год':undefined)).join('')
+  ||'<tr><td colspan="4">Нет данных для отображения.</td></tr>';
+ const offerHeaders=columns(['Выбор','Продуктовое предложение','Срок действия','']);
  const replacementDialog=`<dialog data-dialog="replace-offer" class="crm-light crm-review-dialog" aria-label="Замена продуктового предложения">${panelTitle('Замена продуктового предложения')}
  <div class="crm-dialog-body"><p class="crm-rule">Текущее предложение: <strong>${previousOffer}</strong></p>
  <div class="crm-tabs" role="tablist" aria-label="Тип предложения">${button('Пакетные предложения','role="tab" aria-selected="false" data-replace-tab="package"')}${button('Простые предложения','role="tab" aria-selected="false" data-replace-tab="simple"')}</div>
- ${[['package',[replacementOffer]],['simple',products]].map(([type,items])=>`<div data-replace-panel="${type}" role="tabpanel" hidden><div class="crm-scroll"><table>${columns(['Выбор','Продуктовое предложение'])}<tbody>${items.map((name,index)=>`<tr data-radio-row><td><input type="radio" name="replacementOffer" value="${type}-${index}" aria-label="${name}"></td><td>${name}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}
+ <div data-replace-panel="package" role="tabpanel" aria-label="Пакетные предложения" hidden>
+  <div class="crm-fields-line"><input name="packageSearch" aria-label="Введите название предложения" placeholder="Введите название предложения">${button('Поиск','data-package-search')}${button('Очистить','data-package-clear')}</div>
+  <div class="crm-scroll"><table>${offerHeaders}<tbody data-package-rows>${packageRows()}</tbody></table></div>
+  <nav class="crm-pages" aria-label="Страницы пакетных предложений">${button('❮','data-package-page="-1" aria-label="Предыдущая страница" disabled')}<span data-package-range aria-live="polite">1 – ${packagePageSize} из ${packages.length}</span>${button('❯','data-package-page="1" aria-label="Следующая страница"')}</nav>
+ </div>
+ <div data-replace-panel="simple" role="tabpanel" aria-label="Простые предложения" hidden><div class="crm-scroll"><table>${offerHeaders}<tbody>${products.map((name,index)=>offerRow(name,'simple-'+index)).join('')}</tbody></table></div></div>
  ${feedback}<div class="crm-actions">${button('Перейти к заказу','data-replace-proceed','crm-primary')}</div></div></dialog>`;
  const replacementReview=`<dialog data-dialog="replace-review" class="crm-light crm-review-dialog" aria-label="Предварительный просмотр заказа">${panelTitle('Предварительный просмотр заказа')}
- <div class="crm-dialog-body"><div class="crm-scroll"><table>${columns(['Текущее предложение','Новое предложение'])}<tbody><tr><td>${previousOffer}</td><td>${replacementOffer}</td></tr></tbody></table></div>
+ <div class="crm-dialog-body"><p class="crm-rule">${previousOffer} → ${replacementOffer}</p><div class="crm-scroll"><table>${columns(['','Номер продукта','Отказ','Действие','Наименование'])}<tbody>
+ ${replacementProducts.map(([name,number])=>`<tr class="crm-replacement-${number?'remove':'install'}"><td></td><td>${number}</td><td>Нет</td><td>${number?'Снятие':'Установка'}</td><td>${name}</td></tr>`).join('')}
+ </tbody></table></div>
  <div class="crm-actions">${button('Далее','data-replace-confirm','crm-primary')}</div></div></dialog>`;
  const detailsTabs=['Основная информация','Дополнительные сервисы','Оборудование','Единовременные','Скидки','Этапы','Уточнения данных','Файлы','Подписанные документы'];
  const contactIcon=smallIcon('<circle cx="9" cy="7" r="4"/><path d="M2 18v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2c0 3-14 3-14 0zm17-7h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>');
@@ -358,8 +499,12 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  const savedOrder=['trunk-submit','change-submit','replace-submit'].includes(screen);
  const replacementPositions=()=>`<div class="crm-positions"><div class="crm-rule"><h2>Позиции заказа</h2></div>
   <div class="crm-scroll"><table aria-label="Старые и новые продукты">${columns(['№','Позиция','Продуктовое предложение','Номер продукта','Действия','Статус'])}<tbody>
-  <tr><td>1</td><td>Старый продукт</td><td>${previousOffer}</td><td>000010</td><td>${positionActions('inactive')}</td><td>К замене</td></tr>
-  <tr><td>2</td><td>Новый продукт</td><td>${replacementOffer}</td><td><input name="productNumber" aria-label="Номер нового продукта" readonly></td><td>${positionActions(replaceEditing?'replace':'inactive')}</td><td data-reservation>${savedReplacement?'Зарезервирован':'Номер не выбран'}</td></tr>
+  ${replacementProducts.map(([name,number],index)=>{
+   const reservable=index===replacementProducts.length-1;
+   return `<tr class="crm-replacement-${number?'remove':'install'}"><td>${index+1}</td><td>${number?'Старый продукт':'Новый продукт'}</td><td>${name}</td>
+    <td>${reservable?'<input name="productNumber" aria-label="Номер нового продукта" readonly>':number}</td><td>${positionActions(replaceEditing&&reservable?'replace':'inactive')}</td>
+    <td${reservable?' data-reservation':''}>${number?'К замене':reservable?(savedReplacement?'Зарезервирован':'Номер не выбран'):'К установке'}</td></tr>`;
+  }).join('')}
   </tbody></table></div></div>`;
  const validSelection=(key,items)=>Array.isArray(items)?[...new Set(items.filter(i=>Number.isInteger(i)&&i>=0&&i<catalog[key].length))]:[];
  let selectedServices=validSelection('services',amendment?.services);
@@ -419,6 +564,22 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  const value=name=>field(name)?.value||'';
  const checked=name=>find('[name="'+name+'"]:checked');
  const findDialog=name=>find('[data-dialog="'+name+'"]');
+ const packageTargetSelector='[name="replacementOffer"][value="'+targetPackage+'"]';
+ function renderPackages(){
+  const first=packagePage*packagePageSize, total=packageMatches.length;
+  find('[data-package-rows]').innerHTML=packageRows();
+  find('[data-package-range]').textContent=total?(first+1)+' – '+Math.min(first+packagePageSize,total)+' из '+total:'0 предложений';
+  find('[data-package-page="-1"]').disabled=packagePage===0;
+  find('[data-package-page="1"]').disabled=first+packagePageSize>=total;
+  setHint(packageTargetSelector);
+ }
+ function searchPackages(clear=false){
+  if(clear)field('packageSearch').value='';
+  const term=value('packageSearch').trim().toLocaleLowerCase();
+  packageMatches=packages.filter(({name})=>name.toLocaleLowerCase().includes(term));
+  packagePage=0;
+  renderPackages();
+ }
  function showAccountProducts(){
   find('[data-account-summary]').hidden=true;
   find('[data-account-order-list]').hidden=true;
@@ -623,11 +784,16 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   setHint(screen==='replace-offer'?'[data-replace-tab="package"]':'[data-replace-confirm]');
  }
  const selectReplacement=radio=>{
-  if(screen!=='replace-offer'||radio?.name!=='replacementOffer'||radio.value!=='package-0')return;
+  if(screen!=='replace-offer'||radio?.name!=='replacementOffer'||radio.value!==targetPackage)return;
   advance('replacement');
   setHint('[data-replace-proceed]');
  };
- if(screen==='replace-offer')panel.addEventListener('change',event=>selectReplacement(event.target));
+ if(screen==='replace-offer'){
+  panel.addEventListener('change',event=>selectReplacement(event.target));
+  panel.addEventListener('keydown',event=>{
+   if(event.key==='Enter'&&event.target.name==='packageSearch'){event.preventDefault();searchPackages();}
+  });
+ }
  if(changeStage){
   field('payer').value=savedChange?.payer||account;
   field('contact').value=phone(contacts.findIndex(([, ,key])=>key===contactType));
@@ -752,12 +918,19 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    for(const radio of dialog.querySelectorAll('[name="replacementOffer"]'))radio.checked=false;
    if(type==='package'){
     advance('packages');
-    setHint('[name="replacementOffer"][value="package-0"]');
+    setHint(packageTargetSelector);
    }
    return;
   }
+  if('packageSearch' in data||'packageClear' in data){searchPackages('packageClear' in data);return;}
+  if('packagePage' in data){
+   const last=Math.max(0,Math.ceil(packageMatches.length/packagePageSize)-1);
+   packagePage=Math.max(0,Math.min(last,packagePage+Number(data.packagePage)));
+   renderPackages();
+   return;
+  }
   if('replaceProceed' in data){
-   if(replacementCategory!=='package'||checked('replacementOffer')?.value!=='package-0'){
+   if(replacementCategory!=='package'||checked('replacementOffer')?.value!==targetPackage){
     showError('Выберите пакетное предложение по заданию.',dialog);
     return;
    }

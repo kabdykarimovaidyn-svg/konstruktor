@@ -124,7 +124,7 @@ function addReplacementSection(project,menu,end){
   ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
   ['orders','Список заказов','Нажмите на первый лицевой счёт в таблице.'],
   ['account-replace','Действующие продуктовые предложения','Откройте «Продуктовые предложения». Найдите B2B Wi-Fi SOHO и нажмите «Заменить» (стрелка вправо на синем фоне).'],
-  ['replace-offer','Выбор нового предложения','Откройте «Пакетные предложения», выберите LTE Light SOHO и нажмите «Перейти к заказу».'],
+  ['replace-offer','Выбор нового предложения','Откройте «Пакетные предложения», выберите Kazakhtelecom LTE SOHO Light и нажмите «Перейти к заказу».'],
   ['replace-review','Предварительный просмотр замены','Проверьте старое и новое предложения. Нажмите «Далее», чтобы создать заказ на замену.'],
   ['replace-order','Резервирование номера и контакт','В строке «Новый продукт» откройте список номеров. Выберите любой доступный номер, нажмите «Резервировать» и укажите любой доступный контактный телефон. Затем сохраните заказ.'],
   ['replace-submit','Передача заказа на замену','Проверьте сохранённый номер и контактный телефон. Нажмите «Передать в обработку».']
@@ -150,6 +150,16 @@ function upgradeCRM(project){
  if(!project.id.startsWith('crm_')||project.title!=='CRM 2.0 — создание заказа')return false;
  const menu=project.steps.find(step=>step.template==='sections');
  const end=project.steps.find(step=>step.id===menu?.next&&step.type==='end');
+ const savedOffer=project.steps.find(step=>step.crmScreen==='replace-offer');
+ if(savedOffer){
+  let updated=false;
+  for(const field of ['instruction','examInstruction']){
+   if(!savedOffer[field]?.includes('LTE Light SOHO'))continue;
+   savedOffer[field]=savedOffer[field].replaceAll('LTE Light SOHO','Kazakhtelecom LTE SOHO Light');
+   updated=true;
+  }
+  return updated;
+ }
  if(!end||menu.sections.length!==project.groups.length||![3,4].includes(menu.sections.length))return false;
  const hasScreen=screen=>project.steps.some(step=>step.crmScreen===screen);
  if(!hasScreen('trunk-submit')||hasScreen('replace-order')||hasScreen('change-order')!==(menu.sections.length===4))return false;
