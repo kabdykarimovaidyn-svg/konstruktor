@@ -216,8 +216,11 @@ function verifyAmendment(course){
  assert.ok([...servicePair,...oncePair].every(i=>i>=0));
  function mount(screen,rules,amendment){
   let checks={};
+  const replacementContent={style:{},scrollHeight:580};
   const errors=[],next=[],actions=[],changeHandlers=[],handlers={},dialog={
-   open:false,showModal(){this.open=true;},close(){this.open=false;},querySelector:()=>({textContent:''}),querySelectorAll:()=>[]
+   open:false,showModal(){this.open=true;},close(){this.open=false;},
+   querySelector:selector=>selector==='[data-replacement-content]'?replacementContent:selector==='[data-feedback]'?{textContent:''}:null,
+   querySelectorAll:()=>[]
   };
   const elements=new Map();
   const panel={
@@ -442,6 +445,7 @@ function verifyAmendment(course){
  assert.match(replaceOffer.panel.innerHTML,/data-replace-panel="package" role="tabpanel" aria-label="Пакетные предложения">/);
  assert.equal(catalog.replacementPackages.length,117);
  const defaultPackage=mount('replace-offer');
+ assert.equal(Number(defaultPackage.dialog.querySelector('[data-replacement-content]').style.zoom),478/580);
  defaultPackage.field('replacementOffer',':checked').value='package-1';
  defaultPackage.click({replaceProceed:''});
  assert.equal(defaultPackage.next.length,1);

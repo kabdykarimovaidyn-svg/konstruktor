@@ -216,14 +216,8 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  .crm-work dialog{box-sizing:border-box;padding:0;outline:0;color:#252525;background:#f7f7f7;border:1px solid #adb4b8;border-radius:0;box-shadow:0 2px 12px #0005;width:min(800px,calc(100% - 24px));max-height:var(--crm-dialog-space,calc(100% - 30px));overflow:auto}.crm-work dialog[open]:not(.crm-editor-modal){position:fixed;inset-block:var(--crm-dialog-top,8px) var(--crm-dialog-bottom,8px);margin:auto}.crm-work dialog::backdrop{background:#32323270}.crm-work dialog.crm-light::backdrop{background:#7772}.crm-work dialog[open].crm-editor-modal{position:relative;inset:auto;max-height:none;margin:8px auto}.crm-work .crm-dialog-title{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;min-height:48px;background:#eee;border-bottom:1px solid #cdd0d2}.crm-work .crm-dialog-title h2{font-size:20px}.crm-work .crm-dialog-title .crm-quiet{font-size:19px}.crm-work .crm-dialog-body{padding:12px}.crm-work .crm-offer-dialog{width:min(819px,calc(100% - 22px))}.crm-work .crm-address-dialog{width:min(504px,calc(100% - 24px))}.crm-work .crm-address-dialog .crm-formrow{grid-template-columns:32% 64%;gap:6px;margin-bottom:8px}.crm-work .crm-address-dialog .crm-short{max-width:245px}.crm-work .crm-address-dialog .crm-fields-line :first-child{flex:0 0 31%}.crm-work .crm-review-dialog{width:min(1096px,calc(100% - 22px));min-height:min(299px,var(--crm-dialog-space,299px))}.crm-work .crm-review-dialog .crm-dialog-body{display:flex;flex-direction:column;justify-content:space-between;min-height:248px}.crm-work .crm-catalog-search{display:grid;grid-template-columns:auto minmax(100px,1fr) auto auto;gap:4px;align-items:center;margin-bottom:14px}.crm-work .crm-catalog-search>span{color:#245a96;padding:14px;border-left:3px solid #3069b6}.crm-work .crm-offer-table td{height:48px}.crm-work .crm-offer-table .crm-link{font-weight:400;color:#222}.crm-work .crm-offer-table [aria-pressed=true]{color:#245a96}.crm-work .crm-offer-table tr:has([aria-pressed=true]){background:#f7f8e9}.crm-work .crm-review-row{background:#d2e8d2}.crm-work .crm-modal-results{background:white}.crm-work .crm-dealer-dialog{min-height:min(600px,var(--crm-dialog-space,calc(100% - 30px)))}.crm-work .crm-dealer-dialog .crm-dialog-body{display:flex;flex-direction:column;min-height:535px}.crm-work .crm-dealer-dialog .crm-actions{margin-top:auto}.crm-work .crm-contact-dialog .crm-dialog-body{min-height:395px;display:flex;flex-direction:column}.crm-work .crm-contact-dialog .crm-actions{margin-top:auto}.crm-work .crm-contact-dialog th{background:#edf0f4}.crm-work .crm-contact-dialog td,.crm-work .crm-contact-dialog th{border:1px solid #e3e6e9}.crm-work .crm-feedback{color:#a02f25;padding:4px 0}
  .crm-work .crm-calendar-anchor{position:relative;display:flex;align-items:center;flex:1;min-width:0}.crm-work .crm-calendar-anchor>input{padding-right:28px}.crm-work .crm-calendar-anchor>button{position:absolute;right:2px;top:0;width:26px;padding:0}.crm-work .crm-calendar{position:absolute;left:0;top:100%;z-index:4;width:276px;max-width:74vw;background:white;border:1px solid #bbb;box-shadow:0 2px 5px #0004;padding:8px 13px}.crm-work .crm-calendar.crm-calendar-up{bottom:100%;top:auto}.crm-work .crm-calendar-head{display:flex;justify-content:space-between;align-items:center;color:#245a96;font-size:18px}.crm-work .crm-calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center;align-items:center;margin-top:8px}.crm-work .crm-calendar-grid span{color:#737373}.crm-work .crm-calendar button{min-height:32px;padding:2px;border:0;background:none;color:#245a96}.crm-work .crm-calendar button[aria-current=date]{background:#2e69b8;color:white;border-radius:50%}.crm-work .crm-calendar-today{display:block;margin:5px auto;font-size:16px}
  .crm-work .crm-address-dialog .crm-dialog-title{min-height:42px;padding:5px 10px;flex:none}
- .crm-work dialog[data-dialog="replace-offer"][open]{display:flex;flex-direction:column;overflow:hidden}
- .crm-work dialog[data-dialog="replace-offer"]>.crm-dialog-title{flex:none}
- .crm-work dialog[data-dialog="replace-offer"]>.crm-dialog-body{min-height:0;justify-content:flex-start;overflow:hidden}
- .crm-work dialog[data-dialog="replace-offer"]>.crm-dialog-body>:not([data-replace-panel]){flex:none}
- .crm-work [data-replace-panel]:not([hidden]){display:flex;flex-direction:column;min-height:0;overflow:hidden}
- .crm-work [data-replace-panel]>.crm-scroll{min-height:0}
- .crm-work [data-replace-panel]>:not(.crm-scroll){flex:none}
- .crm-work .crm-replace-footer{flex:none;margin:0;padding:8px 12px;border-top:1px solid #cdd0d2;background:#f7f7f7}
+ .crm-work dialog[data-dialog="replace-offer"]{width:min(1000px,calc(100% - 22px))}
+ .crm-work [data-replacement-content]{zoom:.9}
  .crm-work .crm-address-dialog .crm-dialog-body{padding:9px 10px}
  .crm-work .crm-address-dialog .crm-formrow{grid-template-columns:34% minmax(0,1fr);gap:5px;margin-bottom:6px;min-height:28px}
  .crm-work .crm-address-dialog .crm-formrow:last-child{margin-bottom:0}
@@ -402,7 +396,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   .map(({name,index})=>offerRow(name,'package-'+index,name==='2025 SERIKTES Bailanysta 100 ID Phone'?'1 год':undefined)).join('')
   ||'<tr><td colspan="4">Нет данных для отображения.</td></tr>';
  const offerHeaders=columns(['Выбор','Продуктовое предложение','Срок действия','']);
- const replacementDialog=`<dialog data-dialog="replace-offer" class="crm-light crm-review-dialog" aria-label="Замена продуктового предложения">${panelTitle('Замена продуктового предложения')}
+ const replacementDialog=`<dialog data-dialog="replace-offer" class="crm-light crm-review-dialog" aria-label="Замена продуктового предложения"><div data-replacement-content>${panelTitle('Замена продуктового предложения')}
  <div class="crm-dialog-body"><p class="crm-rule">Текущее предложение: <strong>${previousOffer}</strong></p>
  <div class="crm-tabs" role="tablist" aria-label="Тип предложения">${button('Пакетные предложения','role="tab" aria-selected="true" data-replace-tab="package"','crm-current')}${button('Простые предложения','role="tab" aria-selected="false" data-replace-tab="simple"')}</div>
  <div data-replace-panel="package" role="tabpanel" aria-label="Пакетные предложения">
@@ -411,7 +405,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   <nav class="crm-pages" aria-label="Страницы пакетных предложений">${button('❮','data-package-page="-1" aria-label="Предыдущая страница" disabled')}<span data-package-range aria-live="polite">1 – ${packagePageSize} из ${packages.length}</span>${button('❯','data-package-page="1" aria-label="Следующая страница"')}</nav>
  </div>
  <div data-replace-panel="simple" role="tabpanel" aria-label="Простые предложения" hidden><div class="crm-scroll"><table>${offerHeaders}<tbody>${products.map((name,index)=>offerRow(name,'simple-'+index)).join('')}</tbody></table></div></div>
- ${feedback}</div><div class="crm-actions crm-replace-footer">${button('Перейти к заказу','data-replace-proceed','crm-primary')}</div></dialog>`;
+ ${feedback}<div class="crm-actions">${button('Перейти к заказу','data-replace-proceed','crm-primary')}</div></div></div></dialog>`;
  const replacementReview=`<dialog data-dialog="replace-review" class="crm-light crm-review-dialog" aria-label="Предварительный просмотр заказа">${panelTitle('Предварительный просмотр заказа')}
  <div class="crm-dialog-body"><p class="crm-rule">${previousOffer} → ${replacementOffer}</p><div class="crm-scroll"><table>${columns(['','Номер продукта','Отказ','Действие','Наименование'])}<tbody>
  ${replacementProducts.map(([name,number])=>`<tr class="crm-replacement-${number?'remove':'install'}"><td></td><td>${number}</td><td>Нет</td><td>${number?'Снятие':'Установка'}</td><td>${name}</td></tr>`).join('')}
@@ -581,6 +575,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   find('[data-package-page="-1"]').disabled=packagePage===0;
   find('[data-package-page="1"]').disabled=first+packagePageSize>=total;
   setHint(packageTargetSelector);
+  if(backdropStyle)fitDialogs();
  }
  function searchPackages(clear=false){
   if(clear)field('packageSearch').value='';
@@ -607,19 +602,16 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   panel.style.setProperty('--crm-dialog-top',top+'px');
   panel.style.setProperty('--crm-dialog-bottom',bottom+'px');
   panel.style.setProperty('--crm-dialog-space',space+'px');
-  const offerDialog=findDialog('offer');
-  const offerContent=offerDialog?.open?offerDialog.querySelector('[data-offer-content]'):null;
-  if(offerContent){
-   offerContent.style.zoom='1';
-   const height=offerContent.scrollHeight;
-   offerContent.style.zoom=String(height&&space>2?Math.min(0.875,(space-2)/height):0.875);
-  }
-  const addressDialog=findDialog('address');
-  const addressContent=addressDialog?.open?addressDialog.querySelector('[data-address-content]'):null;
-  if(addressContent){
-   addressContent.style.zoom='1';
-   const height=addressContent.scrollHeight;
-   addressContent.style.zoom=String(height&&space>2?Math.min(0.9,(space-2)/height):0.9);
+  for(const [name,contentSelector,maxZoom] of [
+   ['offer','[data-offer-content]',0.875],['address','[data-address-content]',0.9],
+   ['replace-offer','[data-replacement-content]',0.9]
+  ]){
+   const dialog=findDialog(name);
+   const content=dialog?.open?dialog.querySelector(contentSelector):null;
+   if(!content)continue;
+   content.style.zoom='1';
+   const height=content.scrollHeight;
+   content.style.zoom=String(height&&space>2?Math.min(maxZoom,(space-2)/height):maxZoom);
   }
   const clip='.crm-work dialog::backdrop{clip-path:inset('+Math.max(0,frame.top,taskBottom)+'px 0 '+Math.max(0,window.innerHeight-frame.bottom)+'px)}';
   if(backdropStyle.textContent!==clip)backdropStyle.textContent=clip;
@@ -646,7 +638,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    }
    fitDialogs();
    dialog.showModal();
-   if(name==='address'||name==='offer')fitDialogs();
+   if(['address','offer','replace-offer'].includes(name))fitDialogs();
   }
  };
  const setHint=selector=>{
@@ -926,6 +918,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    for(const block of dialog.querySelectorAll('[data-replace-panel]'))block.hidden=block.dataset.replacePanel!==type;
    for(const radio of dialog.querySelectorAll('[name="replacementOffer"]'))radio.checked=false;
    setHint(type==='package'?packageTargetSelector:'[data-replace-tab="package"]');
+   if(backdropStyle)fitDialogs();
    return;
   }
   if('packageSearch' in data||'packageClear' in data){searchPackages('packageClear' in data);return;}
