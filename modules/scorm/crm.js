@@ -55,7 +55,7 @@ function migrateStreetRules(step){
   }
  }
 }
-function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address="",rules={},amendment={}}={},streets=addressStreets,numbers=productNumbers,contacts=contactRows,catalog=amendmentCatalog){
+function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=false,address="",rules={},amendment={}}={},streets=addressStreets,numbers=productNumbers,contacts=contactRows,catalog=amendmentCatalog){
  const account='90000001';
  const client='ИП УЧЕБНЫЙ КЛИЕНТ';
  const user='DEMO_OPERATOR';
@@ -505,11 +505,16 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   }
  };
  const selected=key=>Array.from(panel.querySelectorAll('[name="amend-'+key+'"]:checked'),input=>Number(input.value));
+ const matchesServices=(key,values)=>[rules[key+'1'],rules[key+'2']].filter(Boolean)
+  .every(label=>values.some(i=>catalog[key][i]===label));
  const required=(key,values)=>{
-  const labels=[rules[key+'1'],rules[key+'2']].filter(Boolean);
   if(values.length!==2){wrong('Выберите ровно две позиции.');return false;}
-  if(!labels.every(label=>values.some(i=>catalog[key][i]===label))){wrong('Проверьте выбранные услуги по заданию.');return false;}
+  if(!matchesServices(key,values)){wrong('Проверьте выбранные услуги по заданию.');return false;}
   return true;
+ };
+ const servicesReady=()=>{
+  const services=selected('services');
+  return services.length===2&&matchesServices('services',services);
  };
  const changeAmendTab=key=>{
   for(const tab of panel.querySelectorAll('[data-amend-tab]')){
@@ -555,9 +560,10 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
     field('productNumber').value='';
     numberMethod='';
     setHint('[data-trunk-auto]');
+    if(screen==='trunk-number'&&catalog.trunk.includes(event.target.value)&&matches('trunkModification',event.target.value))advance('modification');
    }
-   if(screen==='trunk-client'&&event.target.name==='visit')setHint('[name="reason"]');
-   if(screen==='trunk-client'&&event.target.name==='reason')setHint('[data-open="trunk-position"]');
+   if(screen==='trunk-client'&&event.target.name==='visit'){setHint('[name="reason"]');if(event.target.value)advance('visit');}
+   if(screen==='trunk-client'&&event.target.name==='reason'){setHint('[data-open="trunk-position"]');if(event.target.value)advance('reason');}
   });
  }
  if(screen==='account-amend'||screen==='account-trunk')setHint('[data-account-products]');
@@ -565,7 +571,10 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   const assigned=screen==='amend-services'?'services':screen==='amend-once'?'once':'';
   setHint(assigned?'[data-amend-tab="'+assigned+'"]':'[data-amend-process]');
   panel.addEventListener('change',event=>{
-   if(event.target.name==='amend-services'&&selected('services').length===2)setHint('[data-amend-tab="main"]');
+   if(screen==='amend-services'&&event.target.name==='amend-services'&&servicesReady()){
+    setHint('[data-amend-tab="main"]');
+    advance('services-selected');
+   }
   });
  }
  if(screen==='home'||screen==='orders')setHint('[data-next]');
@@ -587,6 +596,11 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
  if(screen==='details'){
   field('orderAddress').value=field('newAddress').value=typeof address==='string'?address.slice(0,120):'';
   setHint('[name="date"]');
+  panel.addEventListener('change',event=>{
+   const {name,value}=event.target;
+   if(name==='date'&&dateKey(value)&&matches('date',value,dateKey))advance('date');
+   if(['time','visit','reason'].includes(name)&&value&&matches(name,value))advance(name);
+  });
  }
  panel.addEventListener('change',event=>{
   if(!event.target.closest('[data-dialog="address"]'))return;
@@ -621,6 +635,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    find('[data-account-product-list]').hidden=false;
    control.classList.add('crm-current');
    setHint('[data-amend-edit]');
+   advance('products');
    return;
   }
   if('amendEdit' in data){next(undefined,{});return;}
@@ -628,6 +643,14 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    if(data.amendTab==='once'&&screen==='amend-services'){wrong('Сначала сохраните дополнительные сервисы.');return;}
    if(data.amendTab==='services'&&screen!=='amend-services'){wrong('Дополнительные сервисы уже сохранены.');return;}
    changeAmendTab(data.amendTab);
+   if(screen==='amend-services'){
+    if(data.amendTab==='services')advance('services-tab');
+    if(data.amendTab==='main'&&servicesReady())advance('back-to-order');
+   }
+   if(screen==='amend-once'){
+    if(data.amendTab==='once')advance('once-tab');
+    if(data.amendTab==='main'&&selectedOnce.length===2)advance('back-to-order');
+   }
    return;
   }
   if('amendAdd' in data){
@@ -635,6 +658,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    for(const input of panel.querySelectorAll('[name="amend-once"]'))input.checked=selectedOnce.includes(Number(input.value));
    showDialog('amend-once');
    setHint('[data-amend-confirm]');
+   advance('add-once');
    return;
   }
   if('amendConfirm' in data){
@@ -644,6 +668,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    find('[data-amend-items]').innerHTML=onceRows();
    dialog.close();
    setHint('[data-amend-tab="main"]');
+   advance('once-added');
    return;
   }
   if('trunkAddPosition' in data){
@@ -657,6 +682,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    if(!catalog.trunk.includes(value('trunkModification'))){wrong('Выберите модификацию.');return;}
    field('productNumber').value=numbers[Math.floor(Math.random()*numbers.length)]||'';
    numberMethod='auto';
+   if((rules.trunkMethod||'auto')==='auto'&&matches('productNumber',value('productNumber')))advance('number');
    setHint('[data-amend-save]');
    return;
   }
@@ -703,15 +729,18 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    find('[data-account-tab]').classList.remove('crm-current');
    control.classList.add('crm-current');
    setHint('[data-next]');
+   if(screen==='account')advance('orders-tab');
    return;
   }
-  if('simple' in data){openCatalog();return;}
+  if('simple' in data){openCatalog();if(screen==='offer')advance('catalog');return;}
   if('open' in data){
    if(data.open==='trunk-position'&&!validateTrunkCustomer())return;
    if(data.open==='number'&&trunkStage&&!catalog.trunk.includes(value('trunkModification'))){wrong('Выберите модификацию.');return;}
    showDialog(data.open);
    if(data.open==='address')updateAddress();
    if(data.open==='number')field('productNumberOption').value=value('productNumber');
+   if(screen==='offer'&&data.open==='address')advance('address-dialog');
+   if(screen==='trunk-client'&&data.open==='trunk-position')advance('position-dialog');
    return;
   }
   if('addressConfirm' in data){
@@ -725,6 +754,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    field('connection').value=`Город г.Семей Улица ${value('street')} дом ${value('house')}/ ${flat}`;
    dialog.close();
    setHint('[data-offer="0"]');
+   advance('address');
    return;
   }
   if('offer' in data){
@@ -734,6 +764,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    selectedOffer=Number(data.offer);
    find('[data-proposal]').disabled=false;
    setHint('[data-proposal]');
+   if(screen==='offer'&&selectedOffer===0)advance('offer-selected');
    return;
   }
   if('proposal' in data){
@@ -746,6 +777,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
    variantSelected=true;
    control.setAttribute('aria-pressed','true');
    setHint('[data-variant]');
+   advance('variant');
    return;
   }
   if('variant' in data){
@@ -754,7 +786,11 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
   }
   if('calendarToggle' in data){toggleCalendar(find('[data-calendar]').hidden);return;}
   if('calendarMonth' in data){changeCalendar(Number(data.calendarMonth));return;}
-  if('calendarDay' in data){field('date').value=data.calendarDay;toggleCalendar(false);field('date').focus();setHint('[name="time"]');return;}
+  if('calendarDay' in data){
+   field('date').value=data.calendarDay;toggleCalendar(false);field('date').focus();setHint('[name="time"]');
+   if(screen==='details'&&matches('date',data.calendarDay,dateKey))advance('date');
+   return;
+  }
   if('searchDealer' in data||'clearDealer' in data){
    if('clearDealer' in data)field('dealerSearch').value='';
    const term=value('dealerSearch').trim().toLowerCase();
@@ -771,15 +807,23 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},learn=false,address=""
     const selected=value('productNumberOption');
     if(!numbers.includes(selected)){showError('Выберите номер продукта.',dialog);return;}
     field('productNumber').value=selected;
-    if(trunkStage){numberMethod='manual';setHint('[data-amend-save]');}
+    if(trunkStage){
+     numberMethod='manual';setHint('[data-amend-save]');
+     if(rules.trunkMethod==='manual'&&matches('productNumber',selected))advance('number');
+    }else if(screen==='details'&&matches('productNumber',selected))advance('number');
    }else if(data.choose==='dealer'){
     if(!checked('dealerOption')){showError('Выберите дилера.',dialog);return;}
     field('dealer').value=checked('dealerOption').value;
+    if(screen==='details'&&matches('dealer',value('dealer')))advance('dealer');
    }else{
     if(!checked('contactOption')){showError('Выберите контакт.',dialog);return;}
     contactType=checked('contactOption').value;
     field('contact').value=phone(contacts.findIndex(([, ,key])=>key===contactType));
-    if(screen==='trunk-client')setHint('[name="visit"]');
+    if(screen==='trunk-client'){setHint('[name="visit"]');advance('contact');}
+    if(screen==='details'){
+     const role=contacts.find(([, ,key])=>key===contactType)?.[0]||'';
+     if(expected.contactId?contactType===expected.contactId:role&&matches('contact',role))advance('contact');
+    }
    }
    dialog.querySelector('[data-feedback]').textContent='';
    dialog.close();return;
