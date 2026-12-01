@@ -217,7 +217,7 @@ function verifyAmendment(course){
  function mount(screen,rules,amendment){
   let checks={};
   const errors=[],next=[],actions=[],changeHandlers=[],handlers={},dialog={
-   open:false,showModal(){this.open=true;},close(){this.open=false;},querySelector:()=>({textContent:''})
+   open:false,showModal(){this.open=true;},close(){this.open=false;},querySelector:()=>({textContent:''}),querySelectorAll:()=>[]
   };
   const elements=new Map();
   const panel={
@@ -431,19 +431,67 @@ function verifyAmendment(course){
   submit.click({amendProcess:''});
   assert.equal(submit.next.length,1);
  }
-
+ const replacementAccount=mount('account-replace');
+ assert.match(replacementAccount.panel.innerHTML,/B2B Wi-Fi SOHO[\s\S]*class="crm-offer-replace crm-blue"[^>]+data-offer-replace/);
+ assert.equal((replacementAccount.panel.innerHTML.match(/data-offer-replace/g)||[]).length,1);
+ replacementAccount.click({offerReplace:''});
+ assert.deepEqual(replacementAccount.next,['{}']);
+ const replaceOffer=mount('replace-offer');
+ assert.match(replaceOffer.panel.innerHTML,/Пакетные предложения[\s\S]*Простые предложения/);
+ replaceOffer.click({replaceTab:'simple'});
+ replaceOffer.field('replacementOffer',':checked').value='simple-0';
+ replaceOffer.click({replaceProceed:''});
+ assert.equal(replaceOffer.next.length,0);
+ replaceOffer.click({replaceTab:'package'});
+ replaceOffer.field('replacementOffer',':checked').value='package-0';
+ replaceOffer.click({replaceProceed:''});
+ assert.equal(replaceOffer.next.length,1);
+ const review=mount('replace-review');
+ assert.match(review.panel.innerHTML,/B2B Wi-Fi SOHO[\s\S]*LTE Light SOHO/);
+ review.click({replaceConfirm:''});
+ assert.equal(review.next.length,1);
+ const examRules=course.steps.find(step=>step.crmScreen==='replace-order').examCrmRules;
+ for(const rules of [{},examRules]){
+  const order=mount('replace-order',rules);
+  assert.match(order.panel.innerHTML,/Старый продукт[\s\S]*Новый продукт[\s\S]*Резервировать/);
+  order.click({amendProcess:''});
+  order.click({amendSave:''});
+  assert.equal(order.next.length,0);
+  if(rules.productNumber){
+   order.field('productNumberOption').value='000001';
+   order.click({choose:'number'});
+   assert.equal(order.field('productNumber').value,'');
+   order.field('contactOption',':checked').value='director-1';
+   order.click({choose:'contact'});
+   assert.equal(order.field('contact').value,undefined);
+  }
+  const number=rules.productNumber||'000003',contactId=rules.contactId||'director-2';
+  order.field('productNumberOption').value=number;
+  order.click({choose:'number'});
+  order.field('contactOption',':checked').value=contactId;
+  order.click({choose:'contact'});
+  order.click({amendSave:''});
+  const saved=JSON.parse(order.next[0]);
+  assert.deepEqual(saved.replacement,{number,contactId});
+  const submit=mount('replace-submit',{},saved);
+  assert.equal(submit.field('productNumber').value,number);
+  assert.match(submit.panel.innerHTML,/Зарезервирован/);
+  submit.click({amendProcess:''});
+  assert.equal(submit.next.length,1);
+ }
 }
 async function test(){
  const project = ScenaSamples.createCRM();
- const legacy=structuredClone(project);
- const removed=legacy.groups.pop();
- legacy.steps=legacy.steps.filter(step=>step.group!==removed.id);
- legacy.steps.find(step=>step.template==='sections').sections.pop();
- legacy.steps.find(step=>step.type==='end').body='Вы прошли все три раздела тренажёра CRM.';
- assert.equal(ScenaSamples.upgradeCRM(legacy),true);
- assert.equal(ScenaSamples.upgradeCRM(legacy),false);
- assert.equal(legacy.groups.length,4);
- assert.equal(ScenaModel.inspect(legacy).problems.length,0);
+ for(const originalLength of [3,4]){
+  const legacy=structuredClone(project);
+  const removed=legacy.groups.splice(originalLength);
+  legacy.steps=legacy.steps.filter(step=>!removed.some(group=>group.id===step.group));
+  legacy.steps.find(step=>step.template==='sections').sections.splice(originalLength);
+  assert.equal(ScenaSamples.upgradeCRM(legacy),true);
+  assert.equal(ScenaSamples.upgradeCRM(legacy),false);
+  assert.equal(legacy.groups.length,5);
+  assert.equal(ScenaModel.inspect(legacy).problems.length,0);
+ }
  const savedOffer=project.steps.find(step=>step.crmScreen==='offer');
  savedOffer.examCrmRules.street='1 АВТОДРОМНАЯ';
  savedOffer.examInstruction=savedOffer.examInstruction.replace('Абая Кунанбаева','1 АВТОДРОМНАЯ');
@@ -459,7 +507,8 @@ async function test(){
   'home','orders','account','offer','review','details',
   'home','orders','account-amend','amend-services','amend-once','amend-submit',
   'home','orders','account-trunk','trunk-client','trunk-number','trunk-submit',
-  'home','orders','account-amend','change-order','change-submit'
+  'home','orders','account-amend','change-order','change-submit',
+  'home','orders','account-replace','replace-offer','replace-review','replace-order','replace-submit'
  ]);
  const guide = course.steps.find(step=>step.template==='guide');
  assert.equal(guide.guideVariant,'crm');
@@ -470,7 +519,9 @@ async function test(){
  verifyTimedErrors();
  const menu = course.steps.find(step=>step.template==='sections');
  const details = course.steps.find(step=>step.crmScreen==='details');
- assert.equal(menu.sections.length,4);
+ assert.equal(menu.sections.length,5);
+ assert.equal(menu.sections[4].label,'Замена продуктового предложения');
+ assert.equal(course.steps.find(step=>step.crmScreen==='replace-submit').next,menu.sections[4].finish);
  assert.equal(menu.sections[3].label,'Изменение действующего предложения');
  assert.equal(course.steps.find(step=>step.crmScreen==='change-submit').next,menu.sections[3].finish);
  assert.equal(menu.sections[2].label,'Дополнение заказа — продолжение');

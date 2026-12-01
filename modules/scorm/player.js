@@ -66,7 +66,8 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
  const sectionRoutes=allSections.map(({menu,card})=>({card,steps:sectionSteps(menu,card)}));
  const crmActions={
   account:1,'account-amend':1,'account-trunk':1,offer:4,review:1,details:7,
-  'amend-services':3,'amend-once':4,'trunk-client':4,'trunk-number':2,'change-order':5
+  'amend-services':3,'amend-once':4,'trunk-client':4,'trunk-number':2,'change-order':5,
+  'account-replace':1,'replace-offer':2,'replace-order':2
  };
  const currentCrmActions=new Set();
  const allPassed=()=>allSections.length>0&&allSections.every(({card})=>complete(card));

@@ -31,6 +31,10 @@ function renderList(){ScenaOutline.render();}
 const inspectorSections=new Map();
 const taskModes=new Map();
 const crmTaskChecks={
+ 'replace-order':[
+  ['productNumber','Номер нового продукта',''],
+  ['contactId','Контактное лицо','']
+ ],
  'change-order':[
   ['payer','Плательщик','','payers'],
   ['contactId','Контактное лицо',''],
