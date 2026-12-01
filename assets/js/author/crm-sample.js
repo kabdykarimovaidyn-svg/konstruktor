@@ -118,13 +118,14 @@ function addOfferChangeSection(project,menu,end){
  edit.crmRules={payer:'Учебный Плательщик А',contactId:'director-2',visit:'Требуется',date:'15.12.2026'};
  edit.examCrmRules={payer:'Учебный Плательщик Б',contactId:'director-3',visit:'Не требуется',date:'18.12.2026',changeProduct:'Подключение к телефонной сети'};
 }
+const replacementInstruction='В пакетных предложениях выберите Kazakhtelecom LTE SOHO Light и нажмите «Перейти к заказу».';
 function addReplacementSection(project,menu,end){
  const title='Замена продуктового предложения';
  const steps=appendSection(project,menu,end,title,'workflow','Заказ на замену продуктового предложения передан в обработку.',[
   ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
   ['orders','Список заказов','Нажмите на первый лицевой счёт в таблице.'],
   ['account-replace','Действующие продуктовые предложения','Откройте «Продуктовые предложения». Найдите B2B Wi-Fi SOHO и нажмите «Заменить» (стрелка вправо на синем фоне).'],
-  ['replace-offer','Выбор нового предложения','Откройте «Пакетные предложения», выберите Kazakhtelecom LTE SOHO Light и нажмите «Перейти к заказу».'],
+  ['replace-offer','Выбор нового предложения',replacementInstruction],
   ['replace-review','Предварительный просмотр замены','Проверьте старое и новое предложения. Нажмите «Далее», чтобы создать заказ на замену.'],
   ['replace-order','Резервирование номера и контакт','В строке «Новый продукт» откройте список номеров. Выберите любой доступный номер, нажмите «Резервировать» и укажите любой доступный контактный телефон. Затем сохраните заказ.'],
   ['replace-submit','Передача заказа на замену','Проверьте сохранённый номер и контактный телефон. Нажмите «Передать в обработку».']
@@ -154,8 +155,12 @@ function upgradeCRM(project){
  if(savedOffer){
   let updated=false;
   for(const field of ['instruction','examInstruction']){
-   if(!savedOffer[field]?.includes('LTE Light SOHO'))continue;
-   savedOffer[field]=savedOffer[field].replaceAll('LTE Light SOHO','Kazakhtelecom LTE SOHO Light');
+   const previous=savedOffer[field];
+   if(!previous)continue;
+   const normalized=previous.replaceAll('LTE Light SOHO','Kazakhtelecom LTE SOHO Light');
+   const current=normalized==='Откройте «Пакетные предложения», выберите Kazakhtelecom LTE SOHO Light и нажмите «Перейти к заказу».'?replacementInstruction:normalized;
+   if(current===previous)continue;
+   savedOffer[field]=current;
    updated=true;
   }
   return updated;

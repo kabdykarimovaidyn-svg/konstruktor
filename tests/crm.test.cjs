@@ -438,7 +438,13 @@ function verifyAmendment(course){
  assert.deepEqual(replacementAccount.next,['{}']);
  const replaceOffer=mount('replace-offer');
  assert.match(replaceOffer.panel.innerHTML,/Пакетные предложения[\s\S]*Простые предложения/);
+ assert.match(replaceOffer.panel.innerHTML,/aria-selected="true" data-replace-tab="package"/);
+ assert.match(replaceOffer.panel.innerHTML,/data-replace-panel="package" role="tabpanel" aria-label="Пакетные предложения">/);
  assert.equal(catalog.replacementPackages.length,117);
+ const defaultPackage=mount('replace-offer');
+ defaultPackage.field('replacementOffer',':checked').value='package-1';
+ defaultPackage.click({replaceProceed:''});
+ assert.equal(defaultPackage.next.length,1);
  replaceOffer.click({replaceTab:'simple'});
  replaceOffer.field('replacementOffer',':checked').value='simple-0';
  replaceOffer.click({replaceProceed:''});

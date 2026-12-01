@@ -198,6 +198,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  const product='*01.17 iD Net Small Business FTTx';
  const products=[product,'*04.20 Аренда last mile без ВОЛС 192 - 2048Кбит/с','*05.23 Authority Standard-2 ADSL','*05.23 Authority Standard-2а ADSL','*05.23 iD Net Authority Standard-2','*10.23 iD Net Business 1 FTTH'];
  const style=`<style>
+ .crm-work .crm-tabs>[data-replace-tab][aria-selected="true"]{background:#eaf2fc;border-top-color:var(--crm-blue);font-weight:700;color:#245a96}
  .crm-work .crm-replacement-remove{background:#fd9191}.crm-work .crm-replacement-install{background:rgba(23,183,65,.25)}
  .crm-work{--crm-blue:#2e69b8;--crm-ink:#333;--crm-border:#d6dfe6;box-sizing:border-box;width:100%;min-width:0;min-height:0;flex:1;overflow:auto;position:relative;background:#f6f6f6;color:var(--crm-ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;border:1px solid #dedede;container-type:inline-size}
  .crm-work *{box-sizing:border-box}.crm-work h2,.crm-work h3,.crm-work p{margin:0}.crm-work h2{font-size:23px;font-weight:400;color:#202020}.crm-work h3{font-size:19px;font-weight:400;color:#202020}.crm-work a,.crm-work .crm-link,.crm-work .crm-tabs>span{color:#245a96}
@@ -395,8 +396,8 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  const offerHeaders=columns(['Выбор','Продуктовое предложение','Срок действия','']);
  const replacementDialog=`<dialog data-dialog="replace-offer" class="crm-light crm-review-dialog" aria-label="Замена продуктового предложения">${panelTitle('Замена продуктового предложения')}
  <div class="crm-dialog-body"><p class="crm-rule">Текущее предложение: <strong>${previousOffer}</strong></p>
- <div class="crm-tabs" role="tablist" aria-label="Тип предложения">${button('Пакетные предложения','role="tab" aria-selected="false" data-replace-tab="package"')}${button('Простые предложения','role="tab" aria-selected="false" data-replace-tab="simple"')}</div>
- <div data-replace-panel="package" role="tabpanel" aria-label="Пакетные предложения" hidden>
+ <div class="crm-tabs" role="tablist" aria-label="Тип предложения">${button('Пакетные предложения','role="tab" aria-selected="true" data-replace-tab="package"','crm-current')}${button('Простые предложения','role="tab" aria-selected="false" data-replace-tab="simple"')}</div>
+ <div data-replace-panel="package" role="tabpanel" aria-label="Пакетные предложения">
   <div class="crm-fields-line"><input name="packageSearch" aria-label="Введите название предложения" placeholder="Введите название предложения">${button('Поиск','data-package-search')}${button('Очистить','data-package-clear')}</div>
   <div class="crm-scroll"><table>${offerHeaders}<tbody data-package-rows>${packageRows()}</tbody></table></div>
   <nav class="crm-pages" aria-label="Страницы пакетных предложений">${button('❮','data-package-page="-1" aria-label="Предыдущая страница" disabled')}<span data-package-range aria-live="polite">1 – ${packagePageSize} из ${packages.length}</span>${button('❯','data-package-page="1" aria-label="Следующая страница"')}</nav>
@@ -683,7 +684,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  };
  let accountPage=0;
  let selectedOffer=-1;
- let replacementCategory='';
+ let replacementCategory='package';
  let variantSelected=false;
  const initialContact=replaceStage?savedReplacement?.contactId:changeStage?(savedChange?.contactId||'director-1'):trunk.contactId;
  let contactType=contacts.some(([, ,key])=>key===initialContact)?initialContact:'';
@@ -781,7 +782,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  if(replaceCatalog){
   showAccountProducts();
   showDialog(screen);
-  setHint(screen==='replace-offer'?'[data-replace-tab="package"]':'[data-replace-confirm]');
+  setHint(screen==='replace-offer'?packageTargetSelector:'[data-replace-confirm]');
  }
  const selectReplacement=radio=>{
   if(screen!=='replace-offer'||radio?.name!=='replacementOffer'||radio.value!==targetPackage)return;
@@ -916,10 +917,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    }
    for(const block of dialog.querySelectorAll('[data-replace-panel]'))block.hidden=block.dataset.replacePanel!==type;
    for(const radio of dialog.querySelectorAll('[name="replacementOffer"]'))radio.checked=false;
-   if(type==='package'){
-    advance('packages');
-    setHint(packageTargetSelector);
-   }
+   setHint(type==='package'?packageTargetSelector:'[data-replace-tab="package"]');
    return;
   }
   if('packageSearch' in data||'packageClear' in data){searchPackages('packageClear' in data);return;}
