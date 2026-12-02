@@ -76,7 +76,7 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
  const $=id=>document.getElementById(id);$('title').textContent=course.title;
  const crmNavigation=$('crm-navigation'),workspace=$('course-workspace');
  const crmHistory=new Map();
- let crmSection=null,crmViewport=null,reviewedCrmStep=null,liveCrmNodes=null;
+ let crmSection=null,crmViewport=null,reviewedCrmStep=null,liveCrmNodes=null,crmStepError=null;
  const editorPreview=course.preview&&!!course.previewToken;
  const closePreview=$('close-preview');
  if(closePreview){
@@ -175,7 +175,8 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   const step=byId[state.step];
   const fallback='Неверное действие. Попробуйте ещё раз.';
   const error=exam?fallback:message||step.error||fallback;
-  if(step.template!=='crm'||!showTaskError(error)){
+  if(crmSection)showCrmStepError(error);
+  else if(step.template!=='crm'||!showTaskError(error)){
    $('feedback').textContent=error;
    $('feedback').className='error';
   }
@@ -346,14 +347,33 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
    const lines=instruction(step).split(/(?<=\.)\s+(?=[А-ЯЁ])/g);
    for(const line of lines)el('span',lines.length>2?'• '+line:line,task);
    if(id===(reviewedCrmStep||state.step))card.setAttribute('aria-current','step');
+   if(id===state.step){
+    card.setAttribute('data-crm-live-step','');
+    if(crmStepError)list.append(crmStepError);
+   }
   }
   list.scrollTop=scroll;
   const active=list.querySelector('[aria-current]');
   if(!active)return;
   if(focus)active.focus({preventScroll:true});
-  const frame=list.getBoundingClientRect(),item=active.getBoundingClientRect();
+  revealCrmNavigation(list,reviewedCrmStep?active:crmStepError||active);
+ }
+ function revealCrmNavigation(list,element){
+  const frame=list.getBoundingClientRect(),item=element.getBoundingClientRect();
   if(item.bottom>frame.bottom)list.scrollTop+=item.bottom-frame.bottom+8;
-  if(item.top<frame.top)list.scrollTop-=frame.top-item.top+8;
+  else if(item.top<frame.top)list.scrollTop-=frame.top-item.top+8;
+ }
+ function showCrmStepError(message){
+  const list=$('crm-navigation-list');
+  if(!crmStepError){
+   crmStepError=el('div',undefined,undefined,'crm-step-error');
+   crmStepError.setAttribute('role','alert');
+   el('strong','Ошибка',crmStepError);
+   el('p',undefined,crmStepError);
+   list.querySelector('[data-crm-live-step]').after(crmStepError);
+  }
+  crmStepError.lastElementChild.textContent=message;
+  revealCrmNavigation(list,crmStepError);
  }
  function reviewCrmStep(id){
   if(id===(reviewedCrmStep||state.step))return;
@@ -575,10 +595,10 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   el('span','Откройте раздел «Заказы» в верхнем меню.',taskCard,'crm-nav-task');
   const address=example(3,'Заполните окно и подтвердите выбор','Выберите улицу, введите номер дома и нажмите «ОК» внизу окна. На других экранах нажимайте кнопку, указанную в задании.',['Поля и окна','Кнопки CRM']);
   crm?.(address,'guide-address');
-  const error=example(4,'Посмотрите, что исправить','Над рабочей областью на 5 секунд появится красное сообщение. Исправьте действие и попробуйте снова.',['Подсказки и ошибки']);
-  const errorBanner=el('div',undefined,error,'task-banner task-error');
-  el('strong','Ошибка',errorBanner,'task-label');
-  el('span','Введите номер дома от 1 до 9999.',errorBanner);
+  const error=example(4,'Посмотрите, что исправить','Красное сообщение появится под заданием справа и останется до перехода на следующий шаг.',['Подсказки и ошибки']);
+  const errorBanner=el('div',undefined,error,'crm-step-error');
+  el('strong','Ошибка',errorBanner);
+  el('p','Введите номер дома от 1 до 9999.',errorBanner);
   const sections=example(5,'Вернитесь к выбору разделов','Если кнопка «Перейти к выбору разделов» доступна, она находится сверху. При выходе из незавершённого раздела следующее прохождение начнётся с первого задания.',['Разделы и повтор']);
   el('button','Перейти к выбору разделов',sections,'course-section-return');
   const review=example(6,'Просмотрите уже пройденный шаг','Выберите предыдущий шаг в панели. Чтобы продолжить задание, вернитесь к текущему шагу в той же панели.');
@@ -716,6 +736,7 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
  }
  function render(){
   clearTaskError();
+  crmStepError?.remove();crmStepError=null;
   reviewedCrmStep=null;liveCrmNodes=null;crmViewport=null;
   currentCrmActions.clear();
   fullscreenControl=null;
@@ -1055,10 +1076,12 @@ button[aria-invalid=true]{outline:2px solid #bc4431}
 .crm-nav-step[aria-current] .crm-nav-title{background:#12447d}
 .crm-nav-task{display:grid;gap:3px;padding:7px 10px 8px;color:#3e5773;font-weight:normal;overflow-wrap:anywhere}
 .crm-review-note{color:#4b617a;font-size:12px}
-.has-crm-navigation #task-banner:not(:has(#task-error:not([hidden]))){display:none}
-.has-crm-navigation #task-banner{padding:0}
-.has-crm-navigation #task-banner>.task-label,.has-crm-navigation #task{display:none}
-.has-crm-navigation #task-error:not([hidden]){position:static;width:100%;min-height:36px;padding:8px 10px}
+.has-crm-navigation #task-banner{display:none}
+.crm-step-error{flex:none;border-radius:6px;padding:8px 10px;background:#a12b24;color:#fff;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.crm-step-error p{margin:3px 0 0}
+#crm-navigation-list .crm-step-error{animation:crm-error-appear .18s ease-out}
+@keyframes crm-error-appear{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#crm-navigation-list .crm-step-error{animation:none}}
 .crm-guide-card{border:1px solid #d1dce7;border-radius:6px;overflow:hidden}
 @media(max-width:760px){
  #course-workspace.has-crm-navigation{flex-direction:column;flex:none}

@@ -79,10 +79,10 @@ const guidePreviews=guideExamples.map(e=>e.children.find(child=>child.className=
 assert.ok(guidePreviews.every(e=>e.inert===''));
 assert.ok(guidePreviews[1].children.some(e=>e.className==='crm-guide-card'));
 assert.ok(guidePreviews[5].children.some(e=>e.className==='crm-guide-card'));
-assert.ok(guidePreviews[3].children.some(e=>e.className==='task-banner task-error'));
+assert.ok(guidePreviews[3].children.some(e=>e.className==='crm-step-error'));
 assert.deepEqual(guideCRMViews,['guide-address']);
 assert.ok(!nodes.screen.all().some(e=>/Экзамен|Обучение/.test(e.textContent||'')));
-assert.ok(all('p').some(e=>e.textContent.includes('5 секунд')));
+assert.ok(all('p').some(e=>e.textContent.includes('до перехода на следующий шаг')));
 assert.ok(all('p').some(e=>e.textContent==='Вводите только учебные данные.'));
 click('К выбору разделов');
 assert.equal(crmGuidePlayer.getState().step,crmGuideStep.next);
