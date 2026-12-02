@@ -578,6 +578,14 @@ function verifyAmendment(course){
   search.click({followOpen:id});
   assert.equal(search.next.length,1);
   const read=mount('follow-read',{followStatus});
+  for(const label of ['Лицевой счет','Плательщик','Текущий адрес','Новый адрес','Контактный телефон','Контактный email','Условия прохождения','Дата инсталляции','Выезд инсталлятора','Инсталляция дилером','Комментарии при закрытии','Позиции заказа']){
+   assert.ok(read.panel.innerHTML.includes(label),label);
+  }
+  const clarification=read.panel.innerHTML.match(/class="crm-follow-clarification">(<thead>.*?<\/thead>)/s)[1];
+  assert.deepEqual(Array.from(clarification.matchAll(/<th>(.*?)<\/th>/g),match=>match[1]),[
+   'Выбрать строку','ID','Дата создания','Статус уточнения','Описание','Автор СУИСТ','Категория процесса','Дата инсталяции','Время инсталяции','Комментарии','Дата обновления','Кем обновлено','Действие'
+  ]);
+  assert.ok(read.panel.innerHTML.includes('aria-label="Описание"'));
   read.click({open:'follow-description'});
   read.click({followRead:''});
   assert.equal(read.next.length,1);

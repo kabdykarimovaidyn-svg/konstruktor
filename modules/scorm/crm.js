@@ -2036,7 +2036,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  @container(max-width:650px){.crm-work header{overflow:auto}.crm-work .crm-order-title{flex-wrap:wrap}.crm-work .crm-order-title strong{margin-left:5px;font-size:22px}.crm-work .crm-order-meta{min-width:650px}.crm-work .crm-home-grid{grid-template-columns:1fr}.crm-work .crm-searchline{grid-template-columns:1fr 1fr}.crm-work .crm-client-actions{position:static}.crm-work .crm-client{padding:16px 35px}}
  .crm-work .crm-follow-search{padding-bottom:24px}.crm-work .crm-follow-filters{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:1130px}.crm-work .crm-follow-filters :is(select,input):not([type=checkbox]){flex:0 1 auto}.crm-work .crm-follow-filters :is([name=followCriterion],[name=followBranch]){width:280px}.crm-work .crm-follow-filters :is([name=followNumber],[name=followStatus],[name=followSuis]){width:252px}.crm-work .crm-follow-filters [name=followRegion]{width:140px}.crm-work .crm-follow-filter-actions{display:flex;gap:4px}.crm-work .crm-follow-filters .crm-follow-switch{margin:0 0 0 6px}.crm-work .crm-follow-results{border-top:1px solid #dadada;padding-top:12px}.crm-work .crm-follow-order-table{min-width:855px}.crm-work .crm-follow-order-table tbody tr{height:52px}.crm-work .crm-follow-order-table td:first-child{width:25px;padding-inline:5px}.crm-work .crm-follow-order-table td:last-child{width:54px}
  .crm-work .crm-follow-switch{display:flex;align-items:center;gap:7px;margin-top:5px;width:max-content;cursor:pointer}.crm-work .crm-follow-switch input{position:absolute;opacity:0}.crm-work .crm-follow-switch input:focus-visible+.crm-switch{outline:2px solid #245e9f;outline-offset:2px}.crm-work .crm-follow-switch input:checked+.crm-switch{background:#2e69b8}.crm-work .crm-follow-switch input:checked+.crm-switch::before{transform:translateX(19px)}
- .crm-work .crm-follow-heading{margin-bottom:10px}.crm-work .crm-follow-address,.crm-work .crm-follow-description{display:flex;align-items:center;gap:7px}.crm-work .crm-follow-description span{max-width:245px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.crm-work .crm-follow-clarification{min-width:1050px}.crm-work .crm-follow-actions{white-space:nowrap}.crm-work .crm-follow-actions button+button{margin-left:6px}
+ .crm-work .crm-follow-locked-column{min-width:0}.crm-work .crm-follow-description{display:flex;align-items:center;gap:7px}.crm-work .crm-follow-description span{max-width:245px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.crm-work .crm-follow-clarification{min-width:1680px}.crm-work .crm-follow-clarification th{white-space:normal}.crm-work .crm-follow-clarification td:nth-child(5){min-width:360px}.crm-work .crm-follow-clarification :is(td,th):last-child{min-width:225px}.crm-work .crm-follow-actions{white-space:nowrap}.crm-work .crm-follow-actions button+button{margin-left:6px}
  .crm-work .crm-amend-tabs{display:flex;flex-wrap:wrap;gap:0}
  .crm-work .crm-amend-tabs button{min-height:38px}
  .crm-work .crm-amend-tab-panel{background:white;border:1px solid #dee5eb;padding:12px}
@@ -2221,12 +2221,12 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   ${positionAction('<path fill="none" stroke="currentColor" stroke-width="1.6" d="M3.5 5.5h17v11h-17zM9 20h6m-3-3v3"/>','Статус активации IP TV','crm-primary','','Статус активации IP TV',true)}
  </div>`;
  const payerField=`<input id="crm-payer" name="payer" disabled value="${account}">`;
- const customerColumn=`<div class="crm-column">
+ const customerColumn=({currentAddress,contactNumber}={})=>`<div class="crm-column">
   ${row('account','Лицевой счет',`<input id="crm-account" disabled value="${account}">`)}
   ${row('payer','Плательщик',changeStage?`<div class="crm-fields-line">${payerField}${button('…','data-open="payer" aria-label="Изменить плательщика"','crm-primary crm-square')}</div>`:payerField)}
-  ${row('orderAddress','Текущий адрес','<input id="crm-orderAddress" name="orderAddress" disabled>')}
+  ${row('orderAddress','Текущий адрес',currentAddress||'<input id="crm-orderAddress" name="orderAddress" disabled>')}
   ${row('newAddress','Новый адрес',`<div><input id="crm-newAddress" name="newAddress" disabled>${demoBtn('...','crm-square','Изменить адрес')}</div>`)}
-  ${row('contact','Контактный телефон <span style="color:#c62a25">*</span>',`<div class="crm-fields-line"><input id="crm-contact" name="contact" disabled>${button(contactIcon,'data-open="contact" aria-label="Контактный телефон" title="Контактный телефон"','crm-primary crm-square')}</div>`)}
+  ${row('contact','Контактный телефон <span style="color:#c62a25">*</span>',`<div class="crm-fields-line"><input id="crm-contact" name="contact" disabled value="${contactNumber||''}">${contactNumber?demoBtn(contactIcon,'crm-primary crm-square','Контактный телефон'):button(contactIcon,'data-open="contact" aria-label="Контактный телефон" title="Контактный телефон"','crm-primary crm-square')}</div>`)}
   ${row('email','Контактный email',removalStage?'<input id="crm-email" name="email" type="email" maxlength="100" autocomplete="off" required>':'<input id="crm-email" type="email" data-value-only readonly tabindex="-1">')}
  </div>`;
  const calendar=`<div class="crm-calendar" role="dialog" aria-label="Выбрать дату" data-calendar hidden><div class="crm-calendar-head">${button('❮','data-calendar-month="-1" aria-label="Предыдущий месяц"')}<span data-calendar-title></span>${button('❯','data-calendar-month="1" aria-label="Следующий месяц"')}</div><div class="crm-calendar-grid" data-calendar-grid></div>${button('Сегодня','data-calendar-day="30.11.26"','crm-calendar-today')}</div>`;
@@ -2247,8 +2247,8 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   ${row('comment','Комментарии',removalStage?'<textarea id="crm-comment" name="comment" maxlength="160"></textarea>':'<textarea id="crm-comment" style="min-height:65px" readonly tabindex="-1"></textarea>')}
   ${row('closing','Комментарии при закрытии',`<div class="crm-fields-line" style="align-items:start"><textarea id="crm-closing" disabled></textarea>${demoBtn('✔','crm-square crm-primary','Сохранить комментарий при закрытии')}</div>`)}
  </div>`;
- const positionItems=(name=product,{add=demoBtn('Добавить'),rows='',selectable=false}={})=>`<div class="crm-positions"><div class="crm-rule"><h2><span class="crm-toggle">◢</span>Позиции заказа</h2></div><div class="crm-actions">${add}</div><div class="crm-scroll"><table>${columns(['№','Тип','Номер продукта','','Наименование','Продуктовое предложение','Кол-во',''])}<tbody${selectable?' data-change-items':''}><tr>
- <td>1</td><td><b class="crm-icon">У</b></td><td style="min-width:145px"><input name="productNumber" aria-label="Номер продукта" readonly></td><td>${positionActions(screen==='details'?'installation':'inactive')}</td><td>1001_${name}</td><td>${demoBtn(name+'　⌄','crm-link','Продуктовое предложение')}</td><td style="min-width:84px"><input type="number" value="1" disabled aria-label="Количество"></td><td>${demoBtn('Характеристики')}${demoBtn('Удалить')}</td></tr>${rows}</tbody></table></div>${pagination()}</div>`;
+ const positionItems=(name=product,{add=demoBtn('Добавить'),rows='',selectable=false,follow=false}={})=>`<div class="crm-positions"><div class="crm-rule"><h2><span class="crm-toggle">◢</span>Позиции заказа</h2></div><div class="crm-actions">${add}</div><div class="crm-scroll"><table>${columns([...(follow?['Выбрать строку']:[]),'№','Тип','Номер продукта','',...(follow?['']:[]),'Наименование','Продуктовое предложение','Кол-во',''])}<tbody${selectable?' data-change-items':''}><tr>
+ ${follow?'<td><input type="checkbox" aria-label="Выбрать строку"></td>':''}<td>1</td><td><b class="crm-icon">У</b></td><td style="min-width:145px"><input name="productNumber" aria-label="Номер продукта" readonly></td><td>${positionActions(screen==='details'?'installation':'inactive')}</td>${follow?'<td></td>':''}<td>1001_${name}</td><td>${demoBtn(name+'　⌄','crm-link','Продуктовое предложение')}</td><td style="min-width:84px"><input type="number" value="1" disabled aria-label="Количество"></td><td>${demoBtn('Характеристики')}${demoBtn('Удалить')}</td></tr>${rows}</tbody></table></div>${pagination()}</div>`;
  const numberDialog=`<dialog data-dialog="number" class="crm-light" aria-label="Выбор номера">${panelTitle('Выбор номера')}<div class="crm-dialog-body">
  <label for="crm-product-number-option">Номер продукта</label>${choose('productNumberOption',numbers,'id="crm-product-number-option"')}${feedback}
  <div class="crm-actions">${button(replaceStage?'Резервировать':'ОК','data-choose="number"','crm-primary')}${button('Отмена','data-close')}</div></div></dialog>`;
@@ -2264,7 +2264,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  const details=`<div class="crm-layout-line crm-order-title"><div class="crm-fields-line">${demoBtn('❮ Назад')}<strong>${client}</strong></div><div class="crm-inline-actions">${button('✔ Передать в обработку','data-process aria-label="Передать в обработку"','crm-primary')}${demoBtn('⊗ Отменить','crm-red','Отменить')}${demoBtn('⊗ Получить пакет (отладка)','crm-blue','Получить пакет (отладка)')}</div></div>
  <div class="crm-scroll"><div class="crm-order-meta"><h2>Заказ №:<br>100001</h2><strong>Тип заказа:<br>Установка<br>Статус заказа:<br>Новый</strong><dl class="crm-info"><dt>Текущее продуктовое предложение</dt><dd style="color:#478e50">Нет</dd></dl><dl class="crm-info"><dt>Новое продуктовое предложение</dt><dd>${product}</dd></dl></div></div>
  ${tabs(detailsTabs,'Основная информация')}<div class="crm-form-block"><div class="crm-layout-line crm-form-header"><h2><span class="crm-toggle">◢</span>Информация о клиенте</h2>${demoBtn('❯ Сохранить','','Сохранить')}</div>
- <div class="crm-columns">${customerColumn}${installmentColumn}${dealerColumn}</div>${positionItems()}</div>${numberDialog}${dealerDialog}${contactDialog}`;
+ <div class="crm-columns">${customerColumn()}${installmentColumn}${dealerColumn}</div>${positionItems()}</div>${numberDialog}${dealerDialog}${contactDialog}`;
  const trunkStage=['trunk-client','trunk-number','trunk-submit'].includes(screen);
  const payerDialog=changeStage?`<dialog data-dialog="payer" class="crm-light crm-dealer-dialog" aria-label="Выбор плательщика">${panelTitle('Выбор плательщика')}
  <div class="crm-dialog-body"><div class="crm-fields-line crm-rule"><input name="payerSearch" aria-label="Поиск плательщика" placeholder="Имя или лицевой счёт">${button('Найти','data-search-payer')}${button('Очистить','data-clear-payer')}</div>
@@ -2335,7 +2335,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   }).join('')}</div>
   <div class="crm-amend-tab-panel" id="crm-amend-main" data-amend-panel="main" role="tabpanel">
    <div class="crm-layout-line crm-form-header"><h2><span class="crm-toggle">◢</span>Информация о клиенте</h2>${button('❯ Сохранить','data-amend-save aria-label="Сохранить"'+(savedOrder&&!trunkStage?' disabled':''))}</div>
-   <div class="crm-columns" ${!changeEditing&&!replaceEditing&&!removalEditing&&(!trunkStage||savedOrder)?'inert':''}>${customerColumn}${installmentColumn}${dealerColumn}</div>
+   <div class="crm-columns" ${!changeEditing&&!replaceEditing&&!removalEditing&&(!trunkStage||savedOrder)?'inert':''}>${customerColumn()}${installmentColumn}${dealerColumn}</div>
    ${removalStage?removalPositions:replaceStage?replacementPositions():changeStage?changePositions():trunkStage?`<div ${savedOrder?'inert':''}>${trunkPositions()}</div>`:`<div inert>${positionItems(orderName)}</div>`}
   </div>
   <div class="crm-amend-tab-panel" id="crm-amend-services" data-amend-panel="services" role="tabpanel" hidden><div class="crm-scroll">
@@ -2395,13 +2395,18 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    <table class="crm-order-table crm-follow-order-table" aria-label="Результаты поиска">${columns(['','ID','Лицевой счет','Клиент','Тип','Статус','Пакет','Адрес','Создан',''])}<tbody data-follow-rows>
    ${followRowsMarkup(initialFollowRows)}
   </tbody></table></div><div class="crm-pages" data-follow-pages>${followPages(1,initialFollowRows.length)}</div></div>`;
+
  const followCardScreen=()=>{
   const editing=screen==='follow-address',sending=screen==='follow-send';
   const clarifyFirst=sending&&!followTu;
+  const offerName=followTu?'Телефон ЮЛ':'TRUNK';
   const shownAddress=escapeHTML(followAddress(sending&&followTu?amendment?.followHouse||followStartingHouse:followStartingHouse));
-  return `<div class="crm-layout-line crm-follow-heading">${demoBtn('❮ Назад')}<strong>${client}</strong>${demoBtn('Передать в обработку')}</div>
-  <div class="crm-order-title"><strong>Заказ №: ${followId}</strong></div>
-  <div class="crm-order-meta"><div>Тип заказа:<br>Установка</div><div>Статус заказа:<br>${followStatus}</div><div>Продуктовое предложение:<br>${followTu?'Телефон ЮЛ':'TRUNK'}</div></div>
+  const currentAddress=`<div class="crm-fields-line"><input id="crm-orderAddress" name="followCurrent" value="${shownAddress}" disabled>
+   ${editing?button('…','data-open="follow-address" aria-label="Изменить текущий адрес"','crm-square'):demoBtn('…','crm-square','Изменить текущий адрес')}</div>`;
+  return `<div class="crm-layout-line crm-order-title"><div class="crm-fields-line">${demoBtn('❮ Назад','','Назад')}<strong>${client}</strong></div>
+   <div class="crm-inline-actions">${demoBtn('✔ Передать в обработку','crm-primary','Передать в обработку')}${demoBtn('⊗ Отменить','crm-red','Отменить')}${demoBtn('⊗ Получить пакет (отладка)','crm-blue','Получить пакет (отладка)')}</div></div>
+  <div class="crm-scroll"><div class="crm-order-meta"><h2>Заказ №:<br>${followId}</h2><strong>Тип заказа:<br>Установка<br>Статус заказа:<br>${followStatus}</strong>
+   <dl class="crm-info"><dt>Текущее продуктовое предложение</dt><dd style="color:#478e50">Нет</dd></dl><dl class="crm-info"><dt>Новое продуктовое предложение</dt><dd>${offerName}</dd></dl></div></div>
   <div class="crm-tabs crm-amend-tabs" role="tablist" aria-label="Вкладки заказа">${detailsTabs.map((label,i)=>{
    const key=i===0?'main':i===6?'clarification':'';
    if(!key)return demoBtn(label);
@@ -2409,17 +2414,18 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    return button(label,'data-follow-tab="'+key+'" role="tab" aria-selected="'+active+'"',active?'crm-current':'');
   }).join('')}</div>
   <section class="crm-amend-tab-panel" data-follow-panel="main" role="tabpanel" aria-label="Основная информация" ${clarifyFirst?'hidden':''}>
-   <div class="crm-layout-line crm-rule"><h3>Информация о клиенте</h3>${editing?button('Сохранить','data-follow-save','crm-primary'):demoBtn('Сохранить')}</div>
-   ${row('followAccount','Лицевой счет',`<input id="crm-followAccount" value="${account}" readonly>`)}
-   ${row('followCurrent','Текущий адрес',`<div class="crm-follow-address"><input id="crm-followCurrent" name="followCurrent" value="${shownAddress}" readonly>${editing?button('…','data-open="follow-address" aria-label="Изменить текущий адрес"','crm-square'):demoBtn('…','crm-square','Изменить текущий адрес')}</div>`)}
+   <div class="crm-layout-line crm-form-header"><h2><span class="crm-toggle">◢</span>Информация о клиенте</h2>${editing?button('❯ Сохранить','data-follow-save aria-label="Сохранить"'):demoBtn('❯ Сохранить','','Сохранить')}</div>
+   <div class="crm-columns">${customerColumn({currentAddress,contactNumber:phone(0)})}<div class="crm-follow-locked-column" inert>${installmentColumn}</div><div class="crm-follow-locked-column" inert>${dealerColumn}</div></div>
+   <div inert>${positionItems(offerName,{follow:true})}</div>
   </section>
   <section class="crm-amend-tab-panel" data-follow-panel="clarification" role="tabpanel" aria-label="Уточнения данных" ${clarifyFirst?'':'hidden'}>
-   <div class="crm-scroll" tabindex="0" aria-label="Таблица уточнений. Прокрутите вправо для действий"><table class="crm-follow-clarification">${columns(['№','Тип уточнения','Статус','Описание','Кем создано','Дата','Решение'])}<tbody>
-   <tr><td>1</td><td>${followStatus}</td><td>Открыто</td><td><div class="crm-follow-description"><span>${followReason}</span>${button('…','data-open="follow-description" aria-label="Открыть описание уточнения"','crm-square')}</div></td>
-   <td>${followTu?'Технический участок':'OSM'}</td><td>30.11.2026</td><td class="crm-follow-actions">${sending?button('Отменить','data-follow-cancel')+button('Передать','data-follow-send','crm-primary'):demoBtn('Отменить')+demoBtn('Передать','crm-primary')}</td></tr>
-   </tbody></table></div>
+   <div class="crm-rule"><h2>Уточнения данных к заказам</h2></div>
+   <div class="crm-scroll" tabindex="0" aria-label="Таблица уточнений. Прокрутите вправо для действий"><table class="crm-follow-clarification">${columns(['Выбрать строку','ID','Дата создания','Статус уточнения','Описание','Автор СУИСТ','Категория процесса','Дата инсталяции','Время инсталяции','Комментарии','Дата обновления','Кем обновлено','Действие'])}<tbody>
+   <tr><td><input type="checkbox" aria-label="Выбрать строку"></td><td>1</td><td>30.11.2026</td><td>${followStatus}</td><td><div class="crm-follow-description"><span>${followReason}</span>${button('…','data-open="follow-description" aria-label="Открыть описание уточнения" title="Описание"','crm-square')}</div></td>
+   <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="crm-follow-actions">${sending?button('Отменить','data-follow-cancel')+button('Передать','data-follow-send','crm-primary'):demoBtn('Отменить')+demoBtn('Передать','crm-primary')}</td></tr>
+   </tbody></table></div>${pagination()}
   </section>
-  <dialog data-dialog="follow-description" class="crm-light crm-address-dialog" aria-label="Описание уточнения">${panelTitle('Описание уточнения')}
+  <dialog data-dialog="follow-description" class="crm-light crm-address-dialog" aria-label="Описание">${panelTitle('Описание')}
    <div class="crm-dialog-body"><p>${followReason}</p><div class="crm-actions">${button('ОК','data-follow-read','crm-primary')}</div></div></dialog>
   ${editing?`<dialog data-dialog="follow-address" class="crm-light crm-address-dialog" aria-label="Текущий адрес">${panelTitle('Текущий адрес')}
    <div class="crm-dialog-body">${row('followStreet','Улица','<input id="crm-followStreet" value="Абая" readonly>')}
