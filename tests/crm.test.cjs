@@ -586,25 +586,42 @@ function verifyAmendment(course){
    'Выбрать строку','ID','Дата создания','Статус уточнения','Описание','Автор СУИСТ','Категория процесса','Дата инсталяции','Время инсталяции','Комментарии','Дата обновления','Кем обновлено','Действие'
   ]);
   assert.ok(read.panel.innerHTML.includes('aria-label="Описание"'));
+  if(followStatus==='На уточнении OSM'){
+   const send=mount('follow-send',{followStatus});
+   assert.match(send.panel.innerHTML,/<td>Требуется уточнение<\/td>/);
+   assert.doesNotMatch(send.panel.innerHTML,/data-follow-cancel/);
+   assert.match(send.panel.innerHTML,/data-follow-send/);
+  }
   read.click({open:'follow-description'});
   read.click({followRead:''});
   assert.equal(read.next.length,1);
  }
  const followStatus='Уточнение от ТУ';
- for(const [rules,validHouse] of [[{followStatus},'15А'],[{followStatus,followHouse:'24'},'24']]){
+ for(const [rules,validHouse] of [[{followStatus},'15'],[{followStatus,followHouse:'24'},'24']]){
   const edit=mount('follow-address',rules);
   edit.click({followSave:''});
   assert.equal(edit.next.length,0);
-  edit.field('followHouse').value=rules.followHouse?'23':'12';
-  edit.click({followAddress:''});
+  assert.match(edit.panel.innerHTML,/data-dialog="address" aria-label="Новый адрес"/);
+  edit.click({open:'address'});
+  assert.equal(edit.field('branch').value,'г.Семей');
+  assert.equal(edit.field('house').value,'12');
+  edit.field('house').value=rules.followHouse?'23':'12';
+  edit.click({addressConfirm:''});
   assert.equal(edit.errors.length,2);
-  edit.field('followHouse').value=validHouse;
-  edit.click({followAddress:''});
+  edit.field('house').value=validHouse;
+  edit.field('flat').value='5';
+  edit.field('orderAddress').value='г. Семей, ул. Абая, дом 12';
+  edit.click({addressConfirm:''});
+  assert.equal(edit.field('orderAddress').value,'г. Семей, ул. Абая, дом 12');
+  const newAddress='Город г.Семей Улица Абая Кунанбаева дом '+validHouse+'/ кв. 5';
+  assert.equal(edit.field('newAddress').value,newAddress);
   edit.click({followSave:''});
   const saved=JSON.parse(edit.next[0]);
   assert.equal(saved.followHouse,validHouse);
+  assert.equal(saved.followNewAddress,newAddress);
   const send=mount('follow-send',{followStatus},saved);
-  assert.ok(send.panel.innerHTML.includes('ул. Абая, дом '+validHouse));
+  assert.ok(send.panel.innerHTML.includes('name="orderAddress" value="г. Семей, ул. Абая, дом 12"'));
+  assert.ok(send.panel.innerHTML.includes('name="newAddress" value="'+newAddress+'"'));
   send.click({followCancel:''});
   assert.equal(send.next.length,0);
   send.click({followSend:''});

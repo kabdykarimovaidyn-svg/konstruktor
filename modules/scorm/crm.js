@@ -2221,11 +2221,11 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   ${positionAction('<path fill="none" stroke="currentColor" stroke-width="1.6" d="M3.5 5.5h17v11h-17zM9 20h6m-3-3v3"/>','Статус активации IP TV','crm-primary','','Статус активации IP TV',true)}
  </div>`;
  const payerField=`<input id="crm-payer" name="payer" disabled value="${account}">`;
- const customerColumn=({currentAddress,contactNumber}={})=>`<div class="crm-column">
+ const customerColumn=({currentAddress,newAddress,contactNumber}={})=>`<div class="crm-column">
   ${row('account','Лицевой счет',`<input id="crm-account" disabled value="${account}">`)}
   ${row('payer','Плательщик',changeStage?`<div class="crm-fields-line">${payerField}${button('…','data-open="payer" aria-label="Изменить плательщика"','crm-primary crm-square')}</div>`:payerField)}
   ${row('orderAddress','Текущий адрес',currentAddress||'<input id="crm-orderAddress" name="orderAddress" disabled>')}
-  ${row('newAddress','Новый адрес',`<div><input id="crm-newAddress" name="newAddress" disabled>${demoBtn('...','crm-square','Изменить адрес')}</div>`)}
+  ${row('newAddress','Новый адрес',newAddress||`<div><input id="crm-newAddress" name="newAddress" disabled>${demoBtn('...','crm-square','Изменить адрес')}</div>`)}
   ${row('contact','Контактный телефон <span style="color:#c62a25">*</span>',`<div class="crm-fields-line"><input id="crm-contact" name="contact" disabled value="${contactNumber||''}">${contactNumber?demoBtn(contactIcon,'crm-primary crm-square','Контактный телефон'):button(contactIcon,'data-open="contact" aria-label="Контактный телефон" title="Контактный телефон"','crm-primary crm-square')}</div>`)}
   ${row('email','Контактный email',removalStage?'<input id="crm-email" name="email" type="email" maxlength="100" autocomplete="off" required>':'<input id="crm-email" type="email" data-value-only readonly tabindex="-1">')}
  </div>`;
@@ -2369,7 +2369,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  ].map(([id,pkg,creator],index)=>[id,account,followTu?'Установка':['Установка','Установка','Замена','Установка','Изменение','Установка','Изменение','Изменение','Изменение','Установка'][index],followStatus,pkg,followAddress(followStartingHouse),creator]);
  const followRowsMarkup=rows=>rows.map(([id,ls,type,status,pkg,address,creator])=>`<tr>
   <td><input type="checkbox" aria-label="Выбрать строку"></td><td>${id}</td><td>${ls}</td><td>${client}</td><td>${type}</td><td>${status}</td><td>${pkg}</td>
-  <td>${address} ${checkMark}</td><td>${creator}</td><td>${button('❯','data-follow-open="'+id+'" aria-label="Открыть заказ '+id+'"','crm-square')}</td></tr>`).join('');
+  <td>${address}</td><td>${checkMark}</td><td>${creator}</td><td>${button('❯','data-follow-open="'+id+'" aria-label="Открыть заказ '+id+'"','crm-square')}</td></tr>`).join('');
  const followPages=(page,count)=>{
   const total=Math.max(1,Math.ceil(count/10));
   const pageButton=(text,shift,label,disabled=false)=>button(text,'data-follow-page="'+shift+'" aria-label="'+label+'"'+(disabled?' disabled':''));
@@ -2392,7 +2392,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   </div></div>
   <p data-follow-loading role="status" hidden>Загрузка заказов…</p>
   <div class="crm-follow-results" data-follow-results><div class="crm-scroll">
-   <table class="crm-order-table crm-follow-order-table" aria-label="Результаты поиска">${columns(['','ID','Лицевой счет','Клиент','Тип','Статус','Пакет','Адрес','Создан',''])}<tbody data-follow-rows>
+   <table class="crm-order-table crm-follow-order-table" aria-label="Результаты поиска">${columns(['','ID','Лицевой счет','Клиент','Тип','Статус','Пакет','Адрес','Уточнение СУИСТ','Создан',''])}<tbody data-follow-rows>
    ${followRowsMarkup(initialFollowRows)}
   </tbody></table></div><div class="crm-pages" data-follow-pages>${followPages(1,initialFollowRows.length)}</div></div>`;
 
@@ -2400,9 +2400,10 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   const editing=screen==='follow-address',sending=screen==='follow-send';
   const clarifyFirst=sending&&!followTu;
   const offerName=followTu?'Телефон ЮЛ':'TRUNK';
-  const shownAddress=escapeHTML(followAddress(sending&&followTu?amendment?.followHouse||followStartingHouse:followStartingHouse));
-  const currentAddress=`<div class="crm-fields-line"><input id="crm-orderAddress" name="followCurrent" value="${shownAddress}" disabled>
-   ${editing?button('…','data-open="follow-address" aria-label="Изменить текущий адрес"','crm-square'):demoBtn('…','crm-square','Изменить текущий адрес')}</div>`;
+  const shownAddress=escapeHTML(sending&&followTu?amendment?.followNewAddress||followAddress(amendment?.followHouse||followStartingHouse):followAddress(followStartingHouse));
+  const currentAddress=`<input id="crm-orderAddress" name="orderAddress" value="${followAddress(followStartingHouse)}" disabled>`;
+  const newAddress=`<div class="crm-fields-line"><input id="crm-newAddress" name="newAddress" value="${shownAddress}" disabled>
+   ${editing?button('…','data-open="address" aria-label="Изменить адрес"','crm-square'):demoBtn('…','crm-square','Изменить адрес')}</div>`;
   return `<div class="crm-layout-line crm-order-title"><div class="crm-fields-line">${demoBtn('❮ Назад','','Назад')}<strong>${client}</strong></div>
    <div class="crm-inline-actions">${demoBtn('✔ Передать в обработку','crm-primary','Передать в обработку')}${demoBtn('⊗ Отменить','crm-red','Отменить')}${demoBtn('⊗ Получить пакет (отладка)','crm-blue','Получить пакет (отладка)')}</div></div>
   <div class="crm-scroll"><div class="crm-order-meta"><h2>Заказ №:<br>${followId}</h2><strong>Тип заказа:<br>Установка<br>Статус заказа:<br>${followStatus}</strong>
@@ -2415,22 +2416,19 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   }).join('')}</div>
   <section class="crm-amend-tab-panel" data-follow-panel="main" role="tabpanel" aria-label="Основная информация" ${clarifyFirst?'hidden':''}>
    <div class="crm-layout-line crm-form-header"><h2><span class="crm-toggle">◢</span>Информация о клиенте</h2>${editing?button('❯ Сохранить','data-follow-save aria-label="Сохранить"'):demoBtn('❯ Сохранить','','Сохранить')}</div>
-   <div class="crm-columns">${customerColumn({currentAddress,contactNumber:phone(0)})}<div class="crm-follow-locked-column" inert>${installmentColumn}</div><div class="crm-follow-locked-column" inert>${dealerColumn}</div></div>
+   <div class="crm-columns">${customerColumn({currentAddress,newAddress,contactNumber:phone(0)})}<div class="crm-follow-locked-column" inert>${installmentColumn}</div><div class="crm-follow-locked-column" inert>${dealerColumn}</div></div>
    <div inert>${positionItems(offerName,{follow:true})}</div>
   </section>
   <section class="crm-amend-tab-panel" data-follow-panel="clarification" role="tabpanel" aria-label="Уточнения данных" ${clarifyFirst?'':'hidden'}>
    <div class="crm-rule"><h2>Уточнения данных к заказам</h2></div>
    <div class="crm-scroll" tabindex="0" aria-label="Таблица уточнений. Прокрутите вправо для действий"><table class="crm-follow-clarification">${columns(['Выбрать строку','ID','Дата создания','Статус уточнения','Описание','Автор СУИСТ','Категория процесса','Дата инсталяции','Время инсталяции','Комментарии','Дата обновления','Кем обновлено','Действие'])}<tbody>
-   <tr><td><input type="checkbox" aria-label="Выбрать строку"></td><td>1</td><td>30.11.2026</td><td>${followStatus}</td><td><div class="crm-follow-description"><span>${followReason}</span>${button('…','data-open="follow-description" aria-label="Открыть описание уточнения" title="Описание"','crm-square')}</div></td>
-   <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="crm-follow-actions">${sending?button('Отменить','data-follow-cancel')+button('Передать','data-follow-send','crm-primary'):demoBtn('Отменить')+demoBtn('Передать','crm-primary')}</td></tr>
+   <tr><td><input type="checkbox" aria-label="Выбрать строку"></td><td>1</td><td>30.11.2026</td><td>${followTu?followStatus:'Требуется уточнение'}</td><td><div class="crm-follow-description"><span>${followReason}</span>${button('…','data-open="follow-description" aria-label="Открыть описание уточнения" title="Описание"','crm-square')}</div></td>
+   <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="crm-follow-actions">${(sending&&followTu?button('Отменить','data-follow-cancel'):demoBtn('Отменить'))+(sending?button('Передать','data-follow-send','crm-primary'):demoBtn('Передать','crm-primary'))}</td></tr>
    </tbody></table></div>${pagination()}
   </section>
   <dialog data-dialog="follow-description" class="crm-light crm-address-dialog" aria-label="Описание">${panelTitle('Описание')}
    <div class="crm-dialog-body"><p>${followReason}</p><div class="crm-actions">${button('ОК','data-follow-read','crm-primary')}</div></div></dialog>
-  ${editing?`<dialog data-dialog="follow-address" class="crm-light crm-address-dialog" aria-label="Текущий адрес">${panelTitle('Текущий адрес')}
-   <div class="crm-dialog-body">${row('followStreet','Улица','<input id="crm-followStreet" value="Абая" readonly>')}
-   ${row('followHouse','Номер дома','<input id="crm-followHouse" name="followHouse" maxlength="12">')}
-   ${feedback}<div class="crm-actions">${button('ОК','data-follow-address','crm-primary')}${button('Отмена','data-close')}</div></div></dialog>`:''}`;
+  ${editing?addressDialog:''}`;
  };
  const screens={home,orders,account:accountView(false),'account-amend':amendmentAccount(),'account-trunk':amendmentAccount('trunk'),'account-replace':amendmentAccount('replace'),offer:accountView(true)+offerDialog+addressDialog,review:accountView(true)+offerDialog+addressDialog+reviewDialog,details};
  if(replaceCatalog)screens[screen]=screens['account-replace']+(screen==='replace-offer'?replacementDialog:replacementReview);
@@ -2568,6 +2566,15 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   const feedback=dialog?.querySelector('[data-feedback]');
   if(feedback)feedback.textContent=learn?message:'Неверное действие. Попробуйте ещё раз.';
   wrong(message);
+ };
+ const readAddress=(dialog,houseRule='house')=>{
+  const missing=addressFields.find(([name,valid])=>!valid(value(name)));
+  if(missing){showError(missing[2],dialog);return '';}
+  if(!matches('street',value('street'))||!matches(houseRule,value('house'),Number)){
+   showError('Проверьте улицу и номер дома по заданию.',dialog);return '';
+  }
+  const flat=Number(value('flat'))>0?'кв. '+value('flat'):'кв. /';
+  return `Город г.Семей Улица ${value('street')} дом ${value('house')}/ ${flat}`;
  };
  const updateAddress=()=>{
   const first=addressFields.findIndex(([name,valid])=>!valid(value(name)));
@@ -2773,7 +2780,8 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   });
  }
 
- let followSearchRequest=0,followLoaded=false,followHouse=followStartingHouse;
+ let followSearchRequest=0,followLoaded=false,followNewAddress='';
+ let followAddressForm={branch:'г.Семей',district:'Область Абай - г.Семей',townType:'Город',town:'г.Семей',streetType:'Улица',street:'Абая Кунанбаева',house:followStartingHouse,flat:'0'};
  const stopFollowLoading=()=>{
   followSearchRequest++;
   find('[data-follow-loading]').hidden=true;
@@ -2818,7 +2826,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  }
  if(screen==='follow-read'||screen==='follow-send'&&followTu)setHint('[data-follow-tab="clarification"]');
  if(screen==='follow-send'&&!followTu)setHint('[data-follow-send]');
- if(screen==='follow-address')setHint('[data-open="follow-address"]');
+ if(screen==='follow-address')setHint('[data-open="address"]');
  function handleFollowClick(data,dialog){
   if('close' in data){dialog?.close();return;}
   if('followSearch' in data){
@@ -2868,11 +2876,16 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    if(data.followTab==='clarification'){
     if(screen==='follow-read')advance('clarification');
     setHint(screen==='follow-send'?'[data-follow-send]':'[data-open="follow-description"]');
-   }else if(screen==='follow-address')setHint(followHouse===followStartingHouse?'[data-open="follow-address"]':'[data-follow-save]');
+   }else if(screen==='follow-address')setHint(followNewAddress?'[data-follow-save]':'[data-open="address"]');
    return;
   }
   if('open' in data){
-   if(data.open==='follow-address')field('followHouse').value=followHouse;
+   if(data.open==='address'){
+    for(const [name,stored] of Object.entries(followAddressForm))field(name).value=stored;
+    updateAddress();
+    const addressBox=findDialog('address');
+    addressBox.querySelector('[data-feedback]').textContent='';
+   }
    if(data.open==='follow-description'&&screen==='follow-read')advance('description');
    showDialog(data.open);
    return;
@@ -2882,15 +2895,16 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    if(screen==='follow-read')next();
    return;
   }
-  if('followAddress' in data){
-   const candidate=value('followHouse').trim().toUpperCase();
-   if(!/^[1-9]\d{0,3}[А-ЯЁA-Z]?(?:[/-][1-9]\d{0,3}[А-ЯЁA-Z]?)?$/.test(candidate)||candidate===followStartingHouse){
-    showError('Укажите новый корректный номер дома.',dialog);
+  if('addressConfirm' in data){
+   const selectedAddress=readAddress(dialog,'followHouse');
+   if(!selectedAddress)return;
+   if(Number(value('house'))===Number(followStartingHouse)){
+    showError('Укажите другой номер дома.',dialog);
     return;
    }
-   if(!matches('followHouse',candidate)){showError('Проверьте номер дома по заданию.',dialog);return;}
-   followHouse=candidate;
-   field('followCurrent').value=followAddress(followHouse);
+   followAddressForm=Object.fromEntries(Object.keys(followAddressForm).map(name=>[name,value(name)]));
+   followNewAddress=selectedAddress;
+   field('newAddress').value=followNewAddress;
    dialog.querySelector('[data-feedback]').textContent='';
    dialog.close();
    advance('address');
@@ -2898,8 +2912,8 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    return;
   }
   if('followSave' in data){
-   if(followHouse===followStartingHouse){wrong('Сначала измените номер дома.');return;}
-   next(undefined,{followHouse});
+   if(!followNewAddress){wrong('Сначала измените номер дома.');return;}
+   next(undefined,{followHouse:followAddressForm.house,followNewAddress});
    return;
   }
   if('followCancel' in data){wrong('Для повторной обработки выберите «Передать».');return;}
@@ -3152,14 +3166,10 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    return;
   }
   if('addressConfirm' in data){
-   const missing=addressFields.find(([name,valid])=>!valid(value(name)));
-   if(missing){showError(missing[2],dialog);return;}
-   if(!matches('street',value('street'))||!matches('house',value('house'),Number)){
-    showError('Проверьте улицу и номер дома по заданию.',dialog);return;
-   }
+   const selectedAddress=readAddress(dialog);
+   if(!selectedAddress)return;
+   field('connection').value=selectedAddress;
    dialog.querySelector('[data-feedback]').textContent='';
-   const flat=Number(value('flat'))>0?'кв. '+value('flat'):'кв. /';
-   field('connection').value=`Город г.Семей Улица ${value('street')} дом ${value('house')}/ ${flat}`;
    dialog.close();
    setHint('[data-offer="0"]');
    advance('address');

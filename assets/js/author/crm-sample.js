@@ -158,14 +158,14 @@ function addFollowUpSection(project,menu,end,technical=false){
   ['home','Главная CRM','Откройте вкладку «Заказы».'],
   ['follow-search','Поиск заказа','Выберите «Статус заказа» → «'+status+'». В следующих списках выберите «Филиал» → «Семипалатинск». Включите «Все пользователи» и нажмите «Поиск». Дождитесь загрузки. Найдите '+target+' и откройте его стрелкой справа.'],
   ['follow-read','Причина уточнения','Откройте вкладку «Уточнения данных». В столбце «Описание» нажмите «…», прочитайте причину возврата и закройте окно кнопкой «ОК».'],
-  ...(technical?[['follow-address','Изменение текущего адреса','Во вкладке «Основная информация» рядом с текущим адресом нажмите «…». Замените номер дома на любой другой корректный номер и нажмите «ОК». Сохраните заказ.']]:[]),
+  ...(technical?[['follow-address','Изменение адреса заказа','Во вкладке «Основная информация» рядом с полем «Новый адрес» нажмите «…». Укажите другой номер дома и нажмите «ОК». Проверьте строку «Новый адрес» и сохраните заказ.']]:[]),
   ['follow-send','Передача заказа',technical?'Вернитесь на вкладку «Уточнения данных». Прокрутите таблицу вправо и нажмите «Передать».':'Прокрутите таблицу уточнений вправо до кнопок «Отменить» и «Передать». Нажмите «Передать».']
  ]);
  for(const step of steps.slice(1))step.crmRules={followStatus:status};
  const edit=steps.find(step=>step.crmScreen==='follow-address');
  if(edit){
   edit.examCrmRules={followHouse:'24'};
-  edit.examInstruction='Во вкладке «Основная информация» рядом с текущим адресом нажмите «…». Измените номер дома на 24, нажмите «ОК» и сохраните заказ.';
+  edit.examInstruction='Во вкладке «Основная информация» рядом с полем «Новый адрес» нажмите «…». Укажите номер дома 24 и нажмите «ОК». Проверьте строку «Новый адрес» и сохраните заказ.';
  }
 }
 function appendSection(project,menu,end,title,icon,body,rows){
@@ -191,6 +191,22 @@ function upgradeCRM(project){
  if(guide&&(!guide.button||['Далее','К выбору раздела','К выбору разделов'].includes(guide.button))){
   guide.button='Приступить!';
   updated=true;
+ }
+ const followAddressStep=project.steps.find(step=>step.crmScreen==='follow-address');
+ if(followAddressStep){
+  if(followAddressStep.title==='Изменение текущего адреса'){
+   followAddressStep.title='Изменение адреса заказа';
+   updated=true;
+  }
+  for(const [key,oldEnd,newEnd] of [
+   ['instruction','Замените номер дома на любой другой корректный номер и нажмите «ОК». Сохраните заказ.','Укажите другой номер дома и нажмите «ОК». Проверьте строку «Новый адрес» и сохраните заказ.'],
+   ['examInstruction','Измените номер дома на 24, нажмите «ОК» и сохраните заказ.','Укажите номер дома 24 и нажмите «ОК». Проверьте строку «Новый адрес» и сохраните заказ.']
+  ]){
+   const old='Во вкладке «Основная информация» рядом с текущим адресом нажмите «…». '+oldEnd;
+   if(followAddressStep[key]!==old)continue;
+   followAddressStep[key]='Во вкладке «Основная информация» рядом с полем «Новый адрес» нажмите «…». '+newEnd;
+   updated=true;
+  }
  }
  const savedRemoval=project.steps.find(step=>step.crmScreen==='remove-order');
  if(savedRemoval?.crmRules?.email==='move@example.test'&&savedRemoval.examCrmRules?.email==='office@example.test'&&!Object.hasOwn(savedRemoval.crmRules,'salesChannel')){
