@@ -74,6 +74,9 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
  const penalty=Number.isFinite(course.penalty)?course.penalty:10,passingScore=80;
  const failedSection=()=>allSections.find(({card})=>card.next===state.failed);
  const $=id=>document.getElementById(id);$('title').textContent=course.title;
+ const crmNavigation=$('crm-navigation'),workspace=$('course-workspace');
+ const crmHistory=new Map();
+ let crmSection=null,crmViewport=null,reviewedCrmStep=null,liveCrmNodes=null;
  const editorPreview=course.preview&&!!course.previewToken;
  const closePreview=$('close-preview');
  if(closePreview){
@@ -136,6 +139,7 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
    }
   }
   bar.setAttribute('aria-label','Прогресс: '+done.size+' из '+pages.size+' слайдов');
+  if(crmSection)$('crm-navigation-count').textContent='Пройдено '+done.size+' из '+pages.size;
  }
  let finished=false,finishing=false;
  function stats(){if($('errors'))$('errors').textContent=replay?.free?'Просмотр раздела':replay?'Повторение · без оценки':learning?'Обучение · без оценки':'Ошибок: '+state.errors;}
@@ -200,6 +204,10 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
     if((leaving||arriving)&&100-(state.errors-state.attempt.errors)*penalty<passingScore){failSection(section);return;}
     if(leaving)delete state.attempt;
    }
+  }
+  if(record&&crmSection?.steps.has(id)&&crmViewport){
+   for(const dialog of crmViewport.querySelectorAll('dialog[open]'))dialog.close();
+   crmHistory.set(state.step,crmViewport);
   }
   rememberScreen?.();if(currentVideo){if(byId[id].type==='choice'&&byId[id].video===state.step){state.frameId=state.step;state.frameTime=Number.isFinite(currentVideo.currentTime)?currentVideo.currentTime:0;try{const c=document.createElement('canvas');c.width=currentVideo.videoWidth;c.height=currentVideo.videoHeight;if(c.width&&c.height){c.getContext('2d').drawImage(currentVideo,0,0);frames.set(state.step,c.toDataURL('image/jpeg',.85));if(frames.size>6)frames.delete(frames.keys().next().value);}}catch{}}currentVideo.pause();currentVideo=null;}if(record)mark(state.step);state.step=id;state.time=0;save();render();}
  function overlay(e,r){if(r){e.style.position='absolute';e.style.left=r.x+'%';e.style.top=r.y+'%';e.style.width=r.w+'%';e.style.height=r.h+'%';}}
@@ -300,6 +308,77 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   state.done=true;
   if(!save()){state.done=false;state.score=0;return;}
   render();
+ }
+ function alignCrmNavigation(){
+  if(!crmSection)return;
+  const back=$('course-section-return').getBoundingClientRect();
+  if(back.width)workspace.style.setProperty('--crm-navigation-width',workspace.getBoundingClientRect().right-back.left+'px');
+  else workspace.style.removeProperty('--crm-navigation-width');
+ }
+ if(crmNavigation&&typeof ResizeObserver==='function'){
+  const observer=new ResizeObserver(alignCrmNavigation);
+  for(const element of [workspace,$('course-section-return'),$('errors')])observer.observe(element);
+ }
+ function updateCrmNavigation(step){
+  if(!crmNavigation)return;
+  const previous=crmSection;
+  crmSection=step.template==='crm'?sectionRoutes.find(({card,steps})=>replay?card===replay.card:steps.has(step.id)):null;
+  if(crmSection!==previous)crmHistory.clear();
+  crmNavigation.hidden=!crmSection;
+  workspace.classList.toggle('has-crm-navigation',!!crmSection);
+  const bar=$('course-progress'),main=$('course-main');
+  if(crmSection){
+   $('crm-navigation-head').append(bar);
+   alignCrmNavigation();
+   renderCrmNavigation();
+  }else if(bar.parentElement!==main)main.prepend(bar);
+ }
+ function renderCrmNavigation(focus=false){
+  const list=$('crm-navigation-list'),scroll=list.scrollTop;
+  list.replaceChildren();
+  const slides=Array.from(crmSection.steps,id=>byId[id]).filter(step=>step.template==='crm');
+  for(const [position,step] of slides.entries()){
+   const id=step.id;
+   if(id!==state.step&&!visited(course.steps.indexOf(step)))continue;
+   const card=button(undefined,()=>reviewCrmStep(id),list,'crm-nav-step');
+   el('strong',position+1+'. '+(step.title||step.taskTitle||'Практическое задание'),card,'crm-nav-title');
+   const task=el('span',undefined,card,'crm-nav-task');
+   const lines=instruction(step).split(/(?<=\.)\s+(?=[А-ЯЁ])/g);
+   for(const line of lines)el('span',lines.length>2?'• '+line:line,task);
+   if(id===(reviewedCrmStep||state.step))card.setAttribute('aria-current','step');
+  }
+  list.scrollTop=scroll;
+  const active=list.querySelector('[aria-current]');
+  if(!active)return;
+  if(focus)active.focus({preventScroll:true});
+  const frame=list.getBoundingClientRect(),item=active.getBoundingClientRect();
+  if(item.bottom>frame.bottom)list.scrollTop+=item.bottom-frame.bottom+8;
+  if(item.top<frame.top)list.scrollTop-=frame.top-item.top+8;
+ }
+ function reviewCrmStep(id){
+  if(id===(reviewedCrmStep||state.step))return;
+  const area=$('screen');
+  clearTaskError();
+  if(id===state.step){
+   area.replaceChildren(...liveCrmNodes);
+   liveCrmNodes=null;
+   reviewedCrmStep=null;
+  }else{
+   liveCrmNodes??=Array.from(area.childNodes);
+   reviewedCrmStep=id;
+   const step=byId[id],cached=crmHistory.get(id);
+   area.replaceChildren();
+   const view=cached||el('div',undefined,area,'media-viewport');
+   if(cached)area.append(view);
+   if(!cached){
+    const stage=el('div',undefined,view,'stage');
+    const controls=el('div',undefined,stage,'controls crm-host');
+    crm?.(controls,step.crmScreen,{address:state.crmAddress,amendment:state.crmAmendment});
+   }
+   view.firstElementChild.inert=true;
+   el('div','Просмотр пройденного шага',area,'crm-review-note');
+  }
+  renderCrmNavigation(true);
  }
  function sectionControls(){
   const nav=$('course-section-return'),menu=replay?.menu||sectionMenus[0];
@@ -487,23 +566,25 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
    }
    return preview;
   }
-  const progress=example(1,'Следите за прогрессом','Каждый сегмент шкалы соответствует одному слайду текущего раздела.');
+  const progress=example(1,'Следите за прогрессом','Шкала в панели «Шаги раздела» показывает, сколько слайдов вы прошли.');
   const bar=el('div',undefined,progress,'segmented-progress');
   for(let i=0;i<5;i++)el('span',undefined,bar,'progress-segment'+(i<2?' complete':i===2?' current':''));
-  const task=example(2,'Читайте задание над CRM','В синей строке написано, что сделать на текущем экране. Если нужный элемент подсвечен, нажмите на него.',['Задание над CRM']);
-  const taskBanner=el('div',undefined,task,'task-banner');
-  el('strong','Задание',taskBanner,'task-label');
-  el('span','Откройте раздел «Заказы» в верхнем меню.',taskBanner);
+  const task=example(2,'Читайте задание в панели шагов','Под синим названием шага написано, что сделать на текущем экране. В обучении подсветка помогает найти нужный элемент.',['Задание над CRM','Задание в панели шагов']);
+  const taskCard=el('div',undefined,task,'crm-guide-card');
+  el('strong','1. Главная CRM',taskCard,'crm-nav-title');
+  el('span','Откройте раздел «Заказы» в верхнем меню.',taskCard,'crm-nav-task');
   const address=example(3,'Заполните окно и подтвердите выбор','Выберите улицу, введите номер дома и нажмите «ОК» внизу окна. На других экранах нажимайте кнопку, указанную в задании.',['Поля и окна','Кнопки CRM']);
   crm?.(address,'guide-address');
-  const error=example(4,'Посмотрите, что исправить','На месте задания на 5 секунд появится красное сообщение. Исправьте действие и попробуйте снова.',['Подсказки и ошибки']);
+  const error=example(4,'Посмотрите, что исправить','Над рабочей областью на 5 секунд появится красное сообщение. Исправьте действие и попробуйте снова.',['Подсказки и ошибки']);
   const errorBanner=el('div',undefined,error,'task-banner task-error');
   el('strong','Ошибка',errorBanner,'task-label');
   el('span','Введите номер дома от 1 до 9999.',errorBanner);
   const sections=example(5,'Вернитесь к выбору разделов','Если кнопка «Перейти к выбору разделов» доступна, она находится сверху. При выходе из незавершённого раздела следующее прохождение начнётся с первого задания.',['Разделы и повтор']);
   el('button','Перейти к выбору разделов',sections,'course-section-return');
-  const fullscreen=example(6,'Разверните экран при необходимости','Кнопка «На весь экран» находится под рабочей областью справа. Кнопка «Свернуть» вернёт обычный вид.');
-  el('button','На весь экран',fullscreen,'screen-control fullscreen-button');
+  const review=example(6,'Просмотрите уже пройденный шаг','Выберите предыдущий шаг в панели. Чтобы продолжить задание, вернитесь к текущему шагу в той же панели.');
+  const reviewCard=el('div',undefined,review,'crm-guide-card');
+  el('strong','2. Список заказов',reviewCard,'crm-nav-title');
+  el('span','Откройте первый лицевой счёт.',reviewCard,'crm-nav-task');
   if(notes.size){
    const extra=el('div',undefined,guide,'crm-guide-custom');
    for(const [title,description] of notes){
@@ -635,11 +716,14 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
  }
  function render(){
   clearTaskError();
+  reviewedCrmStep=null;liveCrmNodes=null;crmViewport=null;
   currentCrmActions.clear();
   fullscreenControl=null;
-  generation++;rememberScreen=null;mediaViewport=null;mediaStage=null;mediaZoom=1;const version=generation;const s=byId[state.step],area=$('screen');area.replaceChildren();area.className=(['intro','end'].includes(s.type)||s.template==='section-end')?'terminal-screen':'content-screen';const header=$('title').parentElement,coverOnly=s.type==='intro'&&!(course.preview&&course.previewSectionMenu&&learning);if(header){header.hidden=coverOnly&&!editorPreview;header.classList.toggle('preview-cover',coverOnly&&editorPreview);}requestFit();$('feedback').textContent='';$('feedback').className='';$('task').textContent=instruction(s);$('step').textContent=s.type==='video'?'Видеоматериал':s.type==='choice'?'Вопрос':s.type==='message'?'Пояснение':s.type==='slide'?'Презентация':'Практическое задание';stats();progress();if($('task-title'))$('task-title').textContent=s.taskTitle||({video:'Просмотр видео',choice:'Выбор решения',form:'Работа в программе',click:'Работа в программе',message:'Изучение материала',slide:'Презентация'})[s.type]||'Учебный шаг';if($('task-banner')){const banner=$('task-banner');banner.hidden=['end','intro'].includes(s.type)||['guide','section-end'].includes(s.template);banner.style.visibility=s.template==='sections'?'hidden':'';}if($('work-bar'))$('work-bar').hidden=['end','intro'].includes(s.type);
+  generation++;rememberScreen=null;mediaViewport=null;mediaStage=null;mediaZoom=1;const version=generation;const s=byId[state.step],area=$('screen');area.replaceChildren();area.className=(['intro','end'].includes(s.type)||s.template==='section-end')?'terminal-screen':'content-screen';const header=$('title').parentElement,coverOnly=s.type==='intro'&&!(course.preview&&course.previewSectionMenu&&learning);if(header){header.hidden=coverOnly&&!editorPreview;header.classList.toggle('preview-cover',coverOnly&&editorPreview);}requestFit();$('feedback').textContent='';$('feedback').className='';$('task').textContent=instruction(s);$('step').textContent=s.type==='video'?'Видеоматериал':s.type==='choice'?'Вопрос':s.type==='message'?'Пояснение':s.type==='slide'?'Презентация':'Практическое задание';stats();if($('task-title'))$('task-title').textContent=s.taskTitle||({video:'Просмотр видео',choice:'Выбор решения',form:'Работа в программе',click:'Работа в программе',message:'Изучение материала',slide:'Презентация'})[s.type]||'Учебный шаг';if($('task-banner')){const banner=$('task-banner');banner.hidden=['end','intro'].includes(s.type)||['guide','section-end'].includes(s.template);banner.style.visibility=s.template==='sections'?'hidden':'';}if($('work-bar'))$('work-bar').hidden=['end','intro'].includes(s.type);
   document.documentElement?.setAttribute('data-course-mode',exam?'test':'learn');
   sectionControls();
+  updateCrmNavigation(s);
+  progress();
   if(guided&&s.type==='end'){
    area.className='terminal-screen';
    renderGuidedResult(area);return;
@@ -675,12 +759,15 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   const viewport=el('div',undefined,area,'media-viewport');const stage=el('div',undefined,viewport,'stage');const actions=footer(area),navSlot=el('div',undefined,actions,'screen-next');let controls=stage,confirmForm=null;
   if(s.background){const img=el('img',undefined,stage);img.src=s.background;img.alt='Экран программы';watchMedia(stage,viewport);img.onload=()=>{if(version!==generation)return;mediaRatio=img.naturalWidth/img.naturalHeight||16/9;imageRatios.set(s.background,mediaRatio);requestFit();};const zoom=button('Увеличить',()=>{mediaZoom=mediaZoom===1?2:1;zoom.textContent=mediaZoom===1?'Увеличить':'Вписать';viewport.classList.toggle('zoomed',mediaZoom>1);fitMedia();},actions,'screen-control zoom-button');img.onerror=()=>{$('feedback').textContent='Не удалось загрузить скриншот.';};stage.classList.add('screenshot');}
   else{controls=el('div',undefined,stage,'controls');}
-  fullscreenControl=button('На весь экран',toggleFullscreen,actions,'screen-control fullscreen-button');
-  updateFullscreen();
+  if(!crmSection){
+   fullscreenControl=button('На весь экран',toggleFullscreen,actions,'screen-control fullscreen-button');
+   updateFullscreen();
+  }else actions.parentElement?.remove();
   if(s.background&&visualMarkup)for(const visual of s.decorations||[])stage.insertAdjacentHTML('beforeend',visualMarkup(visual));
   const backgroundVideo=s.video&&byId[s.video];
   if(s.type==='choice'&&backgroundVideo){stage.replaceChildren();stage.classList.add('video-stage');watchMedia(stage,viewport);if(frames.has(s.video)){const img=el('img',undefined,stage);img.src=frames.get(s.video);img.alt='Последний кадр ситуации';img.onload=()=>{if(version===generation){mediaRatio=img.naturalWidth/img.naturalHeight||16/9;requestFit();}};}else{const v=el('video',undefined,stage);v.src=backgroundVideo.src;v.preload='auto';v.playsInline=true;v.muted=true;v.setAttribute('aria-label','Последний кадр ситуации');v.addEventListener('loadedmetadata',()=>{if(version===generation){mediaRatio=v.videoWidth/v.videoHeight||16/9;requestFit();}});fit(v);if(s.showMode==='time')v.onloadedmetadata=()=>{v.currentTime=Math.min(Number(s.showAt)||0,Math.max(0,v.duration-.04));v.pause();};if(state.frameId===s.video&&state.frameTime>0){v.onloadedmetadata=()=>{v.currentTime=state.frameTime;v.pause();};}v.onerror=()=>{$('feedback').textContent='Не удалось загрузить последний кадр видео.';};}controls=el('div',undefined,stage,'video-options');}
   if(s.template==='crm'){
+   crmViewport=viewport;
    const next=(address,amendment)=>{
     if(typeof address==='string')state.crmAddress=address;
     if(amendment)state.crmAmendment=amendment;
@@ -951,8 +1038,35 @@ button[aria-invalid=true]{outline:2px solid #bc4431}
 .completion-actions>button:only-child{grid-column:1/-1;justify-self:center;max-width:220px}
 @media(max-width:420px){.completion-actions{gap:12px;margin-top:20px}.completion-actions>button{padding:10px 8px;font-size:12px;min-height:44px}}
 
+#course-workspace{display:flex;flex:1;min-height:0;gap:12px}
+#course-main{min-width:0}
+#crm-navigation{flex:0 0 var(--crm-navigation-width,300px);min-height:0;display:flex;flex-direction:column;border:1px solid #d1dce7;border-radius:6px;background:white;overflow:hidden}
+#crm-navigation[hidden]{display:none}
+#crm-navigation-head{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 12px;border-bottom:1px solid #dce5f0}
+#crm-navigation-head .segmented-progress{grid-column:1/-1;margin:0;width:100%}
+#crm-navigation-count{font-size:12px;color:#4b617a}
+#crm-navigation-list{display:flex;flex-direction:column;gap:7px;overflow:auto;padding:8px;scrollbar-gutter:stable}
+#crm-navigation .crm-nav-step{display:block;flex:none;width:100%;text-align:left;white-space:normal;border:1px solid #dce5f0;border-radius:6px;background:#fff;color:#19304b;padding:0;overflow:hidden;font-size:13px;line-height:1.4}
+#crm-navigation .crm-nav-step:hover{border-color:#86ace3}
+#crm-navigation .crm-nav-step:focus-visible{outline:2px solid #12447d;outline-offset:1px}
+#crm-navigation .crm-nav-step[aria-current]{background:#edf5ff;border-color:#8db5eb}
+.crm-nav-title{display:block;padding:6px 10px;background:#215b99;color:#fff}
+.crm-nav-step[aria-current] .crm-nav-title{background:#12447d}
+.crm-nav-task{display:grid;gap:3px;padding:7px 10px 8px;color:#3e5773;font-weight:normal;overflow-wrap:anywhere}
+.crm-review-note{color:#4b617a;font-size:12px}
+.has-crm-navigation #task-banner:not(:has(#task-error:not([hidden]))){display:none}
+.has-crm-navigation #task-banner{padding:0}
+.has-crm-navigation #task-banner>.task-label,.has-crm-navigation #task{display:none}
+.has-crm-navigation #task-error:not([hidden]){position:static;width:100%;min-height:36px;padding:8px 10px}
+.crm-guide-card{border:1px solid #d1dce7;border-radius:6px;overflow:hidden}
+@media(max-width:760px){
+ #course-workspace.has-crm-navigation{flex-direction:column;flex:none}
+ .has-crm-navigation #course-main{min-height:calc(100dvh - 55px);flex:none}
+ #crm-navigation{flex:auto;max-height:440px}
+}
+
 `;
-const markup='<header class="course-header"><img id="course-logo" hidden alt="Логотип"><h1 id="title"></h1><span id="preview-note" class="preview-note" hidden></span><button type="button" id="course-section-return" class="course-section-return" hidden>Перейти к выбору разделов</button><div class="course-status"><span id="errors" class="error-counter" role="status"></span><button type="button" id="close-preview" class="preview-close" hidden>Закрыть</button></div></header><main><div id="course-progress" class="segmented-progress" role="group"></div><section id="task-banner" class="task-banner" aria-label="Задание"><strong class="task-label">Задание</strong><h2 id="task-title" hidden></h2><p id="task"></p><button id="more-task" hidden type="button" aria-expanded="false">Полностью</button><div id="task-error" class="task-error" role="alert" hidden><strong class="task-label">Ошибка</strong><p id="task-error-message"></p></div></section><div id="work-bar" hidden><span id="step"></span></div><div id="feedback" role="status" aria-live="polite"></div><section id="screen"></section><div id="session-warning" role="status" hidden></div></main>';
+const markup='<header class="course-header"><img id="course-logo" hidden alt="Логотип"><h1 id="title"></h1><span id="preview-note" class="preview-note" hidden></span><button type="button" id="course-section-return" class="course-section-return" hidden>Перейти к выбору разделов</button><div class="course-status"><span id="errors" class="error-counter" role="status"></span><button type="button" id="close-preview" class="preview-close" hidden>Закрыть</button></div></header><div id="course-workspace"><main id="course-main"><div id="course-progress" class="segmented-progress" role="group"></div><section id="task-banner" class="task-banner" aria-label="Задание"><strong class="task-label">Задание</strong><h2 id="task-title" hidden></h2><p id="task"></p><button id="more-task" hidden type="button" aria-expanded="false">Полностью</button><div id="task-error" class="task-error" role="alert" hidden><strong class="task-label">Ошибка</strong><p id="task-error-message"></p></div></section><div id="work-bar" hidden><span id="step"></span></div><div id="feedback" role="status" aria-live="polite"></div><section id="screen"></section><div id="session-warning" role="status" hidden></div></main><aside id="crm-navigation" aria-label="Шаги раздела" hidden><div id="crm-navigation-head"><strong>Шаги раздела</strong><span id="crm-navigation-count"></span></div><nav id="crm-navigation-list" aria-label="Открытые шаги"></nav></aside></div>';
 
 root.ScenaPlayer={run,css,markup,sectionIcons};
 })(typeof window!=='undefined'?window:globalThis);

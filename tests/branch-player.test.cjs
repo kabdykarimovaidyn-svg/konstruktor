@@ -77,7 +77,8 @@ const guideExamples=nodes.screen.all().filter(e=>e.className==='crm-guide-exampl
 assert.deepEqual(guideExamples.map(e=>Number(e.children[0].children[0].textContent)),[1,2,3,4,5,6]);
 const guidePreviews=guideExamples.map(e=>e.children.find(child=>child.className==='crm-guide-preview'));
 assert.ok(guidePreviews.every(e=>e.inert===''));
-assert.ok(guidePreviews[1].children.some(e=>e.className==='task-banner'));
+assert.ok(guidePreviews[1].children.some(e=>e.className==='crm-guide-card'));
+assert.ok(guidePreviews[5].children.some(e=>e.className==='crm-guide-card'));
 assert.ok(guidePreviews[3].children.some(e=>e.className==='task-banner task-error'));
 assert.deepEqual(guideCRMViews,['guide-address']);
 assert.ok(!nodes.screen.all().some(e=>/Экзамен|Обучение/.test(e.textContent||'')));
