@@ -16,7 +16,7 @@ function createCRM(){
  const guide=model.guideNode(group.id);
  guide.guideVariant='crm';
  guide.body='';
- guide.button='К выбору разделов';
+ guide.button='Приступить!';
 
  const screens=[
   ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
@@ -187,6 +187,11 @@ function upgradeCRM(project){
  const end=project.steps.find(step=>step.id===menu?.next&&step.type==='end');
  const savedOffer=project.steps.find(step=>step.crmScreen==='replace-offer');
  let updated=false;
+ const guide=project.steps.find(step=>step.template==='guide'&&step.guideVariant==='crm');
+ if(guide&&(!guide.button||['Далее','К выбору раздела','К выбору разделов'].includes(guide.button))){
+  guide.button='Приступить!';
+  updated=true;
+ }
  const savedRemoval=project.steps.find(step=>step.crmScreen==='remove-order');
  if(savedRemoval?.crmRules?.email==='move@example.test'&&savedRemoval.examCrmRules?.email==='office@example.test'&&!Object.hasOwn(savedRemoval.crmRules,'salesChannel')){
   savedRemoval.crmRules.salesChannel='ЦКП B2B';

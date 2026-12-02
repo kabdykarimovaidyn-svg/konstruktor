@@ -624,7 +624,7 @@ async function test(){
  ]);
  const guide = course.steps.find(step=>step.template==='guide');
  assert.equal(guide.guideVariant,'crm');
- assert.equal(guide.button,'К выбору разделов');
+ assert.equal(guide.button,'Приступить!');
  verifyDialogBounds();
  verifyAddressRules();
  verifyOrderRules();

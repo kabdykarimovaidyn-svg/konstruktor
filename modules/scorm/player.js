@@ -571,6 +571,14 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
    const split=line.indexOf('|');
    return split<0?[line.trim(),'']:[line.slice(0,split).trim(),line.slice(split+1).trim()];
   }).filter(([title])=>title));
+  const modes=el('p',undefined,guide,'crm-guide-modes');
+  el('strong','Обучение',modes);
+  modes.append(' — с подсказками и без оценки. ');
+  if(guided||exam){
+   el('strong','Экзамен',modes);
+   modes.append(' — без подсказок, ошибки влияют на оценку.');
+  }
+  if(guided)el('p','Проходите разделы обучения по порядку. Экзамен откроется после завершения всех разделов.',guide,'guide-subtitle');
   function example(number,title,description,noteTitles=[]){
    const section=el('section',undefined,guide,'crm-guide-example');
    const heading=el('h3',undefined,section);
@@ -587,22 +595,22 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
    }
    return preview;
   }
-  const progress=example(1,'Следите за прогрессом','Шкала в панели «Шаги раздела» показывает, сколько слайдов вы прошли.');
+  const progress=example(1,'Следите за прогрессом','Счётчик и шкала в панели «Шаги раздела» показывают, сколько шагов вы прошли в текущем разделе. По мере прохождения справа появляются новые задания.');
   const bar=el('div',undefined,progress,'segmented-progress');
   for(let i=0;i<5;i++)el('span',undefined,bar,'progress-segment'+(i<2?' complete':i===2?' current':''));
   const task=example(2,'Читайте задание в панели шагов','Под синим названием шага написано, что сделать на текущем экране. В обучении подсветка помогает найти нужный элемент.',['Задание над CRM','Задание в панели шагов']);
   const taskCard=el('div',undefined,task,'crm-guide-card');
   el('strong','1. Главная CRM',taskCard,'crm-nav-title');
   el('span','Откройте раздел «Заказы» в верхнем меню.',taskCard,'crm-nav-task');
-  const address=example(3,'Заполните окно и подтвердите выбор','Выберите улицу, введите номер дома и нажмите «ОК» внизу окна. На других экранах нажимайте кнопку, указанную в задании.',['Поля и окна','Кнопки CRM']);
+  const address=example(3,'Выполняйте действия в CRM','Выбирайте значения в полях и подтверждайте ввод кнопкой «ОК». В сопровождении заказа дождитесь результатов поиска, откройте описание через «…» и при необходимости прокрутите таблицу вправо до кнопки «Передать».',['Поля и окна','Кнопки CRM']);
   crm?.(address,'guide-address');
-  const error=example(4,'Посмотрите, что исправить','Красное сообщение появится под заданием справа и останется до перехода на следующий шаг.',['Подсказки и ошибки']);
+  const error=example(4,'Исправьте ошибку','Красное сообщение появится под заданием справа и останется до перехода на следующий шаг. Исправьте действие и продолжите выполнение задания.',['Подсказки и ошибки']);
   const errorBanner=el('div',undefined,error,'crm-step-error');
   el('strong','Ошибка',errorBanner);
   el('p','Введите номер дома от 1 до 9999.',errorBanner);
-  const sections=example(5,'Вернитесь к выбору разделов','Если кнопка «Перейти к выбору разделов» доступна, она находится сверху. При выходе из незавершённого раздела следующее прохождение начнётся с первого задания.',['Разделы и повтор']);
+  const sections=example(5,'Вернитесь к выбору разделов','В обучении кнопка «Перейти к выбору разделов» находится сверху. Если выйти до завершения раздела, при повторном входе он начнётся с первого задания. Пройденный раздел можно открыть заново.',['Разделы и повтор']);
   el('button','Перейти к выбору разделов',sections,'course-section-return');
-  const review=example(6,'Просмотрите уже пройденный шаг','Выберите предыдущий шаг в панели. Чтобы продолжить задание, вернитесь к текущему шагу в той же панели.');
+  const review=example(6,'Просмотрите уже пройденный шаг','Выберите предыдущий шаг в правой панели, чтобы посмотреть его. Затем вернитесь к текущему шагу через ту же панель и продолжите с того места, где остановились.');
   const reviewCard=el('div',undefined,review,'crm-guide-card');
   el('strong','2. Список заказов',reviewCard,'crm-nav-title');
   el('span','Откройте первый лицевой счёт.',reviewCard,'crm-nav-task');
@@ -613,6 +621,8 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
     if(description)el('p',description,extra);
    }
   }
+  const label=step.button&&!['Далее','К выбору раздела','К выбору разделов'].includes(step.button)?step.button:'Приступить!';
+  button(label,()=>go(step.next),el('div',undefined,guide,'crm-guide-actions'));
  }
  function renderGuide(step,parent){
   const guide=el('section',undefined,parent,'learner-guide');
@@ -810,8 +820,7 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   if(s.type==='message'){
    if(s.template==='guide'){
     renderGuide(s,controls);
-    const label=s.guideVariant==='crm'&&s.button==='К выбору раздела'?'К выбору разделов':s.button;
-    button(label||'Далее',()=>go(s.next),navigation(navSlot));
+    if(s.guideVariant!=='crm')button(s.button||'Далее',()=>go(s.next),navigation(navSlot));
     return;
    }
    if(s.template==='cards'){const cards=el('div',undefined,controls,'template-cards');(s.body||'').split('\n').filter(Boolean).forEach(t=>el('p',t,cards));}else if(s.template==='dialog'){(s.body||'').split('\n').filter(Boolean).forEach((t,i)=>el('p',t,controls,'dialog-bubble '+(i%2?'reply':'')));}else el('p',s.body||'',controls,'message');button(s.button||'Далее',()=>go(s.next),navigation(navSlot));return;
@@ -885,6 +894,9 @@ html{overflow:auto}body{overflow:auto}.task-banner{position:relative;align-items
 .navigation.guide-navigation{left:0;right:0;max-width:100%;justify-content:center}
 .learner-guide h2{color:var(--heading-color);font-size:clamp(22px,3vw,34px);margin:0 0 5px}
 .guide-subtitle{margin:0 0 20px;color:#51677e}
+.crm-guide-modes{margin:10px 0 5px;color:#405a72}
+.crm-guide-actions{display:flex;justify-content:center;margin-top:20px}
+.crm-guide-actions button{min-width:180px;padding:10px 20px}
 
 /* Section selection shares the fitted media frame with the practice screens. */
 .stage.sections-stage{container-type:inline-size;background:#fff}
