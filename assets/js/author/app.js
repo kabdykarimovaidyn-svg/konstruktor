@@ -31,6 +31,7 @@ function renderList(){ScenaOutline.render();}
 const inspectorSections=new Map();
 const taskModes=new Map();
 const crmTaskChecks={
+ 'follow-address':[['followHouse','Номер дома','']],
  'remove-order':[
   ['contactId','Контактное лицо',''],
   ['refusal','Причина отказа','','removalReasons'],
@@ -374,7 +375,7 @@ function renderEditor(){const n=node();$('selected-type').textContent=n?(n.templ
  if(n.template==='section-end')content+=`<div class="author-completion"><div class="author-completion-icon">✓</div><h2>${h(p.title)}</h2><h3>${h(M.sectionTitle(p,n))}</h3><p>${h(n.body||'Раздел завершён.')}</p><span class="author-finish-button">${p.steps.find(s=>s.id===n.next)?.template==='sections'?'К выбору разделов':'Продолжить'}</span></div>`;
  else if(n.template==='sections')content+='<div class="quick-options">'+M.sectionEntries(p,n).map(({card})=>'<div class="quick-option"><strong>'+h(card.label)+'</strong><small>'+h(title(card.next))+' → '+h(title(card.finish))+'</small></div>').join('')+'</div>';
  else if(n.options)content+='<div class="quick-options">'+n.options.map((o,i)=>`<div class="quick-option"><strong>${i+1}. ${h(o.label)}</strong><small>${o.wrong?'Ошибка → повтор':h(title(o.next))}</small></div>`).join('')+'</div>';else if(n.type!=='end'&&M.hasPrimaryNext(n))content+=`<div class="quick-option" style="margin-top:16px"><strong>Далее</strong><small>${h(title(n.next))}</small></div>`;
- $('editor-content').innerHTML=content;if(n.template==='crm')window.ScenaCRM.mountCRM($('crm-editor-screen'),n.crmScreen);if($('screen-wrap')){bindDrawing();ScenaAreas.bind();const video=$('screen-wrap').querySelector('video');if(video)video.onloadedmetadata=()=>{video.currentTime=Math.max(0,video.duration-.05);};}}
+ $('editor-content').innerHTML=content;if(n.template==='crm')window.ScenaCRM.mountCRM($('crm-editor-screen'),n.crmScreen,{rules:n.crmRules});if($('screen-wrap')){bindDrawing();ScenaAreas.bind();const video=$('screen-wrap').querySelector('video');if(video)video.onloadedmetadata=()=>{video.currentTime=Math.max(0,video.duration-.05);};}}
 function setDrawing(tool){if(tool.kind==='new-field'&&(node()?.fields?.length||0)>=30){notice('На одном экране доступно до 30 полей.');return;}if(!node()?.background&&!node()?.video){notice('Сначала загрузите скриншот или выберите видео.');return;}document.body.classList.remove('inspector-open');setTab('editor');drawing=tool;renderEditor();$('screen-wrap')?.scrollIntoView({block:'nearest',behavior:'smooth'});}
 function bindDrawing(){const wrap=$('screen-wrap');let start=null,draft=null;
  wrap.onpointerdown=e=>{if(!drawing)return;e.preventDefault();const b=wrap.getBoundingClientRect();start={x:Math.max(0,Math.min(100,(e.clientX-b.left)/b.width*100)),y:Math.max(0,Math.min(100,(e.clientY-b.top)/b.height*100))};draft=document.createElement('div');draft.className='zone draft';wrap.append(draft);wrap.setPointerCapture(e.pointerId);};

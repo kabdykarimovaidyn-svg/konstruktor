@@ -67,7 +67,8 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
  const crmActions={
   account:1,'account-amend':1,'account-trunk':1,offer:4,review:1,details:7,
   'amend-services':3,'amend-once':4,'trunk-client':4,'trunk-number':2,'change-order':5,
-  'account-replace':1,'replace-offer':1,'replace-order':2,'account-remove':1,'remove-order':10
+  'account-replace':1,'replace-offer':1,'replace-order':2,'account-remove':1,'remove-order':10,
+  'follow-search':1,'follow-read':2,'follow-address':1
  };
  const currentCrmActions=new Set();
  const allPassed=()=>allSections.length>0&&allSections.every(({card})=>complete(card));
@@ -393,7 +394,7 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
    if(!cached){
     const stage=el('div',undefined,view,'stage');
     const controls=el('div',undefined,stage,'controls crm-host');
-    crm?.(controls,step.crmScreen,{address:state.crmAddress,amendment:state.crmAmendment});
+    crm?.(controls,step.crmScreen,{address:state.crmAddress,amendment:state.crmAmendment,rules:exam?{...step.crmRules,...step.examCrmRules}:step.crmRules});
    }
    view.firstElementChild.inert=true;
    el('div','Просмотр пройденного шага',area,'crm-review-note');

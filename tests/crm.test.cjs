@@ -242,9 +242,10 @@ function verifyAmendment(course){
   };
   const document={createElement:tag=>tag==='section'?panel:{},getElementById:()=>null};
   const window={innerHeight:720};
-  vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/crm.js'),'utf8'),{window,document});
+  const pending=[];
+  vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/crm.js'),'utf8'),{window,document,setTimeout:fn=>pending.push(fn)});
   assert.ok(window.ScenaCRM.mountCRM({append(){},closest:()=>null},screen,{rules,amendment,advance:action=>actions.push(action),wrong:message=>errors.push(message),next:(address,state)=>next.push(JSON.stringify(state))}));
-  return {panel,errors,next,actions,elements,dialog,field:(name,suffix='')=>panel.querySelector('[name="'+name+'"]'+suffix),choose:(key,indices)=>{
+  return {panel,errors,next,actions,elements,dialog,pending,field:(name,suffix='')=>panel.querySelector('[name="'+name+'"]'+suffix),choose:(key,indices)=>{
    checks[key]=indices;
    for(const change of changeHandlers)change({target:{name:'amend-'+key,closest:()=>null}});
   },click(data){
@@ -548,17 +549,56 @@ function verifyAmendment(course){
   submit.click({amendProcess:''});
   assert.equal(submit.next.length,1);
  }
+ for(const [followStatus,id] of [['На уточнении OSM','11181610'],['Уточнение от ТУ','11181614']]){
+  const search=mount('follow-search',{followStatus});
+  search.click({followSearch:''});
+  assert.match(search.errors.at(-1),/Статус заказа/);
+  for(const [name,value] of Object.entries({followCriterion:'Статус заказа',followStatus,followRegion:'Филиал',followBranch:'Семипалатинск'}))search.field(name).value=value;
+  search.field('followAll').checked=true;
+  search.click({followSearch:''});
+  search.click({followOpen:id});
+  assert.equal(search.next.length,0);
+  search.pending.shift()();
+  search.click({followOpen:'11181619'});
+  assert.equal(search.next.length,0);
+  search.click({followOpen:id});
+  assert.equal(search.next.length,1);
+  const read=mount('follow-read',{followStatus});
+  read.click({open:'follow-description'});
+  read.click({followRead:''});
+  assert.equal(read.next.length,1);
+ }
+ const followStatus='Уточнение от ТУ';
+ for(const [rules,validHouse] of [[{followStatus},'15А'],[{followStatus,followHouse:'24'},'24']]){
+  const edit=mount('follow-address',rules);
+  edit.click({followSave:''});
+  assert.equal(edit.next.length,0);
+  edit.field('followHouse').value=rules.followHouse?'23':'12';
+  edit.click({followAddress:''});
+  assert.equal(edit.errors.length,2);
+  edit.field('followHouse').value=validHouse;
+  edit.click({followAddress:''});
+  edit.click({followSave:''});
+  const saved=JSON.parse(edit.next[0]);
+  assert.equal(saved.followHouse,validHouse);
+  const send=mount('follow-send',{followStatus},saved);
+  assert.ok(send.panel.innerHTML.includes('ул. Абая, дом '+validHouse));
+  send.click({followCancel:''});
+  assert.equal(send.next.length,0);
+  send.click({followSend:''});
+  assert.equal(send.next.length,1);
+ }
 }
 async function test(){
  const project = ScenaSamples.createCRM();
- for(const originalLength of [3,4,5]){
+ for(const originalLength of [3,4,5,6,7]){
   const legacy=structuredClone(project);
   const removed=legacy.groups.splice(originalLength);
   legacy.steps=legacy.steps.filter(step=>!removed.some(group=>group.id===step.group));
   legacy.steps.find(step=>step.template==='sections').sections.splice(originalLength);
   assert.equal(ScenaSamples.upgradeCRM(legacy),true);
   assert.equal(ScenaSamples.upgradeCRM(legacy),false);
-  assert.equal(legacy.groups.length,6);
+  assert.equal(legacy.groups.length,8);
   assert.equal(ScenaModel.inspect(legacy).problems.length,0);
  }
  const savedOffer=project.steps.find(step=>step.crmScreen==='offer');
@@ -578,7 +618,9 @@ async function test(){
   'home','orders','account-trunk','trunk-client','trunk-number','trunk-submit',
   'home','orders','account-amend','change-order','change-submit',
   'home','orders','account-replace','replace-offer','replace-review','replace-order','replace-submit',
-  'home','orders','account-remove','remove-order','remove-submit'
+  'home','orders','account-remove','remove-order','remove-submit',
+  'home','follow-search','follow-read','follow-send',
+  'home','follow-search','follow-read','follow-address','follow-send'
  ]);
  const guide = course.steps.find(step=>step.template==='guide');
  assert.equal(guide.guideVariant,'crm');
@@ -589,7 +631,8 @@ async function test(){
  verifyTimedErrors();
  const menu = course.steps.find(step=>step.template==='sections');
  const details = course.steps.find(step=>step.crmScreen==='details');
- assert.equal(menu.sections.length,6);
+ assert.equal(menu.sections.length,8);
+ assert.deepEqual(menu.sections.slice(6).map(card=>card.label),['Сопровождение заказа','Сопровождение заказа — продолжение']);
  assert.equal(menu.sections[5].label,'Снятие продуктового предложения');
  assert.equal(course.steps.find(step=>step.crmScreen==='remove-submit').next,menu.sections[5].finish);
  assert.equal(menu.sections[4].label,'Замена продуктового предложения');

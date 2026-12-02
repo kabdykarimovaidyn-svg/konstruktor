@@ -102,6 +102,8 @@ function createCRM(){
  addOfferChangeSection(project,menu,end);
  addReplacementSection(project,menu,end);
  addRemovalSection(project,menu,end);
+ addFollowUpSection(project,menu,end);
+ addFollowUpSection(project,menu,end,true);
  project.layout=Object.fromEntries(project.steps.map((step,index)=>[step.id,{x:60,y:50+index*280}]));
  return project;
 }
@@ -147,6 +149,24 @@ function addRemovalSection(project,menu,end){
  order.crmRules={contactId:'director-2',refusal:'Переезд (отсутствует техническая возможность переноса услуг по новому адресу)',email:'move@example.test',salesChannel:'ЦКП B2B',date:'22.12.2026',time:'До обеда',cancelService:'Снятие услуги по инициативе ГТС',visit:'Требуется',reason:'Клиентский заказ',dealer:'Учебный Первый'};
  order.examInstruction='Выберите контакт «Учебный Руководитель» (7000000005) и причину отказа «Нет потребности». Укажите контактный email office@example.test и канал «OЦП». Назначьте дату 24.12.2026, время «После обеда» и выезд «Требуется». В поле «Услуга при отмене» выберите «Снятие параллельного телефона». Причина создания заказа — «Клиентский заказ», дилер — «Учебный Партнёр». Сохраните заказ.';
  order.examCrmRules={contactId:'director-3',refusal:'Нет потребности',email:'office@example.test',salesChannel:'OЦП',date:'24.12.2026',time:'После обеда',cancelService:'Снятие параллельного телефона',dealer:'Учебный Партнёр'};
+}
+function addFollowUpSection(project,menu,end,technical=false){
+ const title='Сопровождение заказа'+(technical?' — продолжение':'');
+ const status=technical?'Уточнение от ТУ':'На уточнении OSM';
+ const target=technical?'заказ с ID 11181614':'заказ TRUNK, созданный OAPI';
+ const steps=appendSection(project,menu,end,title,'workflow','Учебный заказ передан после уточнения.',[
+  ['home','Главная CRM','Откройте вкладку «Заказы».'],
+  ['follow-search','Поиск заказа','Выберите «Статус заказа» → «'+status+'». В следующих списках выберите «Филиал» → «Семипалатинск». Включите «Все пользователи» и нажмите «Поиск». Дождитесь загрузки. Найдите '+target+' и откройте его стрелкой справа.'],
+  ['follow-read','Причина уточнения','Откройте вкладку «Уточнения данных». В столбце «Описание» нажмите «…», прочитайте причину возврата и закройте окно кнопкой «ОК».'],
+  ...(technical?[['follow-address','Изменение текущего адреса','Во вкладке «Основная информация» рядом с текущим адресом нажмите «…». Замените номер дома на любой другой корректный номер и нажмите «ОК». Сохраните заказ.']]:[]),
+  ['follow-send','Передача заказа',technical?'Вернитесь на вкладку «Уточнения данных». Прокрутите таблицу вправо и нажмите «Передать».':'Прокрутите таблицу уточнений вправо до кнопок «Отменить» и «Передать». Нажмите «Передать».']
+ ]);
+ for(const step of steps.slice(1))step.crmRules={followStatus:status};
+ const edit=steps.find(step=>step.crmScreen==='follow-address');
+ if(edit){
+  edit.examCrmRules={followHouse:'24'};
+  edit.examInstruction='Во вкладке «Основная информация» рядом с текущим адресом нажмите «…». Измените номер дома на 24, нажмите «ОК» и сохраните заказ.';
+ }
 }
 function appendSection(project,menu,end,title,icon,body,rows){
  const model=root.ScenaModel;
@@ -203,13 +223,16 @@ function upgradeCRM(project){
    updated=true;
   }
  }
- if(!end||menu.sections.length!==project.groups.length||![3,4,5].includes(menu.sections.length))return updated;
+ if(!end||menu.sections.length!==project.groups.length||![3,4,5,6,7].includes(menu.sections.length))return updated;
+ const count=menu.sections.length;
  const hasScreen=screen=>project.steps.some(step=>step.crmScreen===screen);
- if(!hasScreen('trunk-submit')||hasScreen('remove-order')||hasScreen('replace-order')!==(menu.sections.length===5)||hasScreen('change-order')!==(menu.sections.length>=4))return updated;
+ if(!hasScreen('trunk-submit')||hasScreen('change-order')!==(count>=4)||hasScreen('replace-order')!==(count>=5)||hasScreen('remove-order')!==(count>=6)||hasScreen('follow-search')!==(count===7)||hasScreen('follow-address'))return updated;
  const before=new Set(project.steps.map(step=>step.id));
  if(menu.sections.length===3)addOfferChangeSection(project,menu,end);
  if(menu.sections.length===4)addReplacementSection(project,menu,end);
- addRemovalSection(project,menu,end);
+ if(count<6)addRemovalSection(project,menu,end);
+ if(count<7)addFollowUpSection(project,menu,end);
+ addFollowUpSection(project,menu,end,true);
  const bottom=Math.max(0,...Object.values(project.layout).map(point=>Number(point?.y)||0));
  project.steps.filter(step=>!before.has(step.id)).forEach((step,index)=>{
   project.layout[step.id]={x:60,y:bottom+280*(index+1)};

@@ -2034,6 +2034,8 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  .crm-work [hidden]{display:none!important}
  @container(max-width:940px){.crm-work .crm-columns{grid-template-columns:repeat(3,minmax(238px,1fr));overflow-x:auto}.crm-work .crm-formrow{grid-template-columns:minmax(78px,35%) minmax(0,1fr)}.crm-work .crm-order-meta{grid-template-columns:18% 16% 33% 33%}.crm-work .crm-order-meta .crm-info{grid-template-columns:72px minmax(0,1fr)}.crm-work nav{gap:2px}.crm-work nav button{padding-inline:5px}}
  @container(max-width:650px){.crm-work header{overflow:auto}.crm-work .crm-order-title{flex-wrap:wrap}.crm-work .crm-order-title strong{margin-left:5px;font-size:22px}.crm-work .crm-order-meta{min-width:650px}.crm-work .crm-home-grid{grid-template-columns:1fr}.crm-work .crm-searchline{grid-template-columns:1fr 1fr}.crm-work .crm-client-actions{position:static}.crm-work .crm-client{padding:16px 35px}}
+ .crm-work .crm-follow-switch{display:flex;align-items:center;gap:7px;margin-top:5px;width:max-content;cursor:pointer}.crm-work .crm-follow-switch input{position:absolute;opacity:0}.crm-work .crm-follow-switch input:focus-visible+.crm-switch{outline:2px solid #245e9f;outline-offset:2px}.crm-work .crm-follow-switch input:checked+.crm-switch{background:#2e69b8}.crm-work .crm-follow-switch input:checked+.crm-switch::before{transform:translateX(19px)}
+ .crm-work .crm-follow-heading{margin-bottom:10px}.crm-work .crm-follow-address,.crm-work .crm-follow-description{display:flex;align-items:center;gap:7px}.crm-work .crm-follow-description span{max-width:245px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.crm-work .crm-follow-clarification{min-width:1050px}.crm-work .crm-follow-actions{white-space:nowrap}.crm-work .crm-follow-actions button+button{margin-left:6px}
  .crm-work .crm-amend-tabs{display:flex;flex-wrap:wrap;gap:0}
  .crm-work .crm-amend-tabs button{min-height:38px}
  .crm-work .crm-amend-tab-panel{background:white;border:1px solid #dee5eb;padding:12px}
@@ -2341,9 +2343,67 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    <div class="crm-actions" style="margin:0 0 12px">${button('Добавить','data-amend-add')}</div><div class="crm-scroll">
    <table class="crm-amend-table" aria-label="Единовременные">${columns(['Наименование','Статус','Количество','Цена','Кем обновлен'])}<tbody data-amend-items>${onceRows()}</tbody></table></div></div>
   ${removalStage?contactDialog+dealerDialog:replaceStage?numberDialog+contactDialog:changeStage?payerDialog+changePositionDialog+contactDialog+dealerDialog:trunkStage?positionDialog+numberDialog+contactDialog+dealerDialog:amendmentModal}`;
+
+ const followStage=['follow-search','follow-read','follow-address','follow-send'].includes(screen);
+ const followStatus=rules.followStatus==='Уточнение от ТУ'?'Уточнение от ТУ':'На уточнении OSM';
+ const followTu=followStatus==='Уточнение от ТУ';
+ const followId=followTu?'11181614':'11181610';
+ const followStartingHouse='12';
+ const followAddress=house=>'г. Семей, ул. Абая, дом '+house;
+ const followReason=followTu?'Технический участок просит уточнить номер дома по адресу подключения.':'Для заказа TRUNK необходимо проверить технические параметры подключения и повторно передать заказ.';
+ const followOptions=options=>'<option value="">Выберите значение</option>'+options.map(option=>'<option>'+option+'</option>').join('');
+ const followSearchScreen=()=>`<div class="crm-order-search"><h2 class="crm-rule">Поиск</h2>
+  <div class="crm-searchline">
+   <select name="followCriterion" aria-label="Критерий поиска">${followOptions(['Номер заказа','Статус заказа'])}</select>
+   <select name="followStatus" aria-label="Значение статуса" disabled>${followOptions(['Новый','В обработке','На уточнении OSM','Уточнение от ТУ'])}</select>
+   <select name="followRegion" aria-label="Критерий региона">${followOptions(['Филиал','Город'])}</select>
+   <select name="followBranch" aria-label="Значение филиала" disabled>${followOptions(['Алматы','Астана','Семипалатинск'])}</select>
+   ${button('Поиск','data-follow-search')}${button('Очистить','data-follow-clear')}
+  </div>
+  <label class="crm-follow-switch crm-muted">Все пользователи <input type="checkbox" role="switch" name="followAll" aria-label="Все пользователи"><span class="crm-switch" aria-hidden="true"></span></label></div>
+  <p data-follow-loading role="status" hidden>Загрузка заказов…</p>
+  <div data-follow-results hidden><div class="crm-scroll"><table class="crm-order-table" aria-label="Результаты поиска">${columns(['ID','Лицевой счет','Клиент','Тип','Статус','Пакет','Адрес','Создан',''])}<tbody>
+  ${[
+   ['11181608','Телефон ЮЛ','ОПЕРАТОР'],
+   [followId,followTu?'Телефон ЮЛ':'TRUNK',followTu?'ОПЕРАТОР':'OAPI'],
+   ['11181619','TRUNK',followTu?'OAPI':'ОПЕРАТОР']
+  ].map(([id,pkg,creator])=>`<tr><td>${id}</td><td>${account}</td><td>${client}</td><td>Установка</td><td>${followStatus}</td><td>${pkg}</td><td>${followAddress(followStartingHouse)}</td><td>${creator}</td><td>${button('❯','data-follow-open="'+id+'" aria-label="Открыть заказ '+id+'"','crm-square crm-blue')}</td></tr>`).join('')}
+  </tbody></table></div>${pagination('из 1 (3 из 3 элем.)')}</div>`;
+ const followCardScreen=()=>{
+  const editing=screen==='follow-address',sending=screen==='follow-send';
+  const clarifyFirst=sending&&!followTu;
+  const shownAddress=escapeHTML(followAddress(sending&&followTu?amendment?.followHouse||followStartingHouse:followStartingHouse));
+  return `<div class="crm-layout-line crm-follow-heading">${demoBtn('❮ Назад')}<strong>${client}</strong>${demoBtn('Передать в обработку')}</div>
+  <div class="crm-order-title"><strong>Заказ №: ${followId}</strong></div>
+  <div class="crm-order-meta"><div>Тип заказа:<br>Установка</div><div>Статус заказа:<br>${followStatus}</div><div>Продуктовое предложение:<br>${followTu?'Телефон ЮЛ':'TRUNK'}</div></div>
+  <div class="crm-tabs crm-amend-tabs" role="tablist" aria-label="Вкладки заказа">${detailsTabs.map((label,i)=>{
+   const key=i===0?'main':i===6?'clarification':'';
+   if(!key)return demoBtn(label);
+   const active=key===(clarifyFirst?'clarification':'main');
+   return button(label,'data-follow-tab="'+key+'" role="tab" aria-selected="'+active+'"',active?'crm-current':'');
+  }).join('')}</div>
+  <section class="crm-amend-tab-panel" data-follow-panel="main" role="tabpanel" aria-label="Основная информация" ${clarifyFirst?'hidden':''}>
+   <div class="crm-layout-line crm-rule"><h3>Информация о клиенте</h3>${editing?button('Сохранить','data-follow-save','crm-primary'):demoBtn('Сохранить')}</div>
+   ${row('followAccount','Лицевой счет',`<input id="crm-followAccount" value="${account}" readonly>`)}
+   ${row('followCurrent','Текущий адрес',`<div class="crm-follow-address"><input id="crm-followCurrent" name="followCurrent" value="${shownAddress}" readonly>${editing?button('…','data-open="follow-address" aria-label="Изменить текущий адрес"','crm-square'):demoBtn('…','crm-square','Изменить текущий адрес')}</div>`)}
+  </section>
+  <section class="crm-amend-tab-panel" data-follow-panel="clarification" role="tabpanel" aria-label="Уточнения данных" ${clarifyFirst?'':'hidden'}>
+   <div class="crm-scroll" tabindex="0" aria-label="Таблица уточнений. Прокрутите вправо для действий"><table class="crm-follow-clarification">${columns(['№','Тип уточнения','Статус','Описание','Кем создано','Дата','Решение'])}<tbody>
+   <tr><td>1</td><td>${followStatus}</td><td>Открыто</td><td><div class="crm-follow-description"><span>${followReason}</span>${button('…','data-open="follow-description" aria-label="Открыть описание уточнения"','crm-square')}</div></td>
+   <td>${followTu?'Технический участок':'OSM'}</td><td>30.11.2026</td><td class="crm-follow-actions">${sending?button('Отменить','data-follow-cancel')+button('Передать','data-follow-send','crm-primary'):demoBtn('Отменить')+demoBtn('Передать','crm-primary')}</td></tr>
+   </tbody></table></div>
+  </section>
+  <dialog data-dialog="follow-description" class="crm-light crm-address-dialog" aria-label="Описание уточнения">${panelTitle('Описание уточнения')}
+   <div class="crm-dialog-body"><p>${followReason}</p><div class="crm-actions">${button('ОК','data-follow-read','crm-primary')}</div></div></dialog>
+  ${editing?`<dialog data-dialog="follow-address" class="crm-light crm-address-dialog" aria-label="Текущий адрес">${panelTitle('Текущий адрес')}
+   <div class="crm-dialog-body">${row('followStreet','Улица','<input id="crm-followStreet" value="Абая" readonly>')}
+   ${row('followHouse','Номер дома','<input id="crm-followHouse" name="followHouse" maxlength="12">')}
+   ${feedback}<div class="crm-actions">${button('ОК','data-follow-address','crm-primary')}${button('Отмена','data-close')}</div></div></dialog>`:''}`;
+ };
  const screens={home,orders,account:accountView(false),'account-amend':amendmentAccount(),'account-trunk':amendmentAccount('trunk'),'account-replace':amendmentAccount('replace'),offer:accountView(true)+offerDialog+addressDialog,review:accountView(true)+offerDialog+addressDialog+reviewDialog,details};
  if(replaceCatalog)screens[screen]=screens['account-replace']+(screen==='replace-offer'?replacementDialog:replacementReview);
  if(screen==='account-remove')screens[screen]=amendmentAccount('remove');
+ if(followStage)screens[screen]=screen==='follow-search'?followSearchScreen():followCardScreen();
  if(!Object.hasOwn(screens,screen)&&!amendmentStage&&!trunkStage&&!replaceStage&&!removalStage)return false;
  const navItems=[
   ['Главная','M1 11 12 1l11 10-2 2-9-8-9 8zm4 1 7-6 7 6v10h-5v-7h-4v7H5z'],
@@ -2680,6 +2740,127 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    }
   });
  }
+
+ let followSearchRequest=0,followLoaded=false,followHouse=followStartingHouse;
+ const resetFollowResults=()=>{
+  followSearchRequest++;
+  followLoaded=false;
+  find('[data-follow-loading]').hidden=true;
+  find('[data-follow-results]').hidden=true;
+ };
+ const followFilters=[
+  ['followCriterion','Статус заказа','Выберите критерий «Статус заказа».'],
+  ['followStatus',followStatus,'Выберите статус заказа по заданию.'],
+  ['followRegion','Филиал','Выберите критерий «Филиал».'],
+  ['followBranch','Семипалатинск','Выберите филиал «Семипалатинск».']
+ ];
+ const updateFollowHint=()=>{
+  const missing=followFilters.find(([name,expected])=>value(name)!==expected);
+  setHint(missing?'[name="'+missing[0]+'"]':!field('followAll').checked?'[name="followAll"]':'[data-follow-search]');
+ };
+ if(screen==='follow-search'){
+  updateFollowHint();
+  panel.addEventListener('change',event=>{
+   const name=event.target.name;
+   if(!followFilters.some(([key])=>key===name)&&name!=='followAll')return;
+   if(name==='followCriterion'||name==='followRegion'){
+    const criterion=name==='followCriterion';
+    const dependent=field(criterion?'followStatus':'followBranch');
+    dependent.disabled=value(name)!==(criterion?'Статус заказа':'Филиал');
+    dependent.value='';
+   }
+   resetFollowResults();
+   updateFollowHint();
+  });
+ }
+ if(screen==='follow-read'||screen==='follow-send'&&followTu)setHint('[data-follow-tab="clarification"]');
+ if(screen==='follow-send'&&!followTu)setHint('[data-follow-send]');
+ if(screen==='follow-address')setHint('[data-open="follow-address"]');
+ function handleFollowClick(data,dialog){
+  if('close' in data){dialog?.close();return;}
+  if('followSearch' in data){
+   resetFollowResults();
+   const missing=followFilters.find(([name,expected])=>value(name)!==expected);
+   if(missing){wrong(missing[2]);return;}
+   if(!field('followAll').checked){wrong('Включите «Все пользователи».');return;}
+   const request=followSearchRequest;
+   find('[data-follow-loading]').hidden=false;
+   advance('search');
+   setTimeout(()=>{
+    if(request!==followSearchRequest)return;
+    followLoaded=true;
+    find('[data-follow-loading]').hidden=true;
+    find('[data-follow-results]').hidden=false;
+    setHint('[data-follow-open="'+followId+'"]');
+   },350);
+   return;
+  }
+  if('followClear' in data){
+   for(const [name] of followFilters)field(name).value='';
+   field('followStatus').disabled=field('followBranch').disabled=true;
+   field('followAll').checked=false;
+   resetFollowResults();
+   updateFollowHint();
+   return;
+  }
+  if('followOpen' in data){
+   if(!followLoaded)return;
+   if(data.followOpen!==followId){
+    wrong(followTu?'Откройте заказ с ID 11181614.':'Откройте заказ TRUNK, созданный OAPI.');
+    return;
+   }
+   next();return;
+  }
+  if('followTab' in data){
+   for(const tab of panel.querySelectorAll('[data-follow-tab]')){
+    const active=tab.dataset.followTab===data.followTab;
+    tab.classList.toggle('crm-current',active);
+    tab.setAttribute('aria-selected',String(active));
+   }
+   for(const block of panel.querySelectorAll('[data-follow-panel]'))block.hidden=block.dataset.followPanel!==data.followTab;
+   if(data.followTab==='clarification'){
+    if(screen==='follow-read')advance('clarification');
+    setHint(screen==='follow-send'?'[data-follow-send]':'[data-open="follow-description"]');
+   }else if(screen==='follow-address')setHint(followHouse===followStartingHouse?'[data-open="follow-address"]':'[data-follow-save]');
+   return;
+  }
+  if('open' in data){
+   if(data.open==='follow-address')field('followHouse').value=followHouse;
+   if(data.open==='follow-description'&&screen==='follow-read')advance('description');
+   showDialog(data.open);
+   return;
+  }
+  if('followRead' in data){
+   dialog.close();
+   if(screen==='follow-read')next();
+   return;
+  }
+  if('followAddress' in data){
+   const candidate=value('followHouse').trim().toUpperCase();
+   if(!/^[1-9]\d{0,3}[А-ЯЁA-Z]?(?:[/-][1-9]\d{0,3}[А-ЯЁA-Z]?)?$/.test(candidate)||candidate===followStartingHouse){
+    showError('Укажите новый корректный номер дома.',dialog);
+    return;
+   }
+   if(!matches('followHouse',candidate)){showError('Проверьте номер дома по заданию.',dialog);return;}
+   followHouse=candidate;
+   field('followCurrent').value=followAddress(followHouse);
+   dialog.querySelector('[data-feedback]').textContent='';
+   dialog.close();
+   advance('address');
+   setHint('[data-follow-save]');
+   return;
+  }
+  if('followSave' in data){
+   if(followHouse===followStartingHouse){wrong('Сначала измените номер дома.');return;}
+   next(undefined,{followHouse});
+   return;
+  }
+  if('followCancel' in data){wrong('Для повторной обработки выберите «Передать».');return;}
+  if('followSend' in data){
+   if(followTu&&!amendment?.followHouse){wrong('Сначала измените адрес и сохраните заказ.');return;}
+   next();
+  }
+ }
  if(screen==='home'||screen==='orders')setHint('[data-next]');
  if(screen==='account')setHint('[data-account-orders]');
  if(screen==='offer'){
@@ -2734,6 +2915,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   const data=control.dataset;
   const dialog=control.closest('dialog');
   if('next' in data){next();return;}
+  if(followStage){handleFollowClick(data,dialog);return;}
   if('accountProducts' in data){
    showAccountProducts();
    setHint(screen==='account-remove'?'[data-offer-remove]':screen==='account-replace'?'[data-offer-replace]':'[data-amend-edit]');
