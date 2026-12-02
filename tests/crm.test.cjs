@@ -551,6 +551,13 @@ function verifyAmendment(course){
  }
  for(const [followStatus,id] of [['На уточнении OSM','11181610'],['Уточнение от ТУ','11181614']]){
   const search=mount('follow-search',{followStatus});
+  const options=name=>Array.from(search.panel.innerHTML.match(new RegExp('<select name="'+name+'"[^>]*>(.*?)</select>','s'))[1].matchAll(/<option(?: value="")?>(.*?)<\/option>/g),item=>item[1]);
+  assert.deepEqual(options('followCriterion'),['Номер заказа','Статус заказа','Номер продукта','Уточнение СУИСТ']);
+  assert.deepEqual(options('followStatus'),['Выберите значение','Новый','Передан в OSM','На уточнении OSM','Уточнение от ТУ','Подтвержден в OSM','Отменен','Уточнение разовых CRM','В очереди']);
+  assert.deepEqual(options('followRegion'),['Филиал']);
+  assert.deepEqual(options('followBranch'),['Выберите значение','Восточно-Казахстанская ОДТ','Семипалатинск']);
+  assert.deepEqual(options('followSuis'),['Выберите значение','Да','Нет']);
+  assert.equal((search.panel.innerHTML.match(/data-follow-open=/g)||[]).length,10);
   search.click({followSearch:''});
   assert.match(search.errors.at(-1),/Статус заказа/);
   for(const [name,value] of Object.entries({followCriterion:'Статус заказа',followStatus,followRegion:'Филиал',followBranch:'Семипалатинск'}))search.field(name).value=value;
@@ -559,6 +566,13 @@ function verifyAmendment(course){
   search.click({followOpen:id});
   assert.equal(search.next.length,0);
   search.pending.shift()();
+  const output=search.elements.get('[data-follow-rows]');
+  assert.equal((output.innerHTML.match(/data-follow-open=/g)||[]).length,10);
+  if(followStatus==='Уточнение от ТУ'){
+   search.click({followPage:'2'});
+   assert.equal((output.innerHTML.match(/data-follow-open=/g)||[]).length,2);
+   search.click({followPage:'1'});
+  }
   search.click({followOpen:'11181619'});
   assert.equal(search.next.length,0);
   search.click({followOpen:id});

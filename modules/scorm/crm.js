@@ -2034,6 +2034,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  .crm-work [hidden]{display:none!important}
  @container(max-width:940px){.crm-work .crm-columns{grid-template-columns:repeat(3,minmax(238px,1fr));overflow-x:auto}.crm-work .crm-formrow{grid-template-columns:minmax(78px,35%) minmax(0,1fr)}.crm-work .crm-order-meta{grid-template-columns:18% 16% 33% 33%}.crm-work .crm-order-meta .crm-info{grid-template-columns:72px minmax(0,1fr)}.crm-work nav{gap:2px}.crm-work nav button{padding-inline:5px}}
  @container(max-width:650px){.crm-work header{overflow:auto}.crm-work .crm-order-title{flex-wrap:wrap}.crm-work .crm-order-title strong{margin-left:5px;font-size:22px}.crm-work .crm-order-meta{min-width:650px}.crm-work .crm-home-grid{grid-template-columns:1fr}.crm-work .crm-searchline{grid-template-columns:1fr 1fr}.crm-work .crm-client-actions{position:static}.crm-work .crm-client{padding:16px 35px}}
+ .crm-work .crm-follow-search{padding-bottom:24px}.crm-work .crm-follow-filters{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:1130px}.crm-work .crm-follow-filters :is(select,input):not([type=checkbox]){flex:0 1 auto}.crm-work .crm-follow-filters :is([name=followCriterion],[name=followBranch]){width:280px}.crm-work .crm-follow-filters :is([name=followNumber],[name=followStatus],[name=followSuis]){width:252px}.crm-work .crm-follow-filters [name=followRegion]{width:140px}.crm-work .crm-follow-filter-actions{display:flex;gap:4px}.crm-work .crm-follow-filters .crm-follow-switch{margin:0 0 0 6px}.crm-work .crm-follow-results{border-top:1px solid #dadada;padding-top:12px}.crm-work .crm-follow-order-table{min-width:855px}.crm-work .crm-follow-order-table tbody tr{height:52px}.crm-work .crm-follow-order-table td:first-child{width:25px;padding-inline:5px}.crm-work .crm-follow-order-table td:last-child{width:54px}
  .crm-work .crm-follow-switch{display:flex;align-items:center;gap:7px;margin-top:5px;width:max-content;cursor:pointer}.crm-work .crm-follow-switch input{position:absolute;opacity:0}.crm-work .crm-follow-switch input:focus-visible+.crm-switch{outline:2px solid #245e9f;outline-offset:2px}.crm-work .crm-follow-switch input:checked+.crm-switch{background:#2e69b8}.crm-work .crm-follow-switch input:checked+.crm-switch::before{transform:translateX(19px)}
  .crm-work .crm-follow-heading{margin-bottom:10px}.crm-work .crm-follow-address,.crm-work .crm-follow-description{display:flex;align-items:center;gap:7px}.crm-work .crm-follow-description span{max-width:245px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.crm-work .crm-follow-clarification{min-width:1050px}.crm-work .crm-follow-actions{white-space:nowrap}.crm-work .crm-follow-actions button+button{margin-left:6px}
  .crm-work .crm-amend-tabs{display:flex;flex-wrap:wrap;gap:0}
@@ -2351,24 +2352,49 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  const followStartingHouse='12';
  const followAddress=house=>'г. Семей, ул. Абая, дом '+house;
  const followReason=followTu?'Технический участок просит уточнить номер дома по адресу подключения.':'Для заказа TRUNK необходимо проверить технические параметры подключения и повторно передать заказ.';
- const followOptions=options=>'<option value="">Выберите значение</option>'+options.map(option=>'<option>'+option+'</option>').join('');
- const followSearchScreen=()=>`<div class="crm-order-search"><h2 class="crm-rule">Поиск</h2>
-  <div class="crm-searchline">
-   <select name="followCriterion" aria-label="Критерий поиска">${followOptions(['Номер заказа','Статус заказа'])}</select>
-   <select name="followStatus" aria-label="Значение статуса" disabled>${followOptions(['Новый','В обработке','На уточнении OSM','Уточнение от ТУ'])}</select>
-   <select name="followRegion" aria-label="Критерий региона">${followOptions(['Филиал','Город'])}</select>
-   <select name="followBranch" aria-label="Значение филиала" disabled>${followOptions(['Алматы','Астана','Семипалатинск'])}</select>
-   ${button('Поиск','data-follow-search')}${button('Очистить','data-follow-clear')}
-  </div>
-  <label class="crm-follow-switch crm-muted">Все пользователи <input type="checkbox" role="switch" name="followAll" aria-label="Все пользователи"><span class="crm-switch" aria-hidden="true"></span></label></div>
+
+ const followStatuses=['Новый','Передан в OSM','На уточнении OSM','Уточнение от ТУ','Подтвержден в OSM','Отменен','Уточнение разовых CRM','В очереди'];
+ const followCriteria=['Номер заказа','Статус заказа','Номер продукта','Уточнение СУИСТ'];
+ const followBranches=['Восточно-Казахстанская ОДТ','Семипалатинск'];
+ const followOptions=(options,placeholder=true)=>(placeholder?'<option value="">Выберите значение</option>':'')+options.map(option=>'<option>'+option+'</option>').join('');
+ const initialFollowRows=[...selectionRows,
+  ['100009',account,'Установка','Новый','Телефон ЮЛ','Город г.Семей Улица Абая дом 10/'],
+  ['100010',account,'Изменение','Новый','TRUNK','Город г.Семей Улица Абая дом 12/']
+ ].map(fields=>[...fields,user]);
+ const filteredFollowRows=[
+  ['11181608','Телефон ЮЛ','ОПЕРАТОР'],
+  [followId,followTu?'Телефон ЮЛ':'TRUNK',followTu?'ОПЕРАТОР':'OAPI'],
+  ['11181619','TRUNK',followTu?'OAPI':'ОПЕРАТОР'],
+  ...initialFollowRows.slice(0,followTu?9:7).map(([id,, , ,pkg])=>[id,pkg,'ОПЕРАТОР'])
+ ].map(([id,pkg,creator],index)=>[id,account,followTu?'Установка':['Установка','Установка','Замена','Установка','Изменение','Установка','Изменение','Изменение','Изменение','Установка'][index],followStatus,pkg,followAddress(followStartingHouse),creator]);
+ const followRowsMarkup=rows=>rows.map(([id,ls,type,status,pkg,address,creator])=>`<tr>
+  <td><input type="checkbox" aria-label="Выбрать строку"></td><td>${id}</td><td>${ls}</td><td>${client}</td><td>${type}</td><td>${status}</td><td>${pkg}</td>
+  <td>${address} ${checkMark}</td><td>${creator}</td><td>${button('❯','data-follow-open="'+id+'" aria-label="Открыть заказ '+id+'"','crm-square')}</td></tr>`).join('');
+ const followPages=(page,count)=>{
+  const total=Math.max(1,Math.ceil(count/10));
+  const pageButton=(text,shift,label,disabled=false)=>button(text,'data-follow-page="'+shift+'" aria-label="'+label+'"'+(disabled?' disabled':''));
+  return `<span>Страница</span><input aria-label="Страница" name="followPage" type="number" min="1" max="${total}" value="${page}">
+   <span>(${(page-1)*10+1} – ${Math.min(page*10,count)} из не менее чем ${count} элем.)</span><span>│</span>
+   ${pageButton('‹‹',1,'Первая страница',page===1)}${pageButton('‹',page-1,'Предыдущая страница',page===1)}
+   ${Array.from({length:total},(_,i)=>button(String(i+1),'data-follow-page="'+(i+1)+'" aria-label="Страница '+(i+1)+'"'+(i+1===page?' aria-current="page"':'') ,i+1===page?'crm-page-current':'')).join('')}
+   ${pageButton('›',page+1,'Следующая страница',page===total)}${pageButton('››',total,'Последняя страница',page===total)}`;
+ };
+ const followSearchScreen=()=>`<div class="crm-order-search crm-follow-search"><h2 class="crm-rule">Поиск</h2>
+  <div class="crm-follow-filters">
+   <select name="followCriterion" aria-label="Критерий поиска">${followOptions(followCriteria,false)}</select>
+   <input name="followNumber" type="text" aria-label="Значение критерия поиска">
+   <select name="followStatus" aria-label="Значение статуса" hidden>${followOptions(followStatuses)}</select>
+   <select name="followSuis" aria-label="Уточнение СУИСТ" hidden>${followOptions(['Да','Нет'])}</select>
+   <select name="followRegion" aria-label="Критерий региона">${followOptions(['Филиал'],false)}</select>
+   <select name="followBranch" aria-label="Значение филиала">${followOptions(followBranches)}</select>
+   <div class="crm-follow-filter-actions">${button('Поиск','data-follow-search')}${button('Очистить','data-follow-clear')}</div>
+   <label class="crm-follow-switch crm-muted">Все пользователи <input type="checkbox" role="switch" name="followAll" aria-label="Все пользователи"><span class="crm-switch" aria-hidden="true"></span></label>
+  </div></div>
   <p data-follow-loading role="status" hidden>Загрузка заказов…</p>
-  <div data-follow-results hidden><div class="crm-scroll"><table class="crm-order-table" aria-label="Результаты поиска">${columns(['ID','Лицевой счет','Клиент','Тип','Статус','Пакет','Адрес','Создан',''])}<tbody>
-  ${[
-   ['11181608','Телефон ЮЛ','ОПЕРАТОР'],
-   [followId,followTu?'Телефон ЮЛ':'TRUNK',followTu?'ОПЕРАТОР':'OAPI'],
-   ['11181619','TRUNK',followTu?'OAPI':'ОПЕРАТОР']
-  ].map(([id,pkg,creator])=>`<tr><td>${id}</td><td>${account}</td><td>${client}</td><td>Установка</td><td>${followStatus}</td><td>${pkg}</td><td>${followAddress(followStartingHouse)}</td><td>${creator}</td><td>${button('❯','data-follow-open="'+id+'" aria-label="Открыть заказ '+id+'"','crm-square crm-blue')}</td></tr>`).join('')}
-  </tbody></table></div>${pagination('из 1 (3 из 3 элем.)')}</div>`;
+  <div class="crm-follow-results" data-follow-results><div class="crm-scroll">
+   <table class="crm-order-table crm-follow-order-table" aria-label="Результаты поиска">${columns(['','ID','Лицевой счет','Клиент','Тип','Статус','Пакет','Адрес','Создан',''])}<tbody data-follow-rows>
+   ${followRowsMarkup(initialFollowRows)}
+  </tbody></table></div><div class="crm-pages" data-follow-pages>${followPages(1,initialFollowRows.length)}</div></div>`;
  const followCardScreen=()=>{
   const editing=screen==='follow-address',sending=screen==='follow-send';
   const clarifyFirst=sending&&!followTu;
@@ -2742,11 +2768,23 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  }
 
  let followSearchRequest=0,followLoaded=false,followHouse=followStartingHouse;
- const resetFollowResults=()=>{
+ const stopFollowLoading=()=>{
   followSearchRequest++;
-  followLoaded=false;
   find('[data-follow-loading]').hidden=true;
-  find('[data-follow-results]').hidden=true;
+ };
+ const showFollowPage=page=>{
+  const rows=followLoaded?filteredFollowRows:initialFollowRows;
+  const last=Math.ceil(rows.length/10);
+  const target=Math.max(1,Math.min(last,Math.trunc(Number(page))||1));
+  find('[data-follow-rows]').innerHTML=followRowsMarkup(rows.slice((target-1)*10,target*10));
+  find('[data-follow-pages]').innerHTML=followPages(target,rows.length);
+  if(followLoaded)setHint('[data-follow-open="'+followId+'"]');
+ };
+ const updateFollowValueInput=()=>{
+  const criterion=value('followCriterion');
+  field('followStatus').hidden=criterion!=='Статус заказа';
+  field('followSuis').hidden=criterion!=='Уточнение СУИСТ';
+  field('followNumber').hidden=!field('followStatus').hidden||!field('followSuis').hidden;
  };
  const followFilters=[
   ['followCriterion','Статус заказа','Выберите критерий «Статус заказа».'],
@@ -2762,14 +2800,13 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   updateFollowHint();
   panel.addEventListener('change',event=>{
    const name=event.target.name;
-   if(!followFilters.some(([key])=>key===name)&&name!=='followAll')return;
-   if(name==='followCriterion'||name==='followRegion'){
-    const criterion=name==='followCriterion';
-    const dependent=field(criterion?'followStatus':'followBranch');
-    dependent.disabled=value(name)!==(criterion?'Статус заказа':'Филиал');
-    dependent.value='';
+   if(name==='followPage'){showFollowPage(value(name));return;}
+   if(!followFilters.some(([key])=>key===name)&&!['followAll','followNumber','followSuis'].includes(name))return;
+   if(name==='followCriterion'){
+    for(const key of ['followNumber','followStatus','followSuis'])field(key).value='';
+    updateFollowValueInput();
    }
-   resetFollowResults();
+   stopFollowLoading();
    updateFollowHint();
   });
  }
@@ -2779,7 +2816,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  function handleFollowClick(data,dialog){
   if('close' in data){dialog?.close();return;}
   if('followSearch' in data){
-   resetFollowResults();
+   stopFollowLoading();
    const missing=followFilters.find(([name,expected])=>value(name)!==expected);
    if(missing){wrong(missing[2]);return;}
    if(!field('followAll').checked){wrong('Включите «Все пользователи».');return;}
@@ -2790,19 +2827,23 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
     if(request!==followSearchRequest)return;
     followLoaded=true;
     find('[data-follow-loading]').hidden=true;
-    find('[data-follow-results]').hidden=false;
-    setHint('[data-follow-open="'+followId+'"]');
+    showFollowPage(1);
    },350);
    return;
   }
   if('followClear' in data){
-   for(const [name] of followFilters)field(name).value='';
-   field('followStatus').disabled=field('followBranch').disabled=true;
+   for(const name of ['followStatus','followBranch','followNumber','followSuis'])field(name).value='';
+   field('followCriterion').value='Номер заказа';
+   field('followRegion').value='Филиал';
    field('followAll').checked=false;
-   resetFollowResults();
+   stopFollowLoading();
+   followLoaded=false;
+   updateFollowValueInput();
+   showFollowPage(1);
    updateFollowHint();
    return;
   }
+  if('followPage' in data){showFollowPage(data.followPage);return;}
   if('followOpen' in data){
    if(!followLoaded)return;
    if(data.followOpen!==followId){
