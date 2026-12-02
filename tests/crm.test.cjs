@@ -512,7 +512,8 @@ function verifyAmendment(course){
  assert.equal(catalog.cancellationServices.length,1744);
  assert.deepEqual(catalog.removalChannels,['ЦКП B2B','OЦП','Сайт(telecom.kz)']);
  for(const rules of [removeOrder.crmRules,{...removeOrder.crmRules,...removeOrder.examCrmRules}]){
-  const order=mount('remove-order',rules);
+  const order=mount('remove-order',{...rules,comment:'Устаревшее требование'});
+  assert.match(order.panel.innerHTML,/<textarea id="crm-comment" name="comment" maxlength="160"><\/textarea>/);
   assert.match(order.panel.innerHTML,/Тип заказа:<br>Снятие/);
   assert.match(order.panel.innerHTML,/Плата за КИЗ маркировки &quot;Моторные масла&quot;/);
   order.click({amendProcess:''});
@@ -534,11 +535,14 @@ function verifyAmendment(course){
   order.click({amendSave:''});
   assert.match(order.errors.at(-1),/причину отказа/);
   order.field('refusal').value=fields.refusal;
+  const comment=contactId===removeOrder.examCrmRules.contactId?'Согласовано с клиентом.':'';
+  order.field('comment').value=comment;
   order.click({amendSave:''});
   const saved=JSON.parse(order.next[0]);
-  assert.deepEqual(saved.removal,{contactId,...fields});
+  assert.deepEqual(saved.removal,{contactId,...fields,comment});
   const submit=mount('remove-submit',{},saved);
   assert.equal(submit.field('refusal').value,fields.refusal);
+  assert.equal(submit.field('comment').value,comment);
   assert.equal(submit.field('cancelService').value,fields.cancelService);
   assert.match(submit.panel.innerHTML,/Сохранён/);
   submit.click({amendProcess:''});

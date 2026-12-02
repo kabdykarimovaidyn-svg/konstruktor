@@ -140,13 +140,13 @@ function addRemovalSection(project,menu,end){
   ['home','Главная CRM','Откройте «Заказы» в верхнем меню.'],
   ['orders','Список заказов','Откройте первый лицевой счёт.'],
   ['account-remove','Действующие продуктовые предложения','Откройте «Продуктовые предложения». Во второй строке «Телефон ЮЛ» нажмите красную корзину «Удалить».'],
-  ['remove-order','Информация о клиенте и причина отказа','Выберите контакт «Контакт Учебный» (7000000002) и причину отказа «Переезд (отсутствует техническая возможность переноса услуг по новому адресу)». Укажите контактный email move@example.test и канал «ЦКП B2B». Назначьте дату 22.12.2026, время «До обеда» и выезд «Требуется». В поле «Услуга при отмене» выберите «Снятие услуги по инициативе ГТС». Причина создания заказа — «Клиентский заказ», дилер — «Учебный Первый». В комментарии напишите «Снятие в связи с переездом.» и сохраните заказ.'],
+  ['remove-order','Информация о клиенте и причина отказа','Выберите контакт «Контакт Учебный» (7000000002) и причину отказа «Переезд (отсутствует техническая возможность переноса услуг по новому адресу)». Укажите контактный email move@example.test и канал «ЦКП B2B». Назначьте дату 22.12.2026, время «До обеда» и выезд «Требуется». В поле «Услуга при отмене» выберите «Снятие услуги по инициативе ГТС». Причина создания заказа — «Клиентский заказ», дилер — «Учебный Первый». Сохраните заказ.'],
   ['remove-submit','Передача заказа на снятие','Проверьте сохранённую информацию о клиенте и причину отказа. Нажмите «Передать в обработку».']
  ]);
  const order=steps.find(step=>step.crmScreen==='remove-order');
- order.crmRules={contactId:'director-2',refusal:'Переезд (отсутствует техническая возможность переноса услуг по новому адресу)',email:'move@example.test',salesChannel:'ЦКП B2B',date:'22.12.2026',time:'До обеда',cancelService:'Снятие услуги по инициативе ГТС',visit:'Требуется',reason:'Клиентский заказ',dealer:'Учебный Первый',comment:'Снятие в связи с переездом.'};
- order.examInstruction='Выберите контакт «Учебный Руководитель» (7000000005) и причину отказа «Нет потребности». Укажите контактный email office@example.test и канал «OЦП». Назначьте дату 24.12.2026, время «После обеда» и выезд «Требуется». В поле «Услуга при отмене» выберите «Снятие параллельного телефона». Причина создания заказа — «Клиентский заказ», дилер — «Учебный Партнёр». В комментарии напишите «Клиент прекратил использовать телефон.» и сохраните заказ.';
- order.examCrmRules={contactId:'director-3',refusal:'Нет потребности',email:'office@example.test',salesChannel:'OЦП',date:'24.12.2026',time:'После обеда',cancelService:'Снятие параллельного телефона',dealer:'Учебный Партнёр',comment:'Клиент прекратил использовать телефон.'};
+ order.crmRules={contactId:'director-2',refusal:'Переезд (отсутствует техническая возможность переноса услуг по новому адресу)',email:'move@example.test',salesChannel:'ЦКП B2B',date:'22.12.2026',time:'До обеда',cancelService:'Снятие услуги по инициативе ГТС',visit:'Требуется',reason:'Клиентский заказ',dealer:'Учебный Первый'};
+ order.examInstruction='Выберите контакт «Учебный Руководитель» (7000000005) и причину отказа «Нет потребности». Укажите контактный email office@example.test и канал «OЦП». Назначьте дату 24.12.2026, время «После обеда» и выезд «Требуется». В поле «Услуга при отмене» выберите «Снятие параллельного телефона». Причина создания заказа — «Клиентский заказ», дилер — «Учебный Партнёр». Сохраните заказ.';
+ order.examCrmRules={contactId:'director-3',refusal:'Нет потребности',email:'office@example.test',salesChannel:'OЦП',date:'24.12.2026',time:'После обеда',cancelService:'Снятие параллельного телефона',dealer:'Учебный Партнёр'};
 }
 function appendSection(project,menu,end,title,icon,body,rows){
  const model=root.ScenaModel;
@@ -174,6 +174,23 @@ function upgradeCRM(project){
   savedRemoval.instruction=savedRemoval.instruction?.replace('email move@example.test.','email move@example.test и канал «ЦКП B2B».');
   savedRemoval.examInstruction=savedRemoval.examInstruction?.replace('email office@example.test.','email office@example.test и канал «OЦП».');
   updated=true;
+ }
+ if(savedRemoval){
+  for(const [instructionKey,rulesKey,previousComment] of [
+   ['instruction','crmRules','Снятие в связи с переездом.'],
+   ['examInstruction','examCrmRules','Клиент прекратил использовать телефон.']
+  ]){
+   const previous=savedRemoval[instructionKey];
+   const current=previous?.replace('В комментарии напишите «'+previousComment+'» и сохраните заказ.','Сохраните заказ.');
+   if(current!==previous){
+    savedRemoval[instructionKey]=current;
+    updated=true;
+   }
+   if(savedRemoval[rulesKey]&&Object.hasOwn(savedRemoval[rulesKey],'comment')){
+    delete savedRemoval[rulesKey].comment;
+    updated=true;
+   }
+  }
  }
  if(savedOffer){
   for(const field of ['instruction','examInstruction']){

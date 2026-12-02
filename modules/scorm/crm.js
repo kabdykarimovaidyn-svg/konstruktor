@@ -2241,7 +2241,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   ${row('reason','Причина создания заказа',choose('reason',removalStage?catalog.removalOrderReasons:['Клиентский заказ','Дебиторская задолженность'],'id="crm-reason"'))}
   ${row('dealer','Инсталляция дилером',`<div class="crm-fields-line"><input id="crm-dealer" name="dealer" disabled>${button('...','data-open="dealer" aria-label="Выбрать дилера"','crm-primary')}</div>`)}
   ${row('seller','Кто продал',`<div class="crm-fields-line"><input id="crm-seller" disabled value="${user}">${demoBtn('...','crm-primary','Кто продал')}</div>`)}
-  ${row('comment','Комментарии',removalStage?'<textarea id="crm-comment" name="comment" maxlength="160" required></textarea>':'<textarea id="crm-comment" style="min-height:65px" readonly tabindex="-1"></textarea>')}
+  ${row('comment','Комментарии',removalStage?'<textarea id="crm-comment" name="comment" maxlength="160"></textarea>':'<textarea id="crm-comment" style="min-height:65px" readonly tabindex="-1"></textarea>')}
   ${row('closing','Комментарии при закрытии',`<div class="crm-fields-line" style="align-items:start"><textarea id="crm-closing" disabled></textarea>${demoBtn('✔','crm-square crm-primary','Сохранить комментарий при закрытии')}</div>`)}
  </div>`;
  const positionItems=(name=product,{add=demoBtn('Добавить'),rows='',selectable=false}={})=>`<div class="crm-positions"><div class="crm-rule"><h2><span class="crm-toggle">◢</span>Позиции заказа</h2></div><div class="crm-actions">${add}</div><div class="crm-scroll"><table>${columns(['№','Тип','Номер продукта','','Наименование','Продуктовое предложение','Кол-во',''])}<tbody${selectable?' data-change-items':''}><tr>
@@ -2573,10 +2573,10 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   setHint(({payer:'[data-open="payer"]',contactId:'[data-open="contact"]',visit:'[name="visit"]',date:'[name="date"]',changeProduct:'[data-open="change-position"]'})[pending]||'[data-amend-save]');
  };
  const reservedNumber=()=>value('productNumber');
- const removalFields=['refusal','email','salesChannel','date','time','cancelService','visit','reason','dealer','comment'];
+ const requiredRemovalFields=['refusal','email','salesChannel','date','time','cancelService','visit','reason','dealer'];
  const removalLabels={
   refusal:'причину отказа',email:'контактный email',salesChannel:'канал подачи заявки',date:'дату',time:'время',cancelService:'услугу при отмене',visit:'выезд инсталлятора',
-  reason:'причину создания заказа',dealer:'дилера',comment:'комментарий'
+  reason:'причину создания заказа',dealer:'дилера'
  };
  const validRemovalField=key=>{
   const entered=value(key).trim();
@@ -2588,17 +2588,17 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   return key==='date'?matches(key,entered,dateKey):matches(key,entered);
  };
  const updateRemovalHint=()=>{
-  for(const key of removalFields)if(validRemovalField(key))advance(key);
-  const pending=removalFields.find(key=>!validRemovalField(key));
+  for(const key of requiredRemovalFields)if(validRemovalField(key))advance(key);
+  const pending=requiredRemovalFields.find(key=>!validRemovalField(key));
   setHint(!contactType?'[data-open="contact"]':pending==='dealer'?'[data-open="dealer"]':pending?'[name="'+pending+'"]':'[data-amend-save]');
  };
  if(removalStage){
   field('orderAddress').value=field('newAddress').value='Город г. Семей, ул. Абая, дом 12';
   if(contactType)field('contact').value=phone(contacts.findIndex(([, ,key])=>key===contactType));
-  if(savedRemoval)for(const key of removalFields)field(key).value=savedRemoval[key]||'';
+  if(savedRemoval)for(const key of [...requiredRemovalFields,'comment'])field(key).value=savedRemoval[key]??'';
   if(removalEditing){
    updateRemovalHint();
-   panel.addEventListener('change',event=>{if(removalFields.includes(event.target.name))updateRemovalHint();});
+   panel.addEventListener('change',event=>{if(requiredRemovalFields.includes(event.target.name))updateRemovalHint();});
   }else setHint('[data-amend-process]');
  }
  const updateReplacementHint=()=>setHint(!reservedNumber()?'[data-open="number"]':!contactType?'[data-open="contact"]':'[data-amend-save]');
@@ -2832,10 +2832,10 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   if('amendSave' in data){
    if(removalEditing){
     if(!contactType||!matches('contactId',contactType)){wrong('Выберите контактный телефон по заданию.');return;}
-    const missing=removalFields.find(key=>!validRemovalField(key));
+    const missing=requiredRemovalFields.find(key=>!validRemovalField(key));
     if(missing){wrong('Укажите '+removalLabels[missing]+' по заданию.');return;}
-    const details=Object.fromEntries(removalFields.map(key=>[key,value(key).trim()]));
-    next(undefined,{removal:{contactId:contactType,...details}});
+    const details=Object.fromEntries(requiredRemovalFields.map(key=>[key,value(key).trim()]));
+    next(undefined,{removal:{contactId:contactType,...details,comment:value('comment')}});
    }else if(replaceEditing){
     if(!numbers.includes(reservedNumber())||!matches('productNumber',reservedNumber())){wrong('Зарезервируйте номер нового продукта по заданию.');return;}
     if(!contactType||!matches('contactId',contactType)){wrong('Выберите контактный телефон по заданию.');return;}
