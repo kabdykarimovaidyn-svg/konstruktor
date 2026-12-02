@@ -467,15 +467,7 @@ function addBatch(){try{validateFiles(pendingBatch);const anchor=uploadTarget?.i
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 function issuesHTML(report){return (report.problems.length?report.problems.map(e=>`<button class="issue" data-issue-node="${h(e.id||'')}">${h(e.text)}</button>`).join(''):'<div class="issue ok">Курс готов к сборке.</div>')+(report.warnings.length?'<p class="small">Предупреждения ниже не мешают выгрузке. Нажмите на сообщение, чтобы открыть шаг.</p>':'')+report.warnings.map(e=>`<button class="issue warning" data-issue-node="${h(e.id)}">${h(e.text)}</button>`).join('');}
 function check(){const report=M.inspect(p);if(!report.problems.length){try{const course=M.toCourse(p);if(course.steps.some(s=>s.template==='sections'))course.mode='guided';ScenaSCORM.validate(course);}catch(e){report.problems.push({text:e.message});}}return report;}
-let crmPreviewExpanded=false,ownsPreviewFullscreen=false;
-function enterPreviewFullscreen(dialog){
- const root=document.documentElement;
- if(document.fullscreenElement||!root.requestFullscreen||navigator.userActivation?.isActive===false)return;
- root.requestFullscreen().then(()=>{
-  if(dialog.open&&crmPreviewExpanded)ownsPreviewFullscreen=true;
-  else if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});
- }).catch(()=>{});
-}
+let crmPreviewExpanded=false;
 function preview(scope=false){try{
  const menu=p.steps.find(step=>step.template==='sections');
  const single=scope===true,from=scope==='from',sections=scope==='sections'&&!!menu;
@@ -490,14 +482,11 @@ function preview(scope=false){try{
  const resources=Object.fromEntries(Object.keys(p.assets).map(path=>[path,url(path)]));
  course.previewAutoExpanded=!single&&course.steps.some(step=>step.template==='crm');
  const content=ScenaSCORM.preview(course,resources);
- const dialog=$('preview-dialog'),opening=!dialog.open;
+ const dialog=$('preview-dialog');
  crmPreviewExpanded=course.previewAutoExpanded;
  dialog.classList.toggle('preview-expanded',crmPreviewExpanded);
  $('preview-frame').srcdoc=content;
- if(opening){
-  dialog.showModal();
-  if(crmPreviewExpanded)enterPreviewFullscreen(dialog);
- }
+ if(!dialog.open)dialog.showModal();
  }catch(error){notice('Проверьте настройки: '+error.message);}}
 
 async function build(mode='learn'){$('build-scorm').disabled=true;$('build-exam').disabled=true;$('export-status').textContent='Собирается ZIP…';await new Promise(r=>setTimeout(r,30));try{const report=check();if(report.problems.length)throw Error('Курс содержит ошибки.');const referenced=new Set([...p.steps.flatMap(n=>[n.src,n.background,...(n.decorations||[]).filter(v=>v.type==='image').map(v=>v.src)]),p.theme?.logo].filter(Boolean));const assets=Object.fromEntries([...referenced].map(path=>[path,p.assets[path].blob]));const blob=await ScenaSCORM.build(M.exportCourse(p,mode),assets);download(blob,p.id+'-'+mode+'-scorm12.zip');$('export-status').textContent='Готово: '+(blob.size/1048576).toFixed(2)+' МБ. Загрузите ZIP в тестовый курс Mirapolis.';}catch(e){$('export-status').textContent='Не удалось собрать пакет: '+e.message;}finally{$('build-scorm').disabled=false;$('build-exam').disabled=false;}}
@@ -629,10 +618,7 @@ $('configure-flow').onclick=()=>setTab('settings');$('course-flow').onchange=asy
 $('media-grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.useAsset){const n=node();if(!n){notice('Сначала добавьте шаг.');return;}const path=b.dataset.useAsset,a=p.assets[path];if(a.blob.type.startsWith('video/')&&n.type!=='video'){notice('Выберите шаг типа «Видео» в левой панели.');return;}if(a.blob.type.startsWith('image/')&&!['form','click','choice','message'].includes(n.type)){notice('Выберите шаг тренажёра или выбора.');return;}mutate(()=>{n[a.blob.type.startsWith('video/')?'src':'background']=path;if(a.blob.type.startsWith('image/')&&n.type==='choice')n.video='';});setTab('editor');}if(b.dataset.deleteAsset){mutate(()=>delete p.assets[b.dataset.deleteAsset]);renderMedia();}};
 $('start-step').onchange=()=>{mutate(()=>p.start=$('start-step').value);render();};$('course-mode').onchange=()=>mutate(()=>p.settings.mode=$('course-mode').value);$('course-penalty').onchange=()=>{mutate(()=>p.settings.penalty=Math.max(0,Math.min(100,Number($('course-penalty').value)||0)));renderSettings();};$('validate-course').onclick=()=>{$('validation-results').innerHTML=issuesHTML(check());};
 $('preview-from').onclick=()=>preview('from');$('preview-course').onclick=()=>preview();$('preview-node').onclick=()=>preview(true);
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)ownsPreviewFullscreen=false;});
 $('preview-dialog').addEventListener('close',()=>{
- if(ownsPreviewFullscreen&&document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
- ownsPreviewFullscreen=false;
  crmPreviewExpanded=false;
  $('preview-dialog').classList.remove('preview-expanded');
  $('preview-frame').srcdoc='';
