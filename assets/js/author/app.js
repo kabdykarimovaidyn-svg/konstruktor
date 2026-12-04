@@ -52,12 +52,17 @@ const crmTaskChecks={
   ['payer','Плательщик','','payers'],
   ['contactId','Контактное лицо',''],
   ['visit','Выезд инсталлятора','',['Требуется','Не требуется']],
-  ['date','Дата инсталляции (ДД.ММ.ГГГГ)',''],
-  ['changeProduct','Добавляемая позиция','','changeProducts']
+  ['date','Дата инсталляции (ДД.ММ.ГГГГ)','']
+ ],
+ 'trunk-client':[
+  ['contactId','Контактное лицо',''],
+  ['visit','Выезд инсталлятора','',['Требуется','Не требуется']],
+  ['reason','Причина создания заказа','',['Клиентский заказ','Дебиторская задолженность']],
+  ['time','Время инсталляции','',['До обеда','После обеда']],
+  ['date','Дата инсталляции (ДД.ММ.ГГГГ)','']
  ],
  'trunk-number':[
-  ['trunkModification','Модификация','', 'trunk'],
-  ['productNumber','Номер продукта','']
+  ['trunkModification','Продуктовое предложение в строке заказа','','trunk']
  ],
  'amend-services':[
   ['services1','Первый дополнительный сервис','','services'],
@@ -77,8 +82,7 @@ const crmTaskChecks={
   ['visit','Выезд инсталлятора','Требуется',['Требуется','Не требуется']],
   ['reason','Причина создания заказа','Клиентский заказ',['Клиентский заказ','Дебиторская задолженность']],
   ['dealer','Инсталляция дилером','',['Учебный Первый','Учебный Партнёр','Учебный Третий']],
-  ['contact','Роль контактного лица','1-й Руководитель',['1-й Руководитель','Системный','Не определено']],
-  ['productNumber','Номер продукта','']
+  ['contact','Роль контактного лица','1-й Руководитель',['1-й Руководитель','Системный','Не определено']]
  ]
 };
 function taskSettings(n){
@@ -105,6 +109,16 @@ function taskSettings(n){
      [['',empty],...items].map(([id,name])=>'<option value="'+h(id)+'" '+(id===value?'selected':'')+'>'+h(name)+'</option>').join('')+'</select></label>';
    }else html+=input(label,keyPath,value);
   }
+ }
+ if(exam&&n.type==='form'){
+  n.fields.forEach((field,index)=>{
+   if(!['select','radio'].includes(field.kind))return;
+   const path='fields.'+index+'.';
+   html+='<fieldset><legend>'+h(field.label)+'</legend>'+
+    textarea('Варианты на экзамене (по одному в строке)',path+'examChoices',field.examChoices)+
+    input('Правильный вариант на экзамене',path+'examExpected',field.examExpected)+
+    '<p class="small">Пустое поле наследует значение из обучения.</p></fieldset>';
+  });
  }
  if(exam)html+='<button type="button" data-use-training class="full">Как в обучении</button>';
  return html;
@@ -375,7 +389,7 @@ function renderEditor(){const n=node();$('selected-type').textContent=n?(n.templ
  if(n.template==='section-end')content+=`<div class="author-completion"><div class="author-completion-icon">✓</div><h2>${h(p.title)}</h2><h3>${h(M.sectionTitle(p,n))}</h3><p>${h(n.body||'Раздел завершён.')}</p><span class="author-finish-button">${p.steps.find(s=>s.id===n.next)?.template==='sections'?'К выбору разделов':'Продолжить'}</span></div>`;
  else if(n.template==='sections')content+='<div class="quick-options">'+M.sectionEntries(p,n).map(({card})=>'<div class="quick-option"><strong>'+h(card.label)+'</strong><small>'+h(title(card.next))+' → '+h(title(card.finish))+'</small></div>').join('')+'</div>';
  else if(n.options)content+='<div class="quick-options">'+n.options.map((o,i)=>`<div class="quick-option"><strong>${i+1}. ${h(o.label)}</strong><small>${o.wrong?'Ошибка → повтор':h(title(o.next))}</small></div>`).join('')+'</div>';else if(n.type!=='end'&&M.hasPrimaryNext(n))content+=`<div class="quick-option" style="margin-top:16px"><strong>Далее</strong><small>${h(title(n.next))}</small></div>`;
- $('editor-content').innerHTML=content;if(n.template==='crm')window.ScenaCRM.mountCRM($('crm-editor-screen'),n.crmScreen,{rules:n.crmRules});if($('screen-wrap')){bindDrawing();ScenaAreas.bind();const video=$('screen-wrap').querySelector('video');if(video)video.onloadedmetadata=()=>{video.currentTime=Math.max(0,video.duration-.05);};}}
+ $('editor-content').innerHTML=content;if(n.template==='crm')window.ScenaCRM.mountCRM($('crm-editor-screen'),n.crmScreen,{rules:taskModes.get(n.id)==='test'?{...n.crmRules,...n.examCrmRules}:n.crmRules});if($('screen-wrap')){bindDrawing();ScenaAreas.bind();const video=$('screen-wrap').querySelector('video');if(video)video.onloadedmetadata=()=>{video.currentTime=Math.max(0,video.duration-.05);};}}
 function setDrawing(tool){if(tool.kind==='new-field'&&(node()?.fields?.length||0)>=30){notice('На одном экране доступно до 30 полей.');return;}if(!node()?.background&&!node()?.video){notice('Сначала загрузите скриншот или выберите видео.');return;}document.body.classList.remove('inspector-open');setTab('editor');drawing=tool;renderEditor();$('screen-wrap')?.scrollIntoView({block:'nearest',behavior:'smooth'});}
 function bindDrawing(){const wrap=$('screen-wrap');let start=null,draft=null;
  wrap.onpointerdown=e=>{if(!drawing)return;e.preventDefault();const b=wrap.getBoundingClientRect();start={x:Math.max(0,Math.min(100,(e.clientX-b.left)/b.width*100)),y:Math.max(0,Math.min(100,(e.clientY-b.top)/b.height*100))};draft=document.createElement('div');draft.className='zone draft';wrap.append(draft);wrap.setPointerCapture(e.pointerId);};
@@ -543,7 +557,11 @@ $('inspector-content').addEventListener('click',e=>{const b=e.target.closest('bu
   return;
  }
  if('useTraining' in d){
-  if(n.examInstruction!==undefined||n.examCrmRules!==undefined)mutate(()=>{delete n.examInstruction;delete n.examCrmRules;});
+  if(n.examInstruction!==undefined||n.examCrmRules!==undefined||n.fields?.some(f=>f.examChoices||f.examExpected))mutate(()=>{
+   delete n.examInstruction;
+   delete n.examCrmRules;
+   for(const field of n.fields||[]){delete field.examChoices;delete field.examExpected;}
+  });
   render();
   $('inspector-content').querySelector('[data-use-training]')?.focus();
   return;

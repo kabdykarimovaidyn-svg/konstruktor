@@ -224,6 +224,27 @@ for(const mode of ['learn','test']){
 
 }
 console.log('Обучение и экзамен: одинаковая проверка ответов, обучение без оценки с повтором, экзамен с оценкой без повтора.');
+// The author can change the list and the answer for an exam independently of training.
+for(const mode of ['learn','test']){
+ const c=structuredClone(dropdownCourse);
+ c.mode=mode;
+ c.steps[0].jumps[0].checkBeforeJump=true;
+ const field=c.steps[0].fields[0];
+ field.examChoices='Другой статус\nЗавершён';
+ field.examExpected='Завершён';
+ const session=window.ScenaPlayer.run(c,()=>bridge);
+ const allowed=all('select')[0].children.map(option=>option.value);
+ assert.ok(allowed.includes(mode==='test'?'Завершён':'Верно'));
+ assert.ok(!allowed.includes(mode==='test'?'Верно':'Завершён'));
+ all('select')[0].value=mode==='test'?'Другой статус':'Неверно';
+ click('Продолжить проверку');
+ assert.equal(session.getState().step,'main');
+ all('select')[0].value=mode==='test'?'Завершён':'Верно';
+ click('Продолжить проверку');
+ assert.ok(session.getState().done);
+ field.examExpected='Отсутствует';
+ assert.throws(()=>ScenaSCORM.validate(c),/вариант экзамена/);
+}
 // Delayed penalties must also remain unscored in learning.
 const learningStory=structuredClone(course);learningStory.mode='learn';
 const storyPlayer=window.ScenaPlayer.run(learningStory,()=>bridge);

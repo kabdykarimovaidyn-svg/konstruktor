@@ -1,6 +1,11 @@
 /* Editable course structure for the built-in CRM practice. */
 (function(root){
 'use strict';
+const openAccountInstruction='Дождитесь загрузки таблицы «Заказы». В первой строке нажмите ссылку в колонке «Лицевой счет».';
+const openTrunkInstruction='Откройте вкладку «Продуктовые предложения». В таблице «Бесконтрактные ПП» найдите строку «Trunk» и нажмите в ней «Добавить» (+).';
+const trunkClientInstruction='Выберите контактный телефон. Укажите дату инсталляции не ранее 03.12.2026. Проверьте время, выезд инсталлятора и причину создания заказа. В блоке «Позиции заказа» нажмите «Добавить». В окне «Новая позиция заказа» оставьте «Номер Business Trunk», предложение «ТЕСТ Номер Trunk для миграции» и количество 1. Нажмите «ОК».';
+const trunkRowInstruction='В добавленной строке раскройте колонку «Продуктовое предложение». Можно оставить «ТЕСТ Номер Trunk для миграции» или выбрать «Номер Trunk». Нажмите «Сохранить» в блоке «Информация о клиенте».';
+const trunkRowExamInstruction='В добавленной строке в колонке «Продуктовое предложение» установите «Номер Trunk». Нажмите «Сохранить» в блоке «Информация о клиенте».';
 function createCRM(){
  const model=root.ScenaModel;
  const project=model.project();
@@ -20,22 +25,22 @@ function createCRM(){
 
  const screens=[
   ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
-  ['orders','Список заказов','Нажмите на первый лицевой счёт в таблице.'],
-  ['account','Лицевые счета','На правой панели откройте «Заказы» и нажмите «Новый заказ».'],
+  ['orders','Список заказов',openAccountInstruction],
+  ['account','Лицевые счета','В карточке клиента откройте вкладку «Заказы» и нажмите «Новый заказ».'],
   ['offer','Простые предложения','Откройте «Простые предложения». Через «…» укажите адрес в г. Семей, тип «Улица», любую улицу и номер дома. Нажмите «ОК», выберите первое предложение и нажмите «Перейти к заказу».'],
   ['review','Предварительный просмотр заказа','Выберите строку предложения и нажмите «Далее».'],
-  ['details','Оформление заказа','Укажите дату 10.12.2026, время «До обеда», выезд «Требуется» и причину «Клиентский заказ». Выберите любого дилера и контакт «Руководитель Учебный». В позициях заказа через «Выбор номера» установите учебный номер 000001. Нажмите «Передать в обработку».']
+  ['details','Оформление заказа','Укажите дату 10.12.2026, время «До обеда», выезд «Требуется» и причину «Клиентский заказ». Выберите любого дилера и контакт «Руководитель Учебный». Нажмите «Передать в обработку».']
  ].map(([crmScreen,title,instruction])=>({
   ...model.node('message',group.id),template:'crm',crmScreen,title,instruction
  }));
  const offer=screens.find(step=>step.crmScreen==='offer');
- offer.examInstruction='Откройте «Простые предложения» и заполните адрес: г. Семей, тип «Улица», улица «Абая Кунанбаева», дом 1. Нажмите «ОК», выберите первое предложение и нажмите «Перейти к заказу».';
- offer.examCrmRules={street:'Абая Кунанбаева',house:'1'};
+ offer.examInstruction='Откройте «Простые предложения» и заполните адрес: г. Семей, тип «Улица», улица «АБАЯ», дом 1. Нажмите «ОК», выберите первое предложение и нажмите «Перейти к заказу».';
+ offer.examCrmRules={street:'АБАЯ',house:'1'};
  const details=screens.find(step=>step.crmScreen==='details');
  details.examInstruction=details.instruction;
  details.instruction='Заполните дату и время инсталляции, укажите необходимость выезда и причину заказа. Выберите любого дилера и контакт «1-й Руководитель». Нажмите «Передать в обработку».';
  details.crmRules={date:'',time:'',visit:'',reason:''};
- details.examCrmRules={date:'10.12.2026',time:'До обеда',visit:'Требуется',reason:'Клиентский заказ',productNumber:'000001',contactId:'director-1'};
+ details.examCrmRules={date:'10.12.2026',time:'До обеда',visit:'Требуется',reason:'Клиентский заказ',contactId:'director-1'};
  const finish=model.node('message',group.id);
  finish.template='section-end';
  finish.title='Раздел завершён';
@@ -44,7 +49,7 @@ function createCRM(){
  project.groups.push(amendment);
  const amendmentScreens=[
   ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
-  ['orders','Список заказов','Нажмите на первый лицевой счёт в таблице.'],
+  ['orders','Список заказов',openAccountInstruction],
   ['account-amend','Продуктовые предложения','Откройте «Продуктовые предложения». В первой строке «Телефон ЮЛ» нажмите зелёную кнопку «Изменить» (⋮).'],
   ['amend-services','Дополнительные сервисы','Откройте «Дополнительные сервисы» и отметьте любые два сервиса. Вернитесь в «Основную информацию» и нажмите «Сохранить».'],
   ['amend-once','Единовременные услуги','Откройте «Единовременные» и нажмите «Добавить». Выберите любые две услуги и нажмите «ОК». Вернитесь в «Основную информацию» и нажмите «Сохранить».'],
@@ -66,17 +71,17 @@ function createCRM(){
  project.groups.push(trunkGroup);
  const trunkScreens=[
   ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
-  ['orders','Список заказов','Нажмите на первый лицевой счёт в таблице.'],
-  ['account-trunk','Продуктовые предложения Trunk','Откройте «Продуктовые предложения». В строке «Trunk» нажмите зелёную кнопку «Добавить» (+).'],
-  ['trunk-client','Информация о клиенте и позиция заказа','Выберите контактный телефон, выезд инсталлятора и причину заказа. Проверьте дату и время. В блоке «Позиции заказа» нажмите «Добавить», выберите «Номер Business Trunk» и нажмите «ОК».'],
-  ['trunk-number','Модификация и номер продукта','Выберите любую модификацию в колонке «Продуктовое предложение». Нажмите зелёную кнопку: она автоматически подставит доступный номер продукта. Синяя кнопка открывает список для ручного выбора. Затем нажмите «Сохранить».'],
+  ['orders','Список заказов',openAccountInstruction],
+  ['account-trunk','Продуктовые предложения Trunk',openTrunkInstruction],
+  ['trunk-client','Информация о клиенте и позиция заказа',trunkClientInstruction],
+  ['trunk-number','Продуктовое предложение в позиции заказа',trunkRowInstruction],
   ['trunk-submit','Передача заказа Trunk в обработку','Нажмите «Передать в обработку» в верхней части карточки.']
  ].map(([crmScreen,title,instruction])=>({
   ...model.node('message',trunkGroup.id),template:'crm',crmScreen,title,instruction
  }));
  const trunkNumber=trunkScreens.find(step=>step.crmScreen==='trunk-number');
- trunkNumber.examInstruction='В колонке «Продуктовое предложение» выберите «Номер Trunk». Откройте список номеров синей кнопкой, вручную выберите любой доступный номер продукта и подтвердите выбор кнопкой «ОК». Затем нажмите «Сохранить».';
- trunkNumber.examCrmRules={trunkModification:'Номер Trunk',trunkMethod:'manual'};
+ trunkNumber.examInstruction=trunkRowExamInstruction;
+ trunkNumber.examCrmRules={trunkModification:'Номер Trunk'};
  const trunkFinish=model.node('message',trunkGroup.id);
  trunkFinish.template='section-end';
  trunkFinish.title='Раздел завершён';
@@ -111,22 +116,22 @@ function addOfferChangeSection(project,menu,end){
  const title='Изменение действующего предложения';
  const steps=appendSection(project,menu,end,title,'clipboard','Заказ на изменение действующего предложения передан в обработку.',[
   ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
-  ['orders','Список заказов','Нажмите на первый лицевой счёт в таблице.'],
+  ['orders','Список заказов',openAccountInstruction],
   ['account-amend','Продуктовые предложения','Откройте «Продуктовые предложения» и нажмите «Изменить» (⋮) в первой строке «Телефон ЮЛ».'],
-  ['change-order','Изменение заказа','Выберите плательщика «Учебный Плательщик А» и контакт «Контакт Учебный». Укажите выезд «Требуется» и дату 15.12.2026. В блоке «Позиции заказа» нажмите «Добавить», выберите любую позицию, подтвердите выбор и сохраните заказ.'],
+  ['change-order','Изменение заказа','Выберите плательщика «Учебный Плательщик А» и контакт «Контакт Учебный». Укажите выезд «Требуется» и дату 15.12.2026. Нажмите «Сохранить» в блоке «Информация о клиенте».'],
   ['change-submit','Передача в обработку','Проверьте сохранённые изменения и нажмите «Передать в обработку».']
  ]);
  const edit=steps.find(step=>step.crmScreen==='change-order');
- edit.examInstruction='Выберите плательщика «Учебный Плательщик Б» и контакт «Учебный Руководитель». Укажите выезд «Не требуется» и дату 18.12.2026. Добавьте позицию «Подключение к телефонной сети» и сохраните заказ.';
+ edit.examInstruction='Выберите плательщика «Учебный Плательщик Б» и контакт «Учебный Руководитель». Укажите выезд «Не требуется» и дату 18.12.2026. Нажмите «Сохранить» в блоке «Информация о клиенте».';
  edit.crmRules={payer:'Учебный Плательщик А',contactId:'director-2',visit:'Требуется',date:'15.12.2026'};
- edit.examCrmRules={payer:'Учебный Плательщик Б',contactId:'director-3',visit:'Не требуется',date:'18.12.2026',changeProduct:'Подключение к телефонной сети'};
+ edit.examCrmRules={payer:'Учебный Плательщик Б',contactId:'director-3',visit:'Не требуется',date:'18.12.2026'};
 }
 const replacementInstruction='В пакетных предложениях выберите Kazakhtelecom LTE SOHO Light и нажмите «Перейти к заказу».';
 function addReplacementSection(project,menu,end){
  const title='Замена продуктового предложения';
  const steps=appendSection(project,menu,end,title,'workflow','Заказ на замену продуктового предложения передан в обработку.',[
   ['home','Главная CRM','Откройте раздел «Заказы» в верхнем меню.'],
-  ['orders','Список заказов','Нажмите на первый лицевой счёт в таблице.'],
+  ['orders','Список заказов',openAccountInstruction],
   ['account-replace','Действующие продуктовые предложения','Откройте «Продуктовые предложения». Найдите B2B Wi-Fi SOHO и нажмите «Заменить» (стрелка вправо на синем фоне).'],
   ['replace-offer','Выбор нового предложения',replacementInstruction],
   ['replace-review','Предварительный просмотр замены','Проверьте старое и новое предложения. Нажмите «Далее», чтобы создать заказ на замену.'],
@@ -140,7 +145,7 @@ function addReplacementSection(project,menu,end){
 function addRemovalSection(project,menu,end){
  const steps=appendSection(project,menu,end,'Снятие продуктового предложения','clipboard','Заказ на снятие «Телефон ЮЛ» передан в обработку.',[
   ['home','Главная CRM','Откройте «Заказы» в верхнем меню.'],
-  ['orders','Список заказов','Откройте первый лицевой счёт.'],
+  ['orders','Список заказов',openAccountInstruction],
   ['account-remove','Действующие продуктовые предложения','Откройте «Продуктовые предложения». Во второй строке «Телефон ЮЛ» нажмите красную корзину «Удалить».'],
   ['remove-order','Информация о клиенте и причина отказа','Выберите контакт «Контакт Учебный» (7000000002) и причину отказа «Переезд (отсутствует техническая возможность переноса услуг по новому адресу)». Укажите контактный email move@example.test и канал «ЦКП B2B». Назначьте дату 22.12.2026, время «До обеда» и выезд «Требуется». В поле «Услуга при отмене» выберите «Снятие услуги по инициативе ГТС». Причина создания заказа — «Клиентский заказ», дилер — «Учебный Первый». Сохраните заказ.'],
   ['remove-submit','Передача заказа на снятие','Проверьте сохранённую информацию о клиенте и причину отказа. Нажмите «Передать в обработку».']
@@ -153,7 +158,7 @@ function addRemovalSection(project,menu,end){
 function addFollowUpSection(project,menu,end,technical=false){
  const title='Сопровождение заказа'+(technical?' — продолжение':'');
  const status=technical?'Уточнение от ТУ':'На уточнении OSM';
- const target=technical?'заказ с ID 11181614':'заказ TRUNK, созданный OAPI';
+ const target=technical?'заказ с ID 11181614':'заказ № 148606 с пакетом «Trunk» и автором OAPI';
  const steps=appendSection(project,menu,end,title,'workflow','Учебный заказ передан после уточнения.',[
   ['home','Главная CRM','Откройте вкладку «Заказы».'],
   ['follow-search','Поиск заказа','Выберите «Статус заказа» → «'+status+'». В следующих списках выберите «Филиал» → «Семипалатинск». Включите «Все пользователи» и нажмите «Поиск». Дождитесь загрузки. Найдите '+target+' и откройте его стрелкой справа.'],
@@ -187,6 +192,55 @@ function upgradeCRM(project){
  const end=project.steps.find(step=>step.id===menu?.next&&step.type==='end');
  const savedOffer=project.steps.find(step=>step.crmScreen==='replace-offer');
  let updated=false;
+ for(const step of project.steps){
+  const oldInstructions=step.crmScreen==='orders'?['Нажмите на первый лицевой счёт в таблице.','Откройте первый лицевой счёт.']:
+   step.crmScreen==='account-trunk'?['Откройте «Продуктовые предложения». В строке «Trunk» нажмите зелёную кнопку «Добавить» (+).']:[];
+  for(const key of ['instruction','examInstruction']){
+   if(!oldInstructions.includes(step[key]))continue;
+   step[key]=step.crmScreen==='orders'?openAccountInstruction:openTrunkInstruction;
+   updated=true;
+  }
+ }
+ for(const step of project.steps.filter(s=>['trunk-client','trunk-number'].includes(s.crmScreen))){
+  const replacements=new Map([
+   ['Выберите контактный телефон, выезд инсталлятора и причину заказа. Проверьте дату и время. В блоке «Позиции заказа» нажмите «Добавить», выберите «Номер Business Trunk» и нажмите «ОК».',trunkClientInstruction],
+   ['Выберите любую модификацию в колонке «Продуктовое предложение». Нажмите зелёную кнопку: она автоматически подставит доступный номер продукта. Синяя кнопка открывает список для ручного выбора. Затем нажмите «Сохранить».',trunkRowInstruction],
+   ['В колонке «Продуктовое предложение» выберите «Номер Trunk». Откройте список номеров синей кнопкой, вручную выберите любой доступный номер продукта и подтвердите выбор кнопкой «ОК». Затем нажмите «Сохранить».',trunkRowExamInstruction],
+  ]);
+  for(const key of ['instruction','examInstruction']){
+   if(replacements.has(step[key])){step[key]=replacements.get(step[key]);updated=true;}
+  }
+  if(step.crmScreen!=='trunk-number')continue;
+  if(step.title==='Модификация и номер продукта'){step.title='Продуктовое предложение в позиции заказа';updated=true;}
+  for(const rules of [step.crmRules,step.examCrmRules]){
+   for(const key of ['trunkMethod','productNumber']){
+    if(rules&&Object.hasOwn(rules,key)){delete rules[key];updated=true;}
+   }
+  }
+ }
+ const revisedInstructions={
+  details:[[' В позициях заказа через «Выбор номера» установите учебный номер 000001.','']],
+  'change-order':[
+   ['В блоке «Позиции заказа» нажмите «Добавить», выберите любую позицию, подтвердите выбор и сохраните заказ.','Нажмите «Сохранить» в блоке «Информация о клиенте».'],
+   ['Добавьте позицию «Подключение к телефонной сети» и сохраните заказ.','Нажмите «Сохранить» в блоке «Информация о клиенте».']
+  ],
+  'follow-search':[['заказ TRUNK, созданный OAPI','заказ № 148606 с пакетом «Trunk» и автором OAPI']]
+ };
+ for(const step of project.steps){
+  for(const [oldText,newText] of revisedInstructions[step.crmScreen]||[]){
+   for(const key of ['instruction','examInstruction']){
+    if(!step[key]?.includes(oldText))continue;
+    step[key]=step[key].replace(oldText,newText);
+    updated=true;
+   }
+  }
+  const inactiveRule={details:'productNumber','change-order':'changeProduct'}[step.crmScreen];
+  for(const rules of [step.crmRules,step.examCrmRules]){
+   if(!inactiveRule||!rules||!Object.hasOwn(rules,inactiveRule))continue;
+   delete rules[inactiveRule];
+   updated=true;
+  }
+ }
  const guide=project.steps.find(step=>step.template==='guide'&&step.guideVariant==='crm');
  if(guide&&(!guide.button||['Далее','К выбору раздела','К выбору разделов'].includes(guide.button))){
   guide.button='Приступить!';

@@ -65,8 +65,8 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
  const allSections=sectionMenus.flatMap(menu=>menu.sections.map(card=>({menu,card})));
  const sectionRoutes=allSections.map(({menu,card})=>({card,steps:sectionSteps(menu,card)}));
  const crmActions={
-  account:1,'account-amend':1,'account-trunk':1,offer:4,review:1,details:7,
-  'amend-services':3,'amend-once':4,'trunk-client':4,'trunk-number':2,'change-order':5,
+  account:1,'account-amend':1,'account-trunk':1,offer:4,review:1,details:6,
+  'amend-services':3,'amend-once':4,'trunk-client':4,'trunk-number':1,'change-order':4,
   'account-replace':1,'replace-offer':1,'replace-order':2,'account-remove':1,'remove-order':10,
   'follow-search':1,'follow-read':2,'follow-address':1
  };
@@ -476,7 +476,21 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
   frames.clear();screenValues.clear();state=freshState();lastSave=0;render();save();
  }
  function finishCourse(buttonElement,status){if(finishing||finished)return;finishing=true;buttonElement.disabled=true;let ok=false;const wasConnected=api.connected;try{ok=api.finish(state)===true;}catch{}if(!ok){status.textContent='Не удалось сохранить завершение. Проверьте соединение и нажмите «Завершить» ещё раз.';status.className='finish-status failure';buttonElement.disabled=false;finishing=false;return;}finished=true;finishing=false;$('screen').querySelectorAll?.('.restart-button').forEach(b=>b.disabled=true);warning('');buttonElement.textContent='Завершено';status.textContent=course.preview?'Просмотр завершён.':wasConnected?'Результат сохранён. Если окно не закрылось, закройте просмотр в системе обучения.':'Просмотр завершён. Для учёта результата открывайте курс из системы обучения.';status.className='finish-status';if(course.preview){try{window.parent?.postMessage({type:'scena-preview-finished',token:course.previewToken},'*');}catch{}return;}try{if(!window.parent||window.parent===window){if(typeof window.close==='function')window.close();}else window.parent.postMessage({type:'scena-course-finished',courseId:course.id,status:'completed'},'*');}catch{}}
- function instruction(s){if(exam&&typeof s.examInstruction==='string'&&s.examInstruction.trim())return s.examInstruction;if(s.instruction?.trim())return s.instruction;return ({video:byId[s.next]?.showMode==='time'?'Посмотрите видео до появления вариантов и выберите действие.':'Посмотрите видео до конца и продолжите выполнение задания.',choice:s.selectBeforeContinue?'Выберите вариант ответа, затем нажмите «Далее».':'Выберите один из вариантов ответа.',form:'Заполните поля на экране и нажмите кнопку продолжения.',input:'Введите данные и нажмите «Далее».',click:'Нажмите нужную кнопку на экране программы.',message:'Ознакомьтесь с пояснением и продолжите.',slide:'Изучите слайд и нажмите «Далее».'})[s.type]||'';}
+ function instruction(s){
+  const examText=exam&&typeof s.examInstruction==='string'&&s.examInstruction.trim();
+  const assignment=examText||s.instruction?.trim();
+  if(s.template==='crm'&&s.crmScreen==='amend-services'){
+   const rules=exam?{...s.crmRules,...s.examCrmRules}:s.crmRules;
+   const services=[rules?.services1,rules?.services2].filter(Boolean);
+   if(services.length&&(!assignment||assignment.includes('любые два сервиса'))){
+    const selection=services.map(name=>'«'+name+'»').join(' и ');
+    const extra=services.length===1?' и ещё один сервис на выбор':'';
+    return 'Откройте «Дополнительные сервисы» и отметьте '+selection+extra+'. Вернитесь в «Основную информацию» и нажмите «Сохранить».';
+   }
+  }
+  if(assignment)return assignment;
+  return ({video:byId[s.next]?.showMode==='time'?'Посмотрите видео до появления вариантов и выберите действие.':'Посмотрите видео до конца и продолжите выполнение задания.',choice:s.selectBeforeContinue?'Выберите вариант ответа, затем нажмите «Далее».':'Выберите один из вариантов ответа.',form:'Заполните поля на экране и нажмите кнопку продолжения.',input:'Введите данные и нажмите «Далее».',click:'Нажмите нужную кнопку на экране программы.',message:'Ознакомьтесь с пояснением и продолжите.',slide:'Изучите слайд и нажмите «Далее».'})[s.type]||'';
+ }
  let mediaViewport=null,mediaStage=null,mediaRatio=16/9,mediaZoom=1;
  function fitFields(){
   if(!mediaStage?.querySelectorAll)return;
@@ -841,7 +855,14 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
    const fields=s.type==='input'?[{id:'single',label:s.label||'Введите значение',expected:s.expected,rule:s.rule||'exact',caseSensitive:s.caseSensitive,rect:s.rect,placeholder:s.placeholder}]:s.fields;
    const form=el('form',undefined,controls);form.id='step-form';const inputs=[];
    const previous=screenValues.get(s.id);
-   fields.forEach(f=>{const kind=f.kind||'text',label=el('label',s.background?'':f.label,form,'field-label kind-'+kind);if(s.background)overlay(label,f.rect);let input;if(kind==='selection'){
+   fields.forEach(field=>{
+    let f=field;
+    if(exam&&['select','radio'].includes(field.kind)){
+     const choices=field.examChoices?.trim()||field.choices||'';
+     const initial=choices.split('\n').some(option=>option.trim()===field.initial)?field.initial:'';
+     f={...field,choices,initial,expected:field.examExpected?.trim()||field.expected};
+    }
+    const kind=f.kind||'text',label=el('label',s.background?'':f.label,form,'field-label kind-'+kind);if(s.background)overlay(label,f.rect);let input;if(kind==='selection'){
  input=el('button',s.background?'':'Выбрать',label,'screen-selection');
  input.type='button';input.checked=!!f.initialChecked;
  input.setAttribute('aria-pressed',String(input.checked));

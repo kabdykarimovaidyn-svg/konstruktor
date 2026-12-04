@@ -36,8 +36,8 @@ function verifyDialogBounds(){
  assert.equal(dialog.open,true);
  assert.equal(offerContent.style.zoom,'0.875');
  const streetSelect=panel.innerHTML.match(/<select name="street"[^>]*>[\s\S]*?<\/select>/)[0];
- assert.equal((streetSelect.match(/<option/g)||[]).length,6);
- assert.match(streetSelect,/Болата Турлыханова/);
+ assert.equal((streetSelect.match(/<option/g)||[]).length,787);
+ assert.match(streetSelect,/ТУРЛЫХАНОВА/);
  assert.equal(values['--crm-dialog-top'],'122px');
  assert.equal(values['--crm-dialog-bottom'],'60px');
  assert.equal(values['--crm-dialog-space'],'538px');
@@ -98,16 +98,16 @@ function verifyAddressRules(){
  submit({});
  assert.equal(dialog.open,false);
  assert.match(fields['[name="connection"]'].value,/Кабанбай батыра дом 12/);
- submit({street:'Абая Кунанбаева',house:'1'});
+ submit({street:'АБАЯ',house:'1'});
  assert.equal(dialog.open,true);
  assert.match(error,/улицу и номер дома/);
- fields['[name="street"]'].value='Абая Кунанбаева';
+ fields['[name="street"]'].value='АБАЯ';
  fields['[name="house"]'].value='';
  submit({});
  assert.equal(dialog.open,true);
  assert.match(error,/номер дома/);
  fields['[name="house"]'].value='1';
- submit({street:'Абая Кунанбаева',house:'1'});
+ submit({street:'АБАЯ',house:'1'});
  assert.equal(dialog.open,false);
 }
 
@@ -127,23 +127,16 @@ function verifyOrderRules(){
  vm.runInNewContext(fs.readFileSync(require.resolve('../modules/scorm/crm.js'),'utf8'),{window,document:{createElement:()=>panel}});
  let error='',done=false;
  window.ScenaCRM.mountCRM({append(){},closest:()=>null},'details',{
-  rules:{date:'10.12.2026',productNumber:'000001',contactId:'director-1'},wrong:message=>{error=message;},next:()=>{done=true;}
+  rules:{date:'10.12.2026',contactId:'director-1'},wrong:message=>{error=message;},next:()=>{done=true;}
  });
  const act=dataset=>{
   const control={dataset,getAttribute:()=>null,closest:()=>dialog};
   handlers.click({target:{closest:selector=>selector==='button'?control:selector==='.crm-calendar-anchor'?true:null}});
  };
  act({choose:'contact'});
- act({choose:'number'});
- assert.equal(values.productNumber.value,'000002');
  act({process:''});
  assert.match(error,/дату/);
  values.date.value='10.12.26';
- act({process:''});
- assert.match(error,/номер продукта/);
- assert.equal(done,false);
- values.productNumberOption.value='000001';
- act({choose:'number'});
  contactId='director-2';
  act({choose:'contact'});
  act({process:''});
@@ -211,6 +204,9 @@ function verifyAmendment(course){
  const services=course.steps.find(step=>step.crmScreen==='amend-services').examCrmRules;
  const once=course.steps.find(step=>step.crmScreen==='amend-once').examCrmRules;
  const catalog=ScenaCRM.amendmentCatalog;
+ assert.equal(catalog.services.length,60);
+ assert.equal(catalog.once.length,22);
+ assert.equal(catalog.oncePrices[catalog.once.indexOf(once.once1)],'63680.4');
  const servicePair=[services.services1,services.services2].map(name=>catalog.services.indexOf(name));
  const oncePair=[once.once1,once.once2].map(name=>catalog.once.indexOf(name));
  assert.ok([...servicePair,...oncePair].every(i=>i>=0));
@@ -253,11 +249,30 @@ function verifyAmendment(course){
    handlers.click({target:{closest:selector=>selector==='button'?control:null}});
   }};
  }
+ const assertButton=(html,attributes,cssClass)=>{
+  const match=[...html.matchAll(/<button ([^>]+)>/g)].find(([,attrs])=>attributes.test(attrs));
+  assert.ok(match,'Кнопка отсутствует: '+attributes);
+  assert.equal(match[1].match(/class="([^"]*)"/)[1],cssClass);
+ };
+ for(const screen of ['details','amend-submit','trunk-submit','change-submit','replace-submit','remove-submit']){
+  const {panel}=mount(screen);
+  assertButton(panel.innerHTML,/data-(?:amend-)?process aria-label="Передать в обработку"/,'crm-primary');
+  assertButton(panel.innerHTML,/aria-label="Отменить"/,'crm-red');
+ }
+ for(const followStatus of ['На уточнении OSM','Уточнение от ТУ']){
+  const {panel}=mount('follow-send',{followStatus});
+  assertButton(panel.innerHTML,/disabled aria-label="Передать в обработку"/,'crm-primary');
+  assertButton(panel.innerHTML,/data-follow-send/,'crm-primary');
+  assertButton(panel.innerHTML,/data-follow-cancel/,'crm-red');
+  assertButton(panel.innerHTML,/data-follow-read/,'');
+ }
+ assertButton(mount('replace-offer').panel.innerHTML,/data-replace-proceed/,'');
+ assertButton(mount('replace-review').panel.innerHTML,/data-replace-confirm/,'');
  const account=mount('account-amend');
  assert.match(account.panel.innerHTML,/Продуктовые предложения/);
  assert.match(account.panel.innerHTML,/Телефон ЮЛ/);
  assert.equal((account.panel.innerHTML.match(/data-amend-edit/g)||[]).length,1);
- const firstPhone=account.panel.innerHTML.match(/<tr><td>▸<\/td><td>700102<\/td><td>Телефон ЮЛ<\/td>[\s\S]*?<\/tr>/)[0];
+ const firstPhone=account.panel.innerHTML.match(/<tr><td>▸<\/td><td>700104<\/td><td>Телефон ЮЛ<\/td>[\s\S]*?<\/tr>/)[0];
  assert.deepEqual(Array.from(firstPhone.matchAll(/aria-label="([^"]+)"/g),entry=>entry[1]),[
   'Перенести на другой адрес','Изменить','Добавить абон. плату (сервис)','Рабочая заявка','Заменить','Удалить','Действия'
  ]);
@@ -265,7 +280,6 @@ function verifyAmendment(course){
  assert.match(firstPhone,/class="crm-offer-edit crm-primary"/);
  assert.match(firstPhone,/class="crm-offer-replace crm-blue"/);
  assert.match(firstPhone,/class="crm-offer-trash crm-red"/);
- assert.match(account.panel.innerHTML,/disabled aria-label="Удалить"/);
 
  account.click({accountProducts:''});
  account.click({amendEdit:''});
@@ -320,7 +334,7 @@ function verifyAmendment(course){
  assert.deepEqual(submit.next,['{}']);
 
  const setup=mount('account-trunk');
- const trunkRow=setup.panel.innerHTML.match(/<tr><td>▸<\/td><td>700100<\/td><td>Trunk<\/td>[\s\S]*?<\/tr>/)[0];
+ const trunkRow=setup.panel.innerHTML.match(/<tr><td>▸<\/td><td>700102<\/td><td>Trunk<\/td>[\s\S]*?<\/tr>/)[0];
  assert.match(trunkRow,/data-amend-edit aria-label="Добавить"/);
  assert.deepEqual(Array.from(trunkRow.matchAll(/aria-label="([^"]+)"/g),entry=>entry[1]),[
   'Перенести на другой адрес','Добавить','Заменить','Удалить','Действия'
@@ -341,8 +355,22 @@ function verifyAmendment(course){
  client.field('visit').value='Не требуется';
  client.field('reason').value='Клиентский заказ';
  client.click({open:'trunk-position'});
+ assert.equal(client.dialog.open,false);
+ assert.match(client.errors.at(-1),/03.12.2026/);
+ client.field('date').value='03.12.26';
+ client.click({open:'trunk-position'});
  assert.ok(client.dialog.open);
- client.field('trunkPosition').value='Номер Business Trunk';
+ const getOptions=(html,name)=>[...html.match(new RegExp('<select name="'+name+'"[^>]*>(.*?)</select>'))[1].matchAll(/<option[^>]*>(.*?)<\/option>/g)].map(match=>match[1]);
+ assert.match(client.panel.innerHTML,/Новая позиция заказа/);
+ assert.deepEqual(getOptions(client.panel.innerHTML,'trunkPosition'),['Номер Business Trunk']);
+ assert.deepEqual(getOptions(client.panel.innerHTML,'trunkPositionOffer'),['ТЕСТ Номер Trunk для миграции','Номер Business Trunk']);
+ assert.equal(client.field('trunkPositionOffer').value,'ТЕСТ Номер Trunk для миграции');
+ assert.equal(client.field('trunkCount').value,'1');
+ assert.match(client.panel.innerHTML,/name="trunkRange" type="number" disabled/);
+ client.click({trunkDelta:'1'});
+ client.click({trunkAddPosition:''});
+ assert.equal(client.next.length,0);
+ client.click({trunkDelta:'-1'});
  client.click({trunkAddPosition:''});
  assert.equal(client.dialog.open,false);
  const trunkCustomer=JSON.parse(client.next[0]).trunk;
@@ -350,47 +378,29 @@ function verifyAmendment(course){
 
  const trunkRules=course.steps.find(step=>step.crmScreen==='trunk-number').examCrmRules;
  const trunkExam=mount('trunk-number',trunkRules,{trunk:trunkCustomer});
- const actionsOf=html=>html.match(/<div class="crm-position-menu">([\s\S]*?)<\/div>/)[1];
- const expectedActions=['Автоматическое получение номера','Выбор номера','Выбрать номер из списка','Связать с базовой подпиской','Статус активации IP TV'];
- const amendmentActions=actionsOf(submit.panel.innerHTML);
- assert.deepEqual(Array.from(amendmentActions.matchAll(/aria-label="([^"]+)"/g),match=>match[1]),expectedActions);
- const trunkActions=actionsOf(trunkExam.panel.innerHTML);
- const shapes=html=>Array.from(html.matchAll(/<svg[\s\S]*?<\/svg>/g),match=>match[0]);
- assert.equal(shapes(trunkActions).length,5);
- assert.deepEqual(shapes(trunkActions),shapes(amendmentActions));
- assert.match(trunkExam.panel.innerHTML,/title="Автоматически подставляет первый доступный номер продукта"/);
- assert.match(trunkExam.panel.innerHTML,/title="Открывает список доступных номеров для ручного выбора"/);
- trunkExam.field('trunkModification').value='Номер Trunk';
- trunkExam.click({trunkAuto:''});
- assert.ok(ScenaCRM.productNumbers.includes(trunkExam.field('productNumber').value));
- trunkExam.click({amendSave:''});
- assert.match(trunkExam.errors.at(-1),/вручную/);
- trunkExam.click({open:'number'});
- trunkExam.field('productNumberOption').value='000002';
- trunkExam.click({choose:'number'});
- trunkExam.field('trunkModification').value=catalog.trunk[0];
+ assert.deepEqual(getOptions(trunkExam.panel.innerHTML,'trunkModification'),['Выберите продуктовое предложение','ТЕСТ Номер Trunk для миграции','Номер Trunk']);
+ const trunkActions=trunkExam.panel.innerHTML.match(/<div class="crm-position-menu">([\s\S]*?)<\/div>/)[1];
+ assert.deepEqual([...trunkActions.matchAll(/disabled aria-label="([^"]+)"/g)].map(match=>match[1]),[
+  'Автоматическое получение номера','Выбор номера','Выбор номера','Статус активации IP TV'
+ ]);
+ assert.match(trunkExam.panel.innerHTML,/name="productNumber" aria-label="Номер продукта" disabled/);
+ assert.equal(trunkExam.field('trunkModification').value,'ТЕСТ Номер Trunk для миграции');
  trunkExam.click({amendSave:''});
  assert.match(trunkExam.errors.at(-1),/модификацию/);
  trunkExam.field('trunkModification').value='Номер Trunk';
  trunkExam.click({amendSave:''});
  const savedTrunk=JSON.parse(trunkExam.next[0]).trunk;
  assert.equal(savedTrunk.modification,'Номер Trunk');
- assert.equal(savedTrunk.number,'000002');
- assert.equal(savedTrunk.method,'manual');
+ assert.equal(savedTrunk.number,undefined);
 
- const trunkTraining=mount('trunk-number',{}, {trunk:trunkCustomer});
- trunkTraining.field('trunkModification').value=catalog.trunk[0];
- trunkTraining.click({open:'number'});
- trunkTraining.field('productNumberOption').value='000001';
- trunkTraining.click({choose:'number'});
- trunkTraining.click({amendSave:''});
- assert.match(trunkTraining.errors.at(-1),/автоматическое/);
- trunkTraining.click({trunkAuto:''});
- trunkTraining.click({amendSave:''});
- assert.equal(JSON.parse(trunkTraining.next[0]).trunk.method,'auto');
+ for(const modification of catalog.trunk){
+  const trunkTraining=mount('trunk-number',{}, {trunk:trunkCustomer});
+  trunkTraining.field('trunkModification').value=modification;
+  trunkTraining.click({amendSave:''});
+  assert.equal(JSON.parse(trunkTraining.next[0]).trunk.modification,modification);
+ }
 
  const trunkSubmit=mount('trunk-submit',{}, {trunk:savedTrunk});
- assert.equal(trunkSubmit.field('productNumber').value,'000002');
  assert.equal(trunkSubmit.field('trunkModification').value,'Номер Trunk');
  trunkSubmit.click({amendProcess:''});
  assert.deepEqual(trunkSubmit.next,['{}']);
@@ -399,7 +409,8 @@ function verifyAmendment(course){
  for(const rules of [change.crmRules,{...change.crmRules,...change.examCrmRules}]){
   const order=mount('change-order',rules);
   assert.match(order.panel.innerHTML,/Изменить плательщика/);
-  for(const name of catalog.changeProducts)assert.ok(order.panel.innerHTML.includes(name));
+  order.click({changePositionUnavailable:''});
+  assert.match(order.errors.at(-1),/Нет ПП для добавления/);
   order.click({amendProcess:''});
   order.click({amendSave:''});
   assert.equal(order.next.length,0);
@@ -412,26 +423,16 @@ function verifyAmendment(course){
   order.click({choose:'contact'});
   order.field('visit').value=rules.visit;
   order.field('date').value='10.12.2026';
-  order.field('changeProduct').value=catalog.changeProducts[0];
-  order.click({changeAddPosition:''});
   order.click({amendSave:''});
   assert.equal(order.next.length,0);
   order.field('date').value=rules.date;
-  if(rules.changeProduct){
-   order.click({amendSave:''});
-   assert.equal(order.next.length,0);
-  }
-  order.field('changeProduct').value=rules.changeProduct||catalog.changeProducts.at(-1);
-  order.click({changeAddPosition:''});
-  assert.ok(order.elements.get('[data-change-items]').inserted.includes(order.field('changeProduct').value));
   order.click({amendSave:''});
   assert.equal(order.next.length,1);
   const saved=JSON.parse(order.next[0]);
-  assert.deepEqual(saved.offerChange,{payer:rules.payer,contactId:rules.contactId,date:rules.date,visit:rules.visit,product:order.field('changeProduct').value});
+  assert.deepEqual(saved.offerChange,{payer:rules.payer,contactId:rules.contactId,date:rules.date,visit:rules.visit});
   const submit=mount('change-submit',{},saved);
   assert.equal(submit.field('payer').value,rules.payer);
   assert.match(submit.panel.innerHTML,/Сохранён/);
-  assert.ok(submit.panel.innerHTML.includes(saved.offerChange.product));
   submit.click({amendProcess:''});
   assert.equal(submit.next.length,1);
  }
@@ -549,7 +550,7 @@ function verifyAmendment(course){
   submit.click({amendProcess:''});
   assert.equal(submit.next.length,1);
  }
- for(const [followStatus,id] of [['На уточнении OSM','11181610'],['Уточнение от ТУ','11181614']]){
+ for(const [followStatus,id] of [['На уточнении OSM','148606'],['Уточнение от ТУ','11181614']]){
   const search=mount('follow-search',{followStatus});
   const options=name=>Array.from(search.panel.innerHTML.match(new RegExp('<select name="'+name+'"[^>]*>(.*?)</select>','s'))[1].matchAll(/<option(?: value="")?>(.*?)<\/option>/g),item=>item[1]);
   assert.deepEqual(options('followCriterion'),['Номер заказа','Статус заказа','Номер продукта','Уточнение СУИСТ']);
@@ -583,13 +584,13 @@ function verifyAmendment(course){
   }
   const clarification=read.panel.innerHTML.match(/class="crm-follow-clarification">(<thead>.*?<\/thead>)/s)[1];
   assert.deepEqual(Array.from(clarification.matchAll(/<th>(.*?)<\/th>/g),match=>match[1]),[
-   'Выбрать строку','ID','Дата создания','Статус уточнения','Описание','Автор СУИСТ','Категория процесса','Дата инсталяции','Время инсталяции','Комментарии','Дата обновления','Кем обновлено','Действие'
+   'ID','Дата создания','Статус уточнения','Описание','Автор СУИСТ','Категория процесса','Дата инсталяции','Время инсталяции','Комментарии','Дата обновления','Кем обновлено','Действие'
   ]);
   assert.ok(read.panel.innerHTML.includes('aria-label="Описание"'));
   if(followStatus==='На уточнении OSM'){
    const send=mount('follow-send',{followStatus});
    assert.match(send.panel.innerHTML,/<td>Требуется уточнение<\/td>/);
-   assert.doesNotMatch(send.panel.innerHTML,/data-follow-cancel/);
+   assert.match(send.panel.innerHTML,/data-follow-cancel/);
    assert.match(send.panel.innerHTML,/data-follow-send/);
   }
   read.click({open:'follow-description'});
@@ -613,7 +614,7 @@ function verifyAmendment(course){
   edit.field('orderAddress').value='г. Семей, ул. Абая, дом 12';
   edit.click({addressConfirm:''});
   assert.equal(edit.field('orderAddress').value,'г. Семей, ул. Абая, дом 12');
-  const newAddress='Город г.Семей Улица Абая Кунанбаева дом '+validHouse+'/ кв. 5';
+  const newAddress='Город г.Семей Улица АБАЯ дом '+validHouse+'/ кв. 5';
   assert.equal(edit.field('newAddress').value,newAddress);
   edit.click({followSave:''});
   const saved=JSON.parse(edit.next[0]);
@@ -641,14 +642,14 @@ async function test(){
   assert.equal(ScenaModel.inspect(legacy).problems.length,0);
  }
  const savedOffer=project.steps.find(step=>step.crmScreen==='offer');
- savedOffer.examCrmRules.street='1 АВТОДРОМНАЯ';
- savedOffer.examInstruction=savedOffer.examInstruction.replace('Абая Кунанбаева','1 АВТОДРОМНАЯ');
+ savedOffer.examCrmRules.street='Абая Кунанбаева';
+ savedOffer.examInstruction=savedOffer.examInstruction.replace('АБАЯ','Абая Кунанбаева');
  const imported = ScenaModel.cleanImport(project);
  const importedOffer=imported.steps.find(step=>step.crmScreen==='offer');
- assert.equal(importedOffer.examCrmRules.street,'Абая Кунанбаева');
- assert.match(importedOffer.examInstruction,/Абая Кунанбаева/);
- assert.equal(ScenaCRM.addressStreets.length,5);
- assert.ok(ScenaCRM.addressStreets.every(street=>!/^\d/.test(street)));
+ assert.equal(importedOffer.examCrmRules.street,'АБАЯ');
+ assert.match(importedOffer.examInstruction,/АБАЯ/);
+ assert.equal(ScenaCRM.addressStreets.length,786);
+ assert.ok(ScenaCRM.addressStreets.includes('1 АВТОДРОМНАЯ'));
  const course = ScenaModel.exportCourse(imported,'guided');
  assert.deepEqual(ScenaModel.inspect(imported),{problems:[],warnings:[]});
  assert.deepEqual(course.steps.filter(step=>step.template==='crm').map(step=>step.crmScreen),[
