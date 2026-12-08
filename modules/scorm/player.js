@@ -65,7 +65,7 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
  const allSections=sectionMenus.flatMap(menu=>menu.sections.map(card=>({menu,card})));
  const sectionRoutes=allSections.map(({menu,card})=>({card,steps:sectionSteps(menu,card)}));
  const crmActions={
-  account:1,'account-amend':1,'account-trunk':1,offer:4,review:1,details:6,
+  account:1,'organization-search':5,'account-amend':1,'account-trunk':1,offer:4,review:1,details:6,
   'amend-services':3,'amend-once':4,'trunk-client':4,'trunk-number':1,'change-order':4,
   'account-replace':1,'replace-offer':1,'replace-order':2,'account-remove':1,'remove-order':10,
   'follow-search':1,'follow-read':2,'follow-address':1
@@ -825,7 +825,8 @@ function run(course,runtimeFactory,visualMarkup,icons=window.ScenaPlayer?.sectio
     currentCrmActions.add(action);
     progress();
    };
-   if(crm?.(controls,s.crmScreen,{next,wrong,advance,learn:!exam,address:state.crmAddress,amendment:state.crmAmendment,rules:exam?{...s.crmRules,...s.examCrmRules}:s.crmRules})){
+   const orderGuide=['orders','account','offer','review'].includes(s.crmScreen)||s.crmScreen==='home'&&byId[s.next]?.crmScreen==='orders';
+   if(crm?.(controls,s.crmScreen,{next,wrong,advance,learn:!exam,orderGuide,address:state.crmAddress,amendment:state.crmAmendment,rules:exam?{...s.crmRules,...s.examCrmRules}:s.crmRules})){
     controls.classList.add('crm-host');
    }else el('p','Не удалось открыть экран учебной CRM.',controls);
    return;

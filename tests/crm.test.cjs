@@ -654,11 +654,11 @@ async function test(){
  assert.deepEqual(ScenaModel.inspect(imported),{problems:[],warnings:[]});
  assert.deepEqual(course.steps.filter(step=>step.template==='crm').map(step=>step.crmScreen),[
   'home','orders','account','offer','review','details',
-  'home','orders','account-amend','amend-services','amend-once','amend-submit',
-  'home','orders','account-trunk','trunk-client','trunk-number','trunk-submit',
-  'home','orders','account-amend','change-order','change-submit',
-  'home','orders','account-replace','replace-offer','replace-review','replace-order','replace-submit',
-  'home','orders','account-remove','remove-order','remove-submit',
+  'organization-home','organization-search','account-amend','amend-services','amend-once','amend-submit',
+  'organization-home','organization-search','account-trunk','trunk-client','trunk-number','trunk-submit',
+  'organization-home','organization-search','account-amend','change-order','change-submit',
+  'organization-home','organization-search','account-replace','replace-offer','replace-review','replace-order','replace-submit',
+  'organization-home','organization-search','account-remove','remove-order','remove-submit',
   'home','follow-search','follow-read','follow-send',
   'home','follow-search','follow-read','follow-address','follow-send'
  ]);
@@ -682,7 +682,11 @@ async function test(){
  assert.equal(menu.sections[2].label,'Дополнение заказа — продолжение');
  assert.equal(course.steps.find(step=>step.crmScreen==='trunk-submit').next,menu.sections[2].finish);
  assert.equal(menu.sections[1].label,'Дополнение заказа');
- assert.equal(course.steps.find(step=>step.id===menu.sections[1].next).crmScreen,'home');
+ assert.equal(course.steps.find(step=>step.id===menu.sections[1].next).crmScreen,'organization-home');
+ for(const step of course.steps.filter(step=>step.crmScreen==='organization-search')){
+  assert.match(step.instruction,/Семипалатинск.*11176893/);
+  assert.equal(step.examInstruction,step.instruction);
+ }
  assert.equal(course.steps.find(step=>step.crmScreen==='amend-submit').next,menu.sections[1].finish);
  assert.match(course.steps.find(step=>step.crmScreen==='amend-once').examInstruction,/Предоставление золотого абонентского номера, ТП1/);
  verifyAmendment(course);

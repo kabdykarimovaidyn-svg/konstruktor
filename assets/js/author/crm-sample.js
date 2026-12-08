@@ -109,6 +109,7 @@ function createCRM(){
  addRemovalSection(project,menu,end);
  addFollowUpSection(project,menu,end);
  addFollowUpSection(project,menu,end,true);
+ useOrganizationSearch(project,menu);
  project.layout=Object.fromEntries(project.steps.map((step,index)=>[step.id,{x:60,y:50+index*280}]));
  return project;
 }
@@ -186,12 +187,29 @@ function appendSection(project,menu,end,title,icon,body,rows){
  project.steps.splice(project.steps.indexOf(end),0,...steps,finish);
  return steps;
 }
+function useOrganizationSearch(project,menu){
+ let updated=false;
+ const byId=new Map(project.steps.map(step=>[step.id,step]));
+ for(const card of menu?.sections.slice(1,6)||[]){
+  const home=byId.get(card.next);
+  const search=byId.get(home?.next);
+  const account=byId.get(search?.next);
+  if(home?.crmScreen!=='home'||search?.crmScreen!=='orders'||!['account-amend','account-trunk','account-replace','account-remove'].includes(account?.crmScreen))continue;
+  home.crmScreen='organization-home';
+  home.instruction=home.examInstruction='Откройте «Юр.лица» в верхнем меню.';
+  search.crmScreen='organization-search';
+  search.title='Поиск юридического лица';
+  search.instruction=search.examInstruction='Откройте «Расширенный» → «Лицевой счет». Выберите филиал «Семипалатинск», введите номер ЛС 11176893 и нажмите кнопку с лупой «Поиск». Откройте найденную компанию стрелкой справа в столбце «Действия».';
+  updated=true;
+ }
+ return updated;
+}
 function upgradeCRM(project){
  if(!project.id.startsWith('crm_')||project.title!=='CRM 2.0 — создание заказа')return false;
  const menu=project.steps.find(step=>step.template==='sections');
  const end=project.steps.find(step=>step.id===menu?.next&&step.type==='end');
  const savedOffer=project.steps.find(step=>step.crmScreen==='replace-offer');
- let updated=false;
+ let updated=useOrganizationSearch(project,menu);
  for(const step of project.steps){
   const oldInstructions=step.crmScreen==='orders'?['Нажмите на первый лицевой счёт в таблице.','Откройте первый лицевой счёт.']:
    step.crmScreen==='account-trunk'?['Откройте «Продуктовые предложения». В строке «Trunk» нажмите зелёную кнопку «Добавить» (+).']:[];
@@ -308,6 +326,7 @@ function upgradeCRM(project){
  if(count<6)addRemovalSection(project,menu,end);
  if(count<7)addFollowUpSection(project,menu,end);
  addFollowUpSection(project,menu,end,true);
+ useOrganizationSearch(project,menu);
  const bottom=Math.max(0,...Object.values(project.layout).map(point=>Number(point?.y)||0));
  project.steps.filter(step=>!before.has(step.id)).forEach((step,index)=>{
   project.layout[step.id]={x:60,y:bottom+280*(index+1)};
