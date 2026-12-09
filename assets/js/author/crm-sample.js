@@ -190,11 +190,19 @@ function appendSection(project,menu,end,title,icon,body,rows){
 function useOrganizationSearch(project,menu){
  let updated=false;
  const byId=new Map(project.steps.map(step=>[step.id,step]));
- for(const card of menu?.sections.slice(1,6)||[]){
+ for(const card of menu?.sections.slice(0,6)||[]){
   const home=byId.get(card.next);
   const search=byId.get(home?.next);
   const account=byId.get(search?.next);
-  if(home?.crmScreen!=='home'||search?.crmScreen!=='orders'||!['account-amend','account-trunk','account-replace','account-remove'].includes(account?.crmScreen))continue;
+  if(home?.crmScreen!=='home'||search?.crmScreen!=='orders'||!['account','account-amend','account-trunk','account-replace','account-remove'].includes(account?.crmScreen))continue;
+  if(account.crmScreen==='account'){
+   account.crmScreen='organization-orders';
+   account.title='Заказы клиента';
+   const details=project.steps.find(step=>step.group===home.group&&step.crmScreen==='details');
+   for(const key of ['instruction','examInstruction']){
+    if(details?.[key]&&!details[key].includes('Сохранить'))details[key]=details[key].replace('Нажмите «Передать в обработку».','Нажмите «Сохранить», затем «Передать в обработку».');
+   }
+  }
   home.crmScreen='organization-home';
   home.instruction=home.examInstruction='Откройте «Юр.лица» в верхнем меню.';
   search.crmScreen='organization-search';

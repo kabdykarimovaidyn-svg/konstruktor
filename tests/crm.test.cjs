@@ -145,6 +145,16 @@ function verifyOrderRules(){
  contactId='director-1';
  act({choose:'contact'});
  act({process:''});
+ assert.match(error,/сохраните/);
+ assert.equal(done,false);
+ act({installSave:''});
+ values.date.value='11.12.26';
+ act({process:''});
+ assert.match(error,/дату/);
+ assert.equal(done,false);
+ values.date.value='10.12.26';
+ act({installSave:''});
+ act({process:''});
  assert.equal(done,true);
 }
 function verifyTimedErrors(){
@@ -653,7 +663,7 @@ async function test(){
  const course = ScenaModel.exportCourse(imported,'guided');
  assert.deepEqual(ScenaModel.inspect(imported),{problems:[],warnings:[]});
  assert.deepEqual(course.steps.filter(step=>step.template==='crm').map(step=>step.crmScreen),[
-  'home','orders','account','offer','review','details',
+  'organization-home','organization-search','organization-orders','offer','review','details',
   'organization-home','organization-search','account-amend','amend-services','amend-once','amend-submit',
   'organization-home','organization-search','account-trunk','trunk-client','trunk-number','trunk-submit',
   'organization-home','organization-search','account-amend','change-order','change-submit',

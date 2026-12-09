@@ -2895,10 +2895,10 @@ function migrateStreetRules(step){
   }
  }
 }
-function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=false,orderGuide=false,address="",rules={},amendment={}}={},streets=addressStreets,numbers=productNumbers,contacts=contactRows,catalog=amendmentCatalog){
+function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=false,address="",rules={},amendment={}}={},streets=addressStreets,numbers=productNumbers,contacts=contactRows,catalog=amendmentCatalog){
  const organizationSearch=screen==='organization-search';
  const organizationHome=screen==='organization-home';
- const organizationCard=['account-amend','account-trunk','account-replace','account-remove'].includes(screen);
+ const organizationCard=['organization-orders','account-amend','account-trunk','account-replace','account-remove','offer','review'].includes(screen);
  const searchAccount='11176893';
  const searchBranch='Семипалатинск';
  const trunkStage=['trunk-client','trunk-number','trunk-submit'].includes(screen);
@@ -3172,9 +3172,9 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   ${organizationPages('Страницы списка контрактов',demoBtn('←','','Предыдущая страница'),demoBtn('→','','Следующая страница'))}
   ${tabs(['Характеристики','Файлы'],'Характеристики')}<div class="crm-account-pane">Нет записей</div>
  </div>`;
- const accountView=(open,amend=false)=>`<div class="crm-client"><span class="crm-client-back crm-link" aria-hidden="true">‹</span><h3>${client}</h3><p><strong>${client} 12</strong></p><p class="crm-muted">БИН/ИИН: 000000000001</p><p><strong>Дополнительная информация</strong></p><div class="crm-client-actions">${demoBtn('Потенциальный')}${demoBtn('История　☰')}</div></div>
-  <div class="crm-tabs crm-account-tabs">${accountTabNames.map(name=>amend&&name==='Продуктовые предложения'?button('Продуктовые предложения','data-account-products'):`<span title="${name}" ${name===(amend?'Контракты':'Лицевые счета')?('data-account-tab'+(open?'':' class="crm-current"')):''}>${name}</span>`).join('')}${amend?demoBtn('Заказы'):button('Заказы','data-account-orders',open?'crm-current':'')}</div>
-  <div class="crm-slab"><div data-account-summary ${open?'hidden':''}>${amend?contractList():`${accountList}${tabs(['НДС','Доп. информа…','Адреса','История','История по оп…','Характеристики','ЭЛД','Адреса комму…','Резервные но…','Коммуникации','Кураторы'],'НДС')}<div class="crm-account-pane">Выберите строку</div>`}</div>
+ const accountView=(open,amend=false,fromOrganization=amend)=>`<div class="crm-client"><span class="crm-client-back crm-link" aria-hidden="true">‹</span><h3>${client}</h3><p><strong>${client} 12</strong></p><p class="crm-muted">БИН/ИИН: 000000000001</p><p><strong>Дополнительная информация</strong></p><div class="crm-client-actions">${demoBtn('Потенциальный')}${demoBtn('История　☰')}</div></div>
+  <div class="crm-tabs crm-account-tabs">${accountTabNames.map(name=>amend&&name==='Продуктовые предложения'?button('Продуктовые предложения','data-account-products'):`<span title="${name}" ${name===(fromOrganization?'Контракты':'Лицевые счета')?('data-account-tab'+(open?'':' class="crm-current"')):''}>${name}</span>`).join('')}${amend?demoBtn('Заказы'):button('Заказы','data-account-orders',open?'crm-current':'')}</div>
+  <div class="crm-slab"><div data-account-summary ${open?'hidden':''}>${fromOrganization?contractList():`${accountList}${tabs(['НДС','Доп. информа…','Адреса','История','История по оп…','Характеристики','ЭЛД','Адреса комму…','Резервные но…','Коммуникации','Кураторы'],'НДС')}<div class="crm-account-pane">Выберите строку</div>`}</div>
   <div data-account-order-list ${open?'':'hidden'}>${tabs(['Заказы','Комплексные заказы','Оборудование'],'Заказы')}<div class="crm-layout-line" style="padding:11px 3px 17px">${search(true)}${open?button('Новый заказ ❯','data-open="offer"','crm-primary'):amend?demoBtn('Новый заказ ❯','crm-primary'):button('Новый заказ ❯','data-next','crm-primary')}</div>${orderTable(true)}</div></div>`;
  const offerActionIcons={
   move:['Перенести на другой адрес','crm-blue','<path d="m2 11 10-8 10 8-2 2-2-2v9h-5v-5h-2v5H6v-9l-2 2z"/>'],
@@ -3329,7 +3329,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
  <div class="crm-actions">${button('ОК','data-choose="contact"','crm-primary')}${button('Отмена','data-close')}</div></div></dialog>`;
  const details=`<div class="crm-layout-line crm-order-title"><div class="crm-fields-line">${demoBtn('❮ Назад')}<strong>${client}</strong></div>${orderActions('data-process')}</div>
  <div class="crm-scroll"><div class="crm-order-meta"><h2>Заказ №:<br>100001</h2><strong>Тип заказа:<br>Установка<br>Статус заказа:<br>Новый</strong><dl class="crm-info"><dt>Текущее продуктовое предложение</dt><dd style="color:#478e50">Нет</dd></dl><dl class="crm-info"><dt>Новое продуктовое предложение</dt><dd>${product}</dd></dl></div></div>
- ${tabs(detailsTabs,'Основная информация')}<div class="crm-form-block"><div class="crm-layout-line crm-form-header"><h2><span class="crm-toggle">◢</span>Информация о клиенте</h2>${demoBtn('❯ Сохранить','','Сохранить')}</div>
+ ${tabs(detailsTabs,'Основная информация')}<div class="crm-form-block"><div class="crm-layout-line crm-form-header"><h2><span class="crm-toggle">◢</span>Информация о клиенте</h2>${button('❯ Сохранить','data-install-save aria-label="Сохранить"')}</div>
  <div class="crm-columns">${customerColumn()}${installmentColumn}${dealerColumn}</div>${positionItems()}</div>${dealerDialog}${contactDialog}`;
  const payerDialog=changeStage?`<dialog data-dialog="payer" class="crm-light crm-dealer-dialog" aria-label="Выбор плательщика">${panelTitle('Выбор плательщика')}
  <div class="crm-dialog-body"><div class="crm-fields-line crm-rule"><input name="payerSearch" aria-label="Поиск плательщика" placeholder="Имя или лицевой счёт">${button('Найти','data-search-payer')}${button('Очистить','data-clear-payer')}</div>
@@ -3494,7 +3494,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    <div class="crm-dialog-body"><p>${followReason}</p><div class="crm-actions">${button('ОК','data-follow-read')}</div></div></dialog>
   ${editing?addressDialog:''}`;
  };
- const screens={home,orders,account:accountView(false),'account-amend':amendmentAccount(),'account-trunk':amendmentAccount('trunk'),'account-replace':amendmentAccount('replace'),offer:accountView(true)+offerDialog+addressDialog,review:accountView(true)+offerDialog+addressDialog+reviewDialog,details};
+ const screens={home,orders,account:accountView(false),'organization-orders':accountView(false,false,true),'account-amend':amendmentAccount(),'account-trunk':amendmentAccount('trunk'),'account-replace':amendmentAccount('replace'),offer:accountView(true,false,true)+offerDialog+addressDialog,review:accountView(true,false,true)+offerDialog+addressDialog+reviewDialog,details};
  if(organizationHome)screens[screen]=home;
  if(organizationSearch)screens[screen]=organizationSearchScreen();
  if(replaceCatalog)screens[screen]=screens['account-replace']+(screen==='replace-offer'?replacementDialog:replacementReview);
@@ -3612,7 +3612,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   if(!learn)return;
   const target=find(selector);
   target?.setAttribute('data-hint','');
-  if(orderGuide&&target?.tagName==='BUTTON')target.setAttribute('data-order-arrow','');
+  if(target?.tagName==='BUTTON')target.setAttribute('data-order-arrow','');
  };
  if(organizationSearch){
   const number=field('orgNumber');
@@ -4077,7 +4077,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   }
  }
  if(screen==='home'||organizationHome||screen==='orders')setHint('[data-next]');
- if(screen==='account')setHint('[data-account-orders]');
+ if(screen==='account'||screen==='organization-orders')setHint('[data-account-orders]');
  if(screen==='offer'){
   showDialog('offer');
   setHint('[data-simple]');
@@ -4092,6 +4092,21 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   showDialog('review');
   setHint('[data-variant-select]');
  }
+ let savedInstallation;
+ const installationValues=()=>JSON.stringify(['date','time','visit','reason','dealer'].map(value).concat(contactType));
+ const installationChecks=()=>{
+  const contactRole=contacts.find(([, ,key])=>key===contactType)?.[0]||'';
+  const checkName=typeof expected.contactId==='string'&&expected.contactId!=='';
+  return [
+   [dateKey(value('date'))&&matches('date',value('date'),dateKey),'[name="date"]','Укажите корректную дату инсталляции по заданию.'],
+   [value('time')&&matches('time',value('time')),'[name="time"]','Проверьте время инсталляции.'],
+   [value('visit')&&matches('visit',value('visit')),'[name="visit"]','Укажите, требуется ли выезд инсталлятора, по заданию.'],
+   [value('reason')&&matches('reason',value('reason')),'[name="reason"]','Проверьте причину создания заказа.'],
+   [value('dealer')&&matches('dealer',value('dealer')),'[data-open="dealer"]','Проверьте выбранного дилера.'],
+   [checkName?contactType===expected.contactId:contactRole&&matches('contact',contactRole),'[data-open="contact"]',checkName?'Проверьте ФИО контактного лица.':'Проверьте роль контактного лица.']
+  ];
+ };
+ const updateInstallationHint=()=>setHint(installationChecks().find(([valid])=>!valid)?.[1]||(savedInstallation===installationValues()?'[data-process]':'[data-install-save]'));
  if(screen==='details'){
   field('orderAddress').value=field('newAddress').value=typeof address==='string'?address.slice(0,120):'';
   setHint('[name="date"]');
@@ -4099,6 +4114,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    const {name,value}=event.target;
    if(name==='date'&&dateKey(value)&&matches('date',value,dateKey))advance('date');
    if(['time','visit','reason'].includes(name)&&value&&matches(name,value))advance(name);
+   if(['date','time','visit','reason'].includes(name))updateInstallationHint();
   });
  }
  panel.addEventListener('change',event=>{
@@ -4295,7 +4311,7 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
    find('[data-account-tab]').classList.remove('crm-current');
    control.classList.add('crm-current');
    setHint('[data-next]');
-   if(screen==='account')advance('orders-tab');
+   if(screen==='account'||screen==='organization-orders')advance('orders-tab');
    return;
   }
   if('simple' in data){openCatalog();if(screen==='offer')advance('catalog');return;}
@@ -4354,7 +4370,10 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
   if('calendarMonth' in data){changeCalendar(Number(data.calendarMonth));return;}
   if('calendarDay' in data){
    field('date').value=data.calendarDay;toggleCalendar(false);field('date').focus();setHint('[name="time"]');
-   if(screen==='details'&&matches('date',data.calendarDay,dateKey))advance('date');
+   if(screen==='details'){
+    if(matches('date',data.calendarDay,dateKey))advance('date');
+    updateInstallationHint();
+   }
    if(changeEditing)updateOfferChange();
    if(removalEditing)updateRemovalHint();
    return;
@@ -4415,21 +4434,20 @@ function mountCRM(parent,screen,{next=()=>{},wrong=()=>{},advance=()=>{},learn=f
     }
    }
    dialog.querySelector('[data-feedback]').textContent='';
-   dialog.close();return;
+   dialog.close();
+   if(screen==='details')updateInstallationHint();
+   return;
   }
-  if('process' in data){
-   const contactRole=contacts.find(([, ,key])=>key===contactType)?.[0]||'';
-   const checkName=typeof expected.contactId==='string'&&expected.contactId!=='';
-   const checks=[
-    [dateKey(value('date'))&&matches('date',value('date'),dateKey),'Укажите корректную дату инсталляции по заданию.'],
-    [value('time')&&matches('time',value('time')),'Проверьте время инсталляции.'],
-    [value('visit')&&matches('visit',value('visit')),'Укажите, требуется ли выезд инсталлятора, по заданию.'],
-    [value('reason')&&matches('reason',value('reason')),'Проверьте причину создания заказа.'],
-    [value('dealer')&&matches('dealer',value('dealer')),'Проверьте выбранного дилера.'],
-    [checkName?contactType===expected.contactId:contactRole&&matches('contact',contactRole),checkName?'Проверьте ФИО контактного лица.':'Проверьте роль контактного лица.']
-   ];
-   const failed=checks.find(([valid])=>!valid);
-   if(failed){showError(failed[1]);return;}
+  if('installSave' in data||'process' in data){
+   const failed=installationChecks().find(([valid])=>!valid);
+   if(failed){showError(failed[2]);return;}
+   if('installSave' in data){
+    savedInstallation=installationValues();
+    advance('save');
+    updateInstallationHint();
+    return;
+   }
+   if(savedInstallation!==installationValues()){showError('Сначала сохраните заказ.');return;}
    next();
   }
  });
