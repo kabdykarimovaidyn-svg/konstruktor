@@ -694,9 +694,15 @@ async function test(){
  assert.equal(menu.sections[1].label,'Дополнение заказа');
  assert.equal(course.steps.find(step=>step.id===menu.sections[1].next).crmScreen,'organization-home');
  for(const step of course.steps.filter(step=>step.crmScreen==='organization-search')){
-  assert.match(step.instruction,/Семипалатинск.*11176893/);
+  assert.match(step.instruction,/Номер ЛС.*Семипалатинск.*11176893/);
   assert.equal(step.examInstruction,step.instruction);
  }
+ const replacement=course.steps.find(step=>step.crmScreen==='replace-order');
+ for(const text of [replacement.instruction,replacement.examInstruction]){
+  assert.match(text,/Позиции заказа.*4G Интернет для бизнеса.*Действия.*Выбрать номер продукта из списка/);
+  assert.match(text,/Резервировать.*Контактный телефон.*Сохранить/);
+ }
+ assert.ok(replacement.examInstruction.includes(replacement.examCrmRules.productNumber));
  assert.equal(course.steps.find(step=>step.crmScreen==='amend-submit').next,menu.sections[1].finish);
  assert.match(course.steps.find(step=>step.crmScreen==='amend-once').examInstruction,/Предоставление золотого абонентского номера, ТП1/);
  verifyAmendment(course);
