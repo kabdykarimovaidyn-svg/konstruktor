@@ -75,7 +75,7 @@ function verifyDialogBounds(){
 function verifyAddressRules(){
  const fields=Object.fromEntries(Object.entries({
   branch:'г.Семей',district:'Область Абай - г.Семей',townType:'Город',town:'г.Семей',
-  streetType:'Улица',street:'Кабанбай батыра',house:'12',flat:'',connection:''
+  streetType:'Улица',street:'Кабанбай батыра',house:'12',flat:'5',connection:''
  }).map(([name,value])=>['[name="'+name+'"]',{value}]));
  const dialog={open:true,querySelector:()=>({}),close(){this.open=false;}};
  const button={dataset:{addressConfirm:''},closest:()=>dialog,getAttribute:()=>null};
@@ -100,15 +100,24 @@ function verifyAddressRules(){
  assert.match(fields['[name="connection"]'].value,/Кабанбай батыра дом 12/);
  submit({street:'АБАЯ',house:'1'});
  assert.equal(dialog.open,true);
- assert.match(error,/улицу и номер дома/);
+ assert.match(error,/улицу, номер дома и номер квартиры/);
  fields['[name="street"]'].value='АБАЯ';
  fields['[name="house"]'].value='';
  submit({});
  assert.equal(dialog.open,true);
  assert.match(error,/номер дома/);
  fields['[name="house"]'].value='1';
- submit({street:'АБАЯ',house:'1'});
+ fields['[name="flat"]'].value='';
+ submit({});
+ assert.equal(dialog.open,true);
+ assert.match(error,/номер квартиры/);
+ fields['[name="flat"]'].value='5';
+ submit({street:'АБАЯ',house:'1',flat:'12'});
+ assert.equal(dialog.open,true);
+ fields['[name="flat"]'].value='12';
+ submit({street:'АБАЯ',house:'1',flat:'12'});
  assert.equal(dialog.open,false);
+ assert.match(fields['[name="connection"]'].value,/кв\. 12/);
 }
 
 function verifyOrderRules(){
@@ -608,7 +617,7 @@ function verifyAmendment(course){
   assert.equal(read.next.length,1);
  }
  const followStatus='Уточнение от ТУ';
- for(const [rules,validHouse] of [[{followStatus},'15'],[{followStatus,followHouse:'24'},'24']]){
+ for(const [rules,validHouse] of [[{followStatus},'15'],[{followStatus,followHouse:'24',flat:'12'},'24']]){
   const edit=mount('follow-address',rules);
   edit.click({followSave:''});
   assert.equal(edit.next.length,0);
@@ -617,14 +626,24 @@ function verifyAmendment(course){
   assert.equal(edit.field('branch').value,'г.Семей');
   assert.equal(edit.field('house').value,'12');
   edit.field('house').value=rules.followHouse?'23':'12';
+  edit.field('flat').value='12';
   edit.click({addressConfirm:''});
   assert.equal(edit.errors.length,2);
   edit.field('house').value=validHouse;
-  edit.field('flat').value='5';
+  edit.field('flat').value='';
+  edit.click({addressConfirm:''});
+  assert.match(edit.errors.at(-1),/номер квартиры/);
+  if(rules.flat){
+   edit.field('flat').value='5';
+   edit.click({addressConfirm:''});
+   assert.match(edit.errors.at(-1),/номер квартиры/);
+  }
+  const apartment=rules.flat||'5';
+  edit.field('flat').value=apartment;
   edit.field('orderAddress').value='г. Семей, ул. Абая, дом 12';
   edit.click({addressConfirm:''});
   assert.equal(edit.field('orderAddress').value,'г. Семей, ул. Абая, дом 12');
-  const newAddress='Город г.Семей Улица АБАЯ дом '+validHouse+'/ кв. 5';
+  const newAddress='Город г.Семей Улица АБАЯ дом '+validHouse+'/ кв. '+apartment;
   assert.equal(edit.field('newAddress').value,newAddress);
   edit.click({followSave:''});
   const saved=JSON.parse(edit.next[0]);
@@ -694,7 +713,7 @@ async function test(){
  assert.equal(menu.sections[1].label,'Дополнение заказа');
  assert.equal(course.steps.find(step=>step.id===menu.sections[1].next).crmScreen,'organization-home');
  for(const step of course.steps.filter(step=>step.crmScreen==='organization-search')){
-  assert.match(step.instruction,/Номер ЛС.*Семипалатинск.*11176893/);
+  assert.match(step.instruction,/Номер ЛС.*11176893.*Семипалатинск/);
   assert.equal(step.examInstruction,step.instruction);
  }
  const replacement=course.steps.find(step=>step.crmScreen==='replace-order');
